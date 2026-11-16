@@ -1,0 +1,22 @@
+# Godot 4 editor/import cache
+.godot/
+
+# Platform export/build output
+/android/
+/ios/
+/build/
+/dist/
+
+# Local export configuration can contain machine-specific paths or secrets
+/export.cfg
+/export_presets.cfg
+
+# C# support files (kept here in case the project adds .NET tooling later)
+/.mono/
+
+# Generated translations and temporary files
+*.translation
+*.tmp
+
+# 忽略插件
+addons/
