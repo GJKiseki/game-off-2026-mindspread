@@ -16,6 +16,10 @@ var wisdom: int = 0
 var strength: int = 0
 var ritual_progress: int = 0
 var investigation_progress: int = 0
+var draw_pile: Array[PlayerCardInstance] = []
+var hand: Array[PlayerCardInstance] = []
+var played_cards: Array[PlayerCardInstance] = []
+var discard_pile: Array[PlayerCardInstance] = []
 
 
 func begin(new_rules_data: GameRulesData = null) -> void:
@@ -27,9 +31,46 @@ func begin(new_rules_data: GameRulesData = null) -> void:
 	strength = 0
 	ritual_progress = 0
 	investigation_progress = 0
+	draw_pile.clear()
+	hand.clear()
+	played_cards.clear()
+	discard_pile.clear()
 	if rules_data != null:
 		wisdom = rules_data.initial_wisdom
 		strength = rules_data.initial_strength
+		_build_player_deck()
+
+
+func draw_cards(requested_count: int) -> int:
+	if requested_count <= 0:
+		return 0
+
+	var drawn_count: int = 0
+	while drawn_count < requested_count:
+		if draw_pile.is_empty():
+			if discard_pile.is_empty():
+				break
+			_reshuffle_discard_into_draw_pile()
+		hand.append(draw_pile.pop_back())
+		drawn_count += 1
+	return drawn_count
+
+
+func play_card(card_instance: PlayerCardInstance) -> bool:
+	var card_index: int = hand.find(card_instance)
+	if card_index < 0:
+		return false
+	played_cards.append(hand.pop_at(card_index))
+	return true
+
+
+func discard_hand_and_played_cards() -> int:
+	var discarded_count: int = hand.size() + played_cards.size()
+	discard_pile.append_array(hand)
+	discard_pile.append_array(played_cards)
+	hand.clear()
+	played_cards.clear()
+	return discarded_count
 
 
 func finish(final_result: Result) -> bool:
@@ -53,4 +94,28 @@ func make_snapshot() -> Dictionary:
 		"strength": strength,
 		"ritual_progress": ritual_progress,
 		"investigation_progress": investigation_progress,
+		"draw_pile_count": draw_pile.size(),
+		"hand": hand.duplicate(),
+		"played_cards": played_cards.duplicate(),
+		"discard_pile_count": discard_pile.size(),
 	}
+
+
+func _build_player_deck() -> void:
+	if rules_data == null:
+		return
+	for entry in rules_data.initial_player_deck:
+		if entry == null or entry.card_data == null:
+			push_warning("玩家初始牌组包含空卡牌定义，已跳过该条目。")
+			continue
+		if entry.quantity <= 0:
+			continue
+		for _copy_index in range(entry.quantity):
+			draw_pile.append(PlayerCardInstance.new(entry.card_data))
+	draw_pile.shuffle()
+
+
+func _reshuffle_discard_into_draw_pile() -> void:
+	draw_pile.append_array(discard_pile)
+	discard_pile.clear()
+	draw_pile.shuffle()

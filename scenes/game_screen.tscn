@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
-[ext_resource type="Script" path="res://scripts/game_screen.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/game_screen.gd" id="1_screen"]
 [ext_resource type="Script" path="res://scripts/game/game_controller.gd" id="2_controller"]
+[ext_resource type="Resource" path="res://tests/fixtures/player_deck_rules.tres" id="3_rules"]
 
 [node name="GameScreen" type="Control"]
 layout_mode = 3
@@ -10,52 +11,154 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_script")
+script = ExtResource("1_screen")
 
 [node name="GameController" type="Node" parent="."]
 unique_name_in_owner = true
 script = ExtResource("2_controller")
+game_rules_data = ExtResource("3_rules")
 
 [node name="MarginContainer" type="MarginContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 16.0
+offset_right = -20.0
+offset_bottom = -16.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="CenterContainer" type="CenterContainer" parent="MarginContainer"]
+[node name="GameLayout" type="VBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="MarginContainer/GameLayout"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TitleLabel" type="Label" parent="MarginContainer/GameLayout/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+
+[node name="PhaseLabel" type="Label" parent="MarginContainer/GameLayout/Header"]
+unique_name_in_owner = true
+size_flags_horizontal = 3
+layout_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BackButton" type="Button" parent="MarginContainer/GameLayout/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(156, 42)
 layout_mode = 2
 
-[node name="Content" type="VBoxContainer" parent="MarginContainer/CenterContainer"]
+[node name="TableArea" type="HBoxContainer" parent="MarginContainer/GameLayout"]
 layout_mode = 2
-theme_override_constants/separation = 18
+size_flags_vertical = 3
+theme_override_constants/separation = 20
 alignment = 1
 
-[node name="TitleLabel" type="Label" parent="MarginContainer/CenterContainer/Content"]
+[node name="DrawPileColumn" type="VBoxContainer" parent="MarginContainer/GameLayout/TableArea"]
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="DrawPileBack" type="ColorRect" parent="MarginContainer/GameLayout/TableArea/DrawPileColumn"]
+custom_minimum_size = Vector2(104, 142)
+layout_mode = 2
+color = Color(0, 0, 0, 1)
+
+[node name="DrawPileBackLabel" type="Label" parent="MarginContainer/GameLayout/TableArea/DrawPileColumn/DrawPileBack"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DrawPileCountLabel" type="Label" parent="MarginContainer/GameLayout/TableArea/DrawPileColumn"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 32
 horizontal_alignment = 1
 
-[node name="DescriptionLabel" type="Label" parent="MarginContainer/CenterContainer/Content"]
+[node name="PlayedColumn" type="VBoxContainer" parent="MarginContainer/GameLayout/TableArea"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="PlayedHeaderLabel" type="Label" parent="MarginContainer/GameLayout/TableArea/PlayedColumn"]
 unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 1
-autowrap_mode = 3
 
-[node name="PhaseLabel" type="Label" parent="MarginContainer/CenterContainer/Content"]
+[node name="PlayedScroll" type="ScrollContainer" parent="MarginContainer/GameLayout/TableArea/PlayedColumn"]
+custom_minimum_size = Vector2(0, 168)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 2
+
+[node name="PlayedCardsContainer" type="HBoxContainer" parent="MarginContainer/GameLayout/TableArea/PlayedColumn/PlayedScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="DiscardPileColumn" type="VBoxContainer" parent="MarginContainer/GameLayout/TableArea"]
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="DiscardPileBack" type="ColorRect" parent="MarginContainer/GameLayout/TableArea/DiscardPileColumn"]
+custom_minimum_size = Vector2(104, 142)
+layout_mode = 2
+color = Color(0, 0, 0, 1)
+
+[node name="DiscardPileBackLabel" type="Label" parent="MarginContainer/GameLayout/TableArea/DiscardPileColumn/DiscardPileBack"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DiscardPileCountLabel" type="Label" parent="MarginContainer/GameLayout/TableArea/DiscardPileColumn"]
 unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 1
 
-[node name="AdvanceButton" type="Button" parent="MarginContainer/CenterContainer/Content"]
+[node name="HandSection" type="VBoxContainer" parent="MarginContainer/GameLayout"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="HandHeaderLabel" type="Label" parent="MarginContainer/GameLayout/HandSection"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(220, 52)
 layout_mode = 2
 
-[node name="BackButton" type="Button" parent="MarginContainer/CenterContainer/Content"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(220, 52)
+[node name="HandScroll" type="ScrollContainer" parent="MarginContainer/GameLayout/HandSection"]
+custom_minimum_size = Vector2(0, 188)
 layout_mode = 2
+horizontal_scroll_mode = 2
 
+[node name="HandCardsContainer" type="HBoxContainer" parent="MarginContainer/GameLayout/HandSection/HandScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Footer" type="HBoxContainer" parent="MarginContainer/GameLayout"]
+layout_mode = 2
+alignment = 2
+
+[node name="AdvanceButton" type="Button" parent="MarginContainer/GameLayout/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 48)
+layout_mode = 2

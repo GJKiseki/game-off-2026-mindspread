@@ -5,13 +5,18 @@ extends Node
 signal state_changed(snapshot: Dictionary)
 signal game_finished(result: GameState.Result)
 
+# 指定此场景使用的静态规则与初始牌组 Resource。
+@export var game_rules_data: GameRulesData
+
 var _game_state: GameState
 var _turn_manager := TurnManager.new()
 
 
-func start_game(rules_data: GameRulesData = null) -> void:
+func start_game() -> void:
 	_game_state = GameState.new()
-	_game_state.begin(rules_data)
+	_game_state.begin(game_rules_data)
+	if _game_state.current_phase == TurnManager.Phase.DRAW and game_rules_data != null:
+		_game_state.draw_cards(game_rules_data.player_draw_count)
 	_emit_state()
 	_log_current_phase()
 
@@ -28,9 +33,24 @@ func advance_phase() -> bool:
 
 	if previous_phase == TurnManager.Phase.DISCARD:
 		_game_state.turn_number += 1
+	if previous_phase == TurnManager.Phase.PLAYER_ACTION:
+		_game_state.discard_hand_and_played_cards()
 	_game_state.current_phase = next_phase
+	if next_phase == TurnManager.Phase.DRAW and game_rules_data != null:
+		_game_state.draw_cards(game_rules_data.player_draw_count)
 	_emit_state()
 	_log_current_phase()
+	return true
+
+
+func play_card(card_instance: PlayerCardInstance) -> bool:
+	if _game_state == null or _game_state.is_finished():
+		return false
+	if _game_state.current_phase != TurnManager.Phase.PLAYER_ACTION:
+		return false
+	if not _game_state.play_card(card_instance):
+		return false
+	_emit_state()
 	return true
 
 
