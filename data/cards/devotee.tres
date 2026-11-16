@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PlayerCardData" format=3 uid="uid://bhpknl7mqp77r"]
+
+[ext_resource type="Script" uid="uid://dxsfkapa7mxfl" path="res://scripts/data/player_card_data.gd" id="1_card"]
+[ext_resource type="Script" uid="uid://j3d65yo68bsc" path="res://scripts/data/effect_data.gd" id="2_effect"]
+
+[sub_resource type="Resource" id="Effect_devotee_wisdom"]
+script = ExtResource("2_effect")
+amount = 1
+
+[resource]
+script = ExtResource("1_card")
+card_id = &"DEVOTEE"
+name_key = &"CARD_DEVOTEE_NAME"
+description_key = &"CARD_DEVOTEE_DESC"
+effects = Array[ExtResource("2_effect")]([SubResource("Effect_devotee_wisdom")])

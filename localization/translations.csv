@@ -12,7 +12,11 @@ UI_PHASE_PLAYER_ACTION,Player Action,玩家行动阶段
 UI_PHASE_DISCARD,Discard,弃牌阶段
 UI_PHASE_UNKNOWN,Unknown Phase,未知阶段
 UI_ADVANCE_PHASE,Advance Phase,推进阶段
+UI_END_TURN,End Turn,回合结束
+UI_WISDOM_COUNT,Wisdom: %d,智慧：%d
+UI_STRENGTH_COUNT,Strength: %d,力量：%d
 UI_DECK_SCREEN_TITLE,Deck Cycle Test,卡组循环测试
+UI_GAME_SCREEN_TITLE,Ritual Board,仪式战场
 UI_CARD_BACK,Back,牌背
 UI_DRAW_PILE_COUNT,Draw pile: %d,抽牌堆：%d张
 UI_DISCARD_PILE_COUNT,Discard pile: %d,弃牌堆：%d张
@@ -21,3 +25,7 @@ UI_HAND_HEADER,Hand: %d,手牌：%d张
 UI_HAND_HEADER_ACTION,Hand: %d (click to play),手牌：%d张（点击卡牌打出）
 CARD_TEST_NAME,Test Card,测试卡
 CARD_TEST_DESC,"Temporary placeholder card for checking draw, play, discard, and reshuffle.",用于演练抽牌、打出、弃牌与洗牌的临时占位卡。
+CARD_DEVOTEE_NAME,Devotee,虔诚教徒
+CARD_DEVOTEE_DESC,Gain 1 Wisdom.,获得1点智慧。
+CARD_GHOUL_NAME,Ghoul,丘丘人
+CARD_GHOUL_DESC,Gain 1 Strength.,获得1点力量。

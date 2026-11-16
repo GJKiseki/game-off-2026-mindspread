@@ -4,6 +4,8 @@ const PLAYER_CARD_VIEW_SCENE: PackedScene = preload("res://scenes/ui/player_card
 
 @onready var title_label: Label = %TitleLabel
 @onready var phase_label: Label = %PhaseLabel
+@onready var wisdom_label: Label = %WisdomLabel
+@onready var strength_label: Label = %StrengthLabel
 @onready var draw_pile_back_label: Label = %DrawPileBackLabel
 @onready var draw_pile_count_label: Label = %DrawPileCountLabel
 @onready var played_header_label: Label = %PlayedHeaderLabel
@@ -18,11 +20,11 @@ const PLAYER_CARD_VIEW_SCENE: PackedScene = preload("res://scenes/ui/player_card
 
 
 func _ready() -> void:
-	title_label.text = tr("UI_DECK_SCREEN_TITLE")
+	title_label.text = tr("UI_GAME_SCREEN_TITLE")
 	draw_pile_back_label.text = tr("UI_CARD_BACK")
 	played_header_label.text = tr("UI_PLAYED_CARDS")
 	discard_pile_back_label.text = tr("UI_CARD_BACK")
-	advance_button.text = tr("UI_ADVANCE_PHASE")
+	advance_button.text = tr("UI_END_TURN")
 	back_button.text = tr("UI_BACK_TO_MENU")
 	game_controller.state_changed.connect(_on_game_state_changed)
 	advance_button.pressed.connect(_on_advance_button_pressed)
@@ -35,11 +37,13 @@ func _on_game_state_changed(snapshot: Dictionary) -> void:
 	phase_label.text = tr("UI_TURN_PHASE_STATUS") % [snapshot["turn_number"], phase_name]
 	draw_pile_count_label.text = tr("UI_DRAW_PILE_COUNT") % snapshot["draw_pile_count"]
 	discard_pile_count_label.text = tr("UI_DISCARD_PILE_COUNT") % snapshot["discard_pile_count"]
+	wisdom_label.text = tr("UI_WISDOM_COUNT") % snapshot["wisdom"]
+	strength_label.text = tr("UI_STRENGTH_COUNT") % snapshot["strength"]
 	var hand_header_key: StringName = &"UI_HAND_HEADER_ACTION"
 	if snapshot["current_phase"] != TurnManager.Phase.PLAYER_ACTION:
 		hand_header_key = &"UI_HAND_HEADER"
 	hand_header_label.text = tr(hand_header_key) % snapshot["hand"].size()
-	advance_button.disabled = snapshot["is_game_over"]
+	advance_button.disabled = snapshot["is_game_over"] or snapshot["current_phase"] != TurnManager.Phase.PLAYER_ACTION
 	_refresh_card_row(hand_cards_container, snapshot["hand"], snapshot["current_phase"] == TurnManager.Phase.PLAYER_ACTION)
 	_refresh_card_row(played_cards_container, snapshot["played_cards"], false)
 

@@ -10,6 +10,7 @@ signal game_finished(result: GameState.Result)
 
 var _game_state: GameState
 var _turn_manager := TurnManager.new()
+var _effect_resolver := EffectResolver.new()
 
 
 func start_game() -> void:
@@ -17,29 +18,24 @@ func start_game() -> void:
 	_game_state.begin(game_rules_data)
 	if _game_state.current_phase == TurnManager.Phase.DRAW and game_rules_data != null:
 		_game_state.draw_cards(game_rules_data.player_draw_count)
+	_resolve_automatic_phases()
 	_emit_state()
-	_log_current_phase()
 
 
 func advance_phase() -> bool:
 	if _game_state == null or _game_state.is_finished():
 		return false
 
-	var previous_phase: int = _game_state.current_phase
-	var next_phase: int = _turn_manager.get_next_phase(previous_phase)
-	if next_phase < 0:
-		push_error("无法推进回合：当前阶段无效。")
+	if _game_state.current_phase != TurnManager.Phase.PLAYER_ACTION:
 		return false
-
-	if previous_phase == TurnManager.Phase.DISCARD:
-		_game_state.turn_number += 1
-	if previous_phase == TurnManager.Phase.PLAYER_ACTION:
-		_game_state.discard_hand_and_played_cards()
-	_game_state.current_phase = next_phase
-	if next_phase == TurnManager.Phase.DRAW and game_rules_data != null:
+	_game_state.current_phase = TurnManager.Phase.DISCARD
+	_game_state.discard_hand_and_played_cards()
+	_game_state.turn_number += 1
+	_game_state.current_phase = TurnManager.Phase.DRAW
+	if game_rules_data != null:
 		_game_state.draw_cards(game_rules_data.player_draw_count)
+	_resolve_automatic_phases()
 	_emit_state()
-	_log_current_phase()
 	return true
 
 
@@ -50,6 +46,7 @@ func play_card(card_instance: PlayerCardInstance) -> bool:
 		return false
 	if not _game_state.play_card(card_instance):
 		return false
+	_effect_resolver.resolve_card(card_instance, _game_state)
 	_emit_state()
 	return true
 
@@ -80,8 +77,9 @@ func _emit_state() -> void:
 	state_changed.emit(_game_state.make_snapshot())
 
 
-func _log_current_phase() -> void:
-	print("回合%d：%s" % [
-		_game_state.turn_number,
-		_turn_manager.get_phase_debug_name(_game_state.current_phase),
-	])
+func _resolve_automatic_phases() -> void:
+	# D2-01 接入调查卡组前，调查员阶段保留自动结算入口；当前没有可翻开的调查卡。
+	_game_state.current_phase = TurnManager.Phase.INVESTIGATOR_ACTION
+	print("回合%d：调查员行动阶段（等待调查卡组系统接入）" % _game_state.turn_number)
+	_game_state.current_phase = TurnManager.Phase.PLAYER_ACTION
+	print("回合%d：玩家行动阶段" % _game_state.turn_number)

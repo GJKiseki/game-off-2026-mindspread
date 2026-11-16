@@ -1,10 +1,10 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://dnk35wyxe1nwn"]
 
-[ext_resource type="Script" path="res://scripts/game_screen.gd" id="1_screen"]
-[ext_resource type="Script" path="res://scripts/game/game_controller.gd" id="2_controller"]
-[ext_resource type="Resource" path="res://tests/fixtures/player_deck_rules.tres" id="3_rules"]
+[ext_resource type="Script" uid="uid://dfyduvbpq7f03" path="res://scripts/game_screen.gd" id="1_screen"]
+[ext_resource type="Script" uid="uid://bhq8ukluvhrla" path="res://scripts/game/game_controller.gd" id="2_controller"]
+[ext_resource type="Resource" path="res://data/rules/starting_rules.tres" id="3_rules"]
 
-[node name="GameScreen" type="Control"]
+[node name="GameScreen" type="Control" unique_id=244474615]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -13,12 +13,12 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_screen")
 
-[node name="GameController" type="Node" parent="."]
+[node name="GameController" type="Node" parent="." unique_id=1359032567]
 unique_name_in_owner = true
 script = ExtResource("2_controller")
 game_rules_data = ExtResource("3_rules")
 
-[node name="MarginContainer" type="MarginContainer" parent="."]
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=1468247373]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -30,48 +30,58 @@ offset_bottom = -16.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="GameLayout" type="VBoxContainer" parent="MarginContainer"]
+[node name="GameLayout" type="VBoxContainer" parent="MarginContainer" unique_id=1826241739]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Header" type="HBoxContainer" parent="MarginContainer/GameLayout"]
+[node name="Header" type="HBoxContainer" parent="MarginContainer/GameLayout" unique_id=508888378]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="TitleLabel" type="Label" parent="MarginContainer/GameLayout/Header"]
+[node name="TitleLabel" type="Label" parent="MarginContainer/GameLayout/Header" unique_id=770162748]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
 
-[node name="PhaseLabel" type="Label" parent="MarginContainer/GameLayout/Header"]
+[node name="PhaseLabel" type="Label" parent="MarginContainer/GameLayout/Header" unique_id=172990317]
 unique_name_in_owner = true
-size_flags_horizontal = 3
 layout_mode = 2
+size_flags_horizontal = 3
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="BackButton" type="Button" parent="MarginContainer/GameLayout/Header"]
+[node name="WisdomLabel" type="Label" parent="MarginContainer/GameLayout/Header" unique_id=1913724564]
+unique_name_in_owner = true
+layout_mode = 2
+vertical_alignment = 1
+
+[node name="StrengthLabel" type="Label" parent="MarginContainer/GameLayout/Header" unique_id=1143527658]
+unique_name_in_owner = true
+layout_mode = 2
+vertical_alignment = 1
+
+[node name="BackButton" type="Button" parent="MarginContainer/GameLayout/Header" unique_id=259103000]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(156, 42)
 layout_mode = 2
 
-[node name="TableArea" type="HBoxContainer" parent="MarginContainer/GameLayout"]
+[node name="TableArea" type="HBoxContainer" parent="MarginContainer/GameLayout" unique_id=454349523]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 20
 alignment = 1
 
-[node name="DrawPileColumn" type="VBoxContainer" parent="MarginContainer/GameLayout/TableArea"]
+[node name="DrawPileColumn" type="VBoxContainer" parent="MarginContainer/GameLayout/TableArea" unique_id=990113194]
 layout_mode = 2
 theme_override_constants/separation = 6
 alignment = 1
 
-[node name="DrawPileBack" type="ColorRect" parent="MarginContainer/GameLayout/TableArea/DrawPileColumn"]
+[node name="DrawPileBack" type="ColorRect" parent="MarginContainer/GameLayout/TableArea/DrawPileColumn" unique_id=877384472]
 custom_minimum_size = Vector2(104, 142)
 layout_mode = 2
 color = Color(0, 0, 0, 1)
 
-[node name="DrawPileBackLabel" type="Label" parent="MarginContainer/GameLayout/TableArea/DrawPileColumn/DrawPileBack"]
+[node name="DrawPileBackLabel" type="Label" parent="MarginContainer/GameLayout/TableArea/DrawPileColumn/DrawPileBack" unique_id=550138571]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -83,43 +93,43 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="DrawPileCountLabel" type="Label" parent="MarginContainer/GameLayout/TableArea/DrawPileColumn"]
+[node name="DrawPileCountLabel" type="Label" parent="MarginContainer/GameLayout/TableArea/DrawPileColumn" unique_id=1652345548]
 unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 1
 
-[node name="PlayedColumn" type="VBoxContainer" parent="MarginContainer/GameLayout/TableArea"]
+[node name="PlayedColumn" type="VBoxContainer" parent="MarginContainer/GameLayout/TableArea" unique_id=2009824456]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
 
-[node name="PlayedHeaderLabel" type="Label" parent="MarginContainer/GameLayout/TableArea/PlayedColumn"]
+[node name="PlayedHeaderLabel" type="Label" parent="MarginContainer/GameLayout/TableArea/PlayedColumn" unique_id=1990914099]
 unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 1
 
-[node name="PlayedScroll" type="ScrollContainer" parent="MarginContainer/GameLayout/TableArea/PlayedColumn"]
+[node name="PlayedScroll" type="ScrollContainer" parent="MarginContainer/GameLayout/TableArea/PlayedColumn" unique_id=2102016210]
 custom_minimum_size = Vector2(0, 168)
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 2
 
-[node name="PlayedCardsContainer" type="HBoxContainer" parent="MarginContainer/GameLayout/TableArea/PlayedColumn/PlayedScroll"]
+[node name="PlayedCardsContainer" type="HBoxContainer" parent="MarginContainer/GameLayout/TableArea/PlayedColumn/PlayedScroll" unique_id=1448209516]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="DiscardPileColumn" type="VBoxContainer" parent="MarginContainer/GameLayout/TableArea"]
+[node name="DiscardPileColumn" type="VBoxContainer" parent="MarginContainer/GameLayout/TableArea" unique_id=850108161]
 layout_mode = 2
 theme_override_constants/separation = 6
 alignment = 1
 
-[node name="DiscardPileBack" type="ColorRect" parent="MarginContainer/GameLayout/TableArea/DiscardPileColumn"]
+[node name="DiscardPileBack" type="ColorRect" parent="MarginContainer/GameLayout/TableArea/DiscardPileColumn" unique_id=346360079]
 custom_minimum_size = Vector2(104, 142)
 layout_mode = 2
 color = Color(0, 0, 0, 1)
 
-[node name="DiscardPileBackLabel" type="Label" parent="MarginContainer/GameLayout/TableArea/DiscardPileColumn/DiscardPileBack"]
+[node name="DiscardPileBackLabel" type="Label" parent="MarginContainer/GameLayout/TableArea/DiscardPileColumn/DiscardPileBack" unique_id=770855534]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -131,34 +141,34 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="DiscardPileCountLabel" type="Label" parent="MarginContainer/GameLayout/TableArea/DiscardPileColumn"]
+[node name="DiscardPileCountLabel" type="Label" parent="MarginContainer/GameLayout/TableArea/DiscardPileColumn" unique_id=1836364083]
 unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 1
 
-[node name="HandSection" type="VBoxContainer" parent="MarginContainer/GameLayout"]
+[node name="HandSection" type="VBoxContainer" parent="MarginContainer/GameLayout" unique_id=769405419]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="HandHeaderLabel" type="Label" parent="MarginContainer/GameLayout/HandSection"]
+[node name="HandHeaderLabel" type="Label" parent="MarginContainer/GameLayout/HandSection" unique_id=1812644407]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="HandScroll" type="ScrollContainer" parent="MarginContainer/GameLayout/HandSection"]
+[node name="HandScroll" type="ScrollContainer" parent="MarginContainer/GameLayout/HandSection" unique_id=939124842]
 custom_minimum_size = Vector2(0, 188)
 layout_mode = 2
 horizontal_scroll_mode = 2
 
-[node name="HandCardsContainer" type="HBoxContainer" parent="MarginContainer/GameLayout/HandSection/HandScroll"]
+[node name="HandCardsContainer" type="HBoxContainer" parent="MarginContainer/GameLayout/HandSection/HandScroll" unique_id=821075487]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Footer" type="HBoxContainer" parent="MarginContainer/GameLayout"]
+[node name="Footer" type="HBoxContainer" parent="MarginContainer/GameLayout" unique_id=465190727]
 layout_mode = 2
 alignment = 2
 
-[node name="AdvanceButton" type="Button" parent="MarginContainer/GameLayout/Footer"]
+[node name="AdvanceButton" type="Button" parent="MarginContainer/GameLayout/Footer" unique_id=267027321]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(200, 48)
 layout_mode = 2
