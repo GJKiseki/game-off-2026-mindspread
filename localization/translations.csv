@@ -5,3 +5,10 @@ UI_START_GAME,Begin Investigation,开始调查
 UI_GAME_PLACEHOLDER_TITLE,Investigation Begins,调查开始
 UI_GAME_PLACEHOLDER_DESC,The game board will take shape here.,游戏主界面将在这里逐步展开。
 UI_BACK_TO_MENU,Back to Menu,返回主菜单
+UI_TURN_PHASE_STATUS,Turn %d: %s,第 %d 回合：%s
+UI_PHASE_DRAW,Draw,抽牌阶段
+UI_PHASE_INVESTIGATOR_ACTION,Investigator Action,调查员行动阶段
+UI_PHASE_PLAYER_ACTION,Player Action,玩家行动阶段
+UI_PHASE_DISCARD,Discard,弃牌阶段
+UI_PHASE_UNKNOWN,Unknown Phase,未知阶段
+UI_ADVANCE_PHASE,Advance Phase,推进阶段

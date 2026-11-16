@@ -20,7 +20,11 @@ enum TargetType {
 	ASSISTANT,
 }
 
+# 选择此效果执行的固定效果类型；数值来自该类型对应的数据字段。
 @export var effect_type: EffectType = EffectType.GAIN_WISDOM
+# 选择效果目标类别；无需选择目标的效果保持 NONE。
 @export var target_type: TargetType = TargetType.NONE
+# 设置效果数量、伤害或进度增量；具体单位由 effect_type 决定。
 @export var amount: int = 0
+# SUMMON_ASSISTANT 效果所引用的助手静态定义。
 @export var assistant_data: AssistantData
