@@ -34,6 +34,8 @@ func _ready() -> void:
 	%InvestigatorB.attack_requested.connect(_on_attack_investigator_requested.bind(1))
 	%InvestigatorA.defeat_requested.connect(_on_defeat_assistant_requested)
 	%InvestigatorB.defeat_requested.connect(_on_defeat_assistant_requested)
+	%ResultPanel.restart_requested.connect(_on_restart_requested)
+	%ResultPanel.menu_requested.connect(_on_back_button_pressed)
 	game_controller.start_game()
 
 
@@ -67,6 +69,8 @@ func _on_game_state_changed(snapshot: Dictionary) -> void:
 	_refresh_card_row(hand_cards_container, snapshot["hand"], not snapshot["is_game_over"] and snapshot["current_phase"] == TurnManager.Phase.PLAYER_ACTION)
 	_refresh_card_row(played_cards_container, snapshot["played_cards"], false)
 	_refresh_market(snapshot)
+	%ResultPanel.refresh(snapshot)
+	$MarginContainer.process_mode = Node.PROCESS_MODE_DISABLED if snapshot["is_game_over"] else Node.PROCESS_MODE_INHERIT
 
 
 func _refresh_card_row(
@@ -130,3 +134,7 @@ func _on_market_selected(card: PlayerCardInstance, index: int) -> void:
 
 func _on_attack_investigator_requested(slot: int) -> void:
 	game_controller.attack_investigator(slot)
+
+
+func _on_restart_requested() -> void:
+	game_controller.start_game()

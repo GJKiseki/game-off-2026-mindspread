@@ -6,6 +6,8 @@
 
 [ext_resource type="PackedScene" path="res://scenes/ui/investigator_panel.tscn" id="4_panel"]
 
+[ext_resource type="PackedScene" path="res://scenes/ui/result_panel.tscn" id="5_result"]
+
 [node name="GameScreen" type="Control" unique_id=244474615]
 layout_mode = 3
 anchors_preset = 15
@@ -208,3 +210,9 @@ alignment = 2
 unique_name_in_owner = true
 custom_minimum_size = Vector2(200, 48)
 layout_mode = 2
+
+[node name="ResultLayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="ResultPanel" parent="ResultLayer" instance=ExtResource("5_result")]
+unique_name_in_owner = true
