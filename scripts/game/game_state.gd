@@ -20,6 +20,9 @@ var draw_pile: Array[PlayerCardInstance] = []
 var hand: Array[PlayerCardInstance] = []
 var played_cards: Array[PlayerCardInstance] = []
 var discard_pile: Array[PlayerCardInstance] = []
+var investigator_a: InvestigatorState
+var investigator_b: InvestigatorState
+var _investigator_draw_turn: int = -1
 
 
 func begin(new_rules_data: GameRulesData = null) -> void:
@@ -35,10 +38,30 @@ func begin(new_rules_data: GameRulesData = null) -> void:
 	hand.clear()
 	played_cards.clear()
 	discard_pile.clear()
+	investigator_a = InvestigatorState.new()
+	investigator_b = InvestigatorState.new()
+	_investigator_draw_turn = -1
 	if rules_data != null:
 		wisdom = rules_data.initial_wisdom
 		strength = rules_data.initial_strength
 		_build_player_deck()
+		investigator_a.begin(rules_data.investigator_a)
+		investigator_b.begin(rules_data.investigator_b)
+	else:
+		investigator_a.begin(null)
+		investigator_b.begin(null)
+
+
+func draw_investigator_cards_for_turn() -> bool:
+	if _investigator_draw_turn == turn_number:
+		return false
+	_investigator_draw_turn = turn_number
+	# 固定按调查员 A、B 顺序翻牌；两个状态对象只操作自己的牌堆。
+	if investigator_a != null:
+		investigator_a.draw_one()
+	if investigator_b != null:
+		investigator_b.draw_one()
+	return true
 
 
 func draw_cards(requested_count: int) -> int:
@@ -103,6 +126,8 @@ func make_snapshot() -> Dictionary:
 		"hand": hand.duplicate(),
 		"played_cards": played_cards.duplicate(),
 		"discard_pile_count": discard_pile.size(),
+		"investigator_a": investigator_a.make_snapshot() if investigator_a != null else {},
+		"investigator_b": investigator_b.make_snapshot() if investigator_b != null else {},
 	}
 
 

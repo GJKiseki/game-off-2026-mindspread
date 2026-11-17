@@ -79,8 +79,14 @@ func _emit_state() -> void:
 
 
 func _resolve_automatic_phases() -> void:
-	# D2-01 接入调查卡组前，调查员阶段保留自动结算入口；当前没有可翻开的调查卡。
 	_game_state.current_phase = TurnManager.Phase.INVESTIGATOR_ACTION
-	print("回合%d：调查员行动阶段（等待调查卡组系统接入）" % _game_state.turn_number)
+	_game_state.draw_investigator_cards_for_turn()
+	var investigator_a_snapshot: Dictionary = _game_state.investigator_a.make_snapshot()
+	var investigator_b_snapshot: Dictionary = _game_state.investigator_b.make_snapshot()
+	print("回合%d：调查员 A 翻开 %s；调查员 B 翻开 %s" % [
+		_game_state.turn_number,
+		String(investigator_a_snapshot["latest_card_id"]),
+		String(investigator_b_snapshot["latest_card_id"]),
+	])
 	_game_state.current_phase = TurnManager.Phase.PLAYER_ACTION
 	print("回合%d：玩家行动阶段" % _game_state.turn_number)

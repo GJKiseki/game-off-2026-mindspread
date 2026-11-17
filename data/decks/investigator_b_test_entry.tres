@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="InvestigationDeckEntryData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/investigation_deck_entry_data.gd" id="1_entry"]
+[ext_resource type="Resource" path="res://data/cards/investigator_b_test_action.tres" id="2_card"]
+
+[resource]
+script = ExtResource("1_entry")
+card_data = ExtResource("2_card")
+quantity = 3

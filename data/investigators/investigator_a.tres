@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="InvestigatorData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/investigator_data.gd" id="1_investigator"]
+[ext_resource type="Resource" path="res://data/decks/investigator_a_test_deck.tres" id="2_deck"]
+
+[resource]
+script = ExtResource("1_investigator")
+investigator_id = &"INVESTIGATOR_A"
+name_key = &"UI_INVESTIGATOR_A"
+description_key = &"CARD_INVESTIGATOR_A_TEST_DESC"
+investigation_deck = ExtResource("2_deck")

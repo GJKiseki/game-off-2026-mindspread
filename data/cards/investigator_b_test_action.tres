@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="InvestigationActionData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/investigation_action_data.gd" id="1_action"]
+
+[resource]
+script = ExtResource("1_action")
+card_id = &"INVESTIGATOR_B_TEST_ACTION"
+name_key = &"CARD_INVESTIGATOR_B_TEST_NAME"
+description_key = &"CARD_INVESTIGATOR_B_TEST_DESC"

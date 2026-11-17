@@ -4,6 +4,7 @@ const PLAYER_CARD_VIEW_SCENE: PackedScene = preload("res://scenes/ui/player_card
 
 @onready var title_label: Label = %TitleLabel
 @onready var phase_label: Label = %PhaseLabel
+@onready var investigator_reveal_label: Label = %InvestigatorRevealLabel
 @onready var wisdom_label: Label = %WisdomLabel
 @onready var strength_label: Label = %StrengthLabel
 @onready var draw_pile_back_label: Label = %DrawPileBackLabel
@@ -35,6 +36,14 @@ func _ready() -> void:
 func _on_game_state_changed(snapshot: Dictionary) -> void:
 	var phase_name: String = tr(game_controller.get_phase_name_key(snapshot["current_phase"]))
 	phase_label.text = tr("UI_TURN_PHASE_STATUS") % [snapshot["turn_number"], phase_name]
+	var investigator_a: Dictionary = snapshot["investigator_a"]
+	var investigator_b: Dictionary = snapshot["investigator_b"]
+	investigator_reveal_label.text = tr("UI_INVESTIGATOR_REVEAL") % [
+		tr(investigator_a["name_key"]) if investigator_a["name_key"] != &"" else tr("UI_INVESTIGATOR_A"),
+		tr(investigator_a["latest_card_name_key"]) if investigator_a["latest_card_name_key"] != &"" else tr("UI_NO_INVESTIGATION_CARD"),
+		tr(investigator_b["name_key"]) if investigator_b["name_key"] != &"" else tr("UI_INVESTIGATOR_B"),
+		tr(investigator_b["latest_card_name_key"]) if investigator_b["latest_card_name_key"] != &"" else tr("UI_NO_INVESTIGATION_CARD"),
+	]
 	draw_pile_count_label.text = tr("UI_DRAW_PILE_COUNT") % snapshot["draw_pile_count"]
 	discard_pile_count_label.text = tr("UI_DISCARD_PILE_COUNT") % snapshot["discard_pile_count"]
 	wisdom_label.text = tr("UI_WISDOM_COUNT") % snapshot["wisdom"]

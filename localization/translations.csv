@@ -23,6 +23,14 @@ UI_DISCARD_PILE_COUNT,Discard pile: %d,弃牌堆：%d张
 UI_PLAYED_CARDS,Played Cards,打出区域
 UI_HAND_HEADER,Hand: %d,手牌：%d张
 UI_HAND_HEADER_ACTION,Hand: %d (click to play),手牌：%d张（点击卡牌打出）
+UI_INVESTIGATOR_A,Investigator A,调查员 A
+UI_INVESTIGATOR_B,Investigator B,调查员 B
+UI_NO_INVESTIGATION_CARD,No card,无牌可翻
+UI_INVESTIGATOR_REVEAL,%s reveals: %s    %s reveals: %s,%s 翻开：%s    %s 翻开：%s
+CARD_INVESTIGATOR_A_TEST_NAME,Field Notes,现场记录
+CARD_INVESTIGATOR_A_TEST_DESC,Temporary placeholder card for the investigator deck flow.,用于调查员牌组流程演练的临时占位卡。
+CARD_INVESTIGATOR_B_TEST_NAME,Strange Clue,诡异线索
+CARD_INVESTIGATOR_B_TEST_DESC,Temporary placeholder card for the investigator deck flow.,用于调查员牌组流程演练的临时占位卡。
 CARD_TEST_NAME,Test Card,测试卡
 CARD_TEST_DESC,"Temporary placeholder card for checking draw, play, discard, and reshuffle.",用于演练抽牌、打出、弃牌与洗牌的临时占位卡。
 CARD_DEVOTEE_NAME,Devotee,虔诚教徒
