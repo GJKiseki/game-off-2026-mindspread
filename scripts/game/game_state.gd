@@ -25,6 +25,9 @@ var investigator_b: InvestigatorState
 var market := MarketState.new()
 var investigator_team := InvestigatorTeamState.new()
 var _investigator_draw_turn: int = -1
+var claimed_milestone_ids: Dictionary = {}
+var _ordered_milestones: Array[MilestoneData] = []
+var _resolving_milestones: bool = false
 
 
 func begin(new_rules_data: GameRulesData = null) -> void:
@@ -36,6 +39,10 @@ func begin(new_rules_data: GameRulesData = null) -> void:
 	strength = 0
 	ritual_progress = 0
 	investigation_progress = 0
+	claimed_milestone_ids.clear()
+	_ordered_milestones.clear()
+	_resolving_milestones = false
+	_prepare_milestones()
 	draw_pile.clear()
 	hand.clear()
 	played_cards.clear()
@@ -71,7 +78,7 @@ func draw_investigator_cards_for_turn(resolver: EffectResolver = null) -> bool:
 
 
 func draw_cards(requested_count: int) -> int:
-	if requested_count <= 0:
+	if is_finished() or requested_count <= 0:
 		return 0
 
 	var drawn_count: int = 0
@@ -86,6 +93,8 @@ func draw_cards(requested_count: int) -> int:
 
 
 func play_card(card_instance: PlayerCardInstance) -> bool:
+	if is_finished():
+		return false
 	var card_index: int = hand.find(card_instance)
 	if card_index < 0:
 		return false
@@ -119,11 +128,60 @@ func buy_market_card(index: int, expected_card: PlayerCardInstance) -> bool:
 	if definition.wisdom_cost < 0 or definition.ritual_progress_on_purchase < 0 or wisdom < definition.wisdom_cost:
 		return false
 	wisdom -= definition.wisdom_cost
-	ritual_progress += definition.ritual_progress_on_purchase
 	discard_pile.append(expected_card)
 	market.slots[index] = null
 	market.refill(index)
+	add_ritual_progress(definition.ritual_progress_on_purchase)
 	return true
+
+
+func add_ritual_progress(amount: int, resolver: EffectResolver = null) -> bool:
+	if is_finished() or amount < 0:
+		return false
+	ritual_progress += amount
+	# 达标立即终止，优先于里程碑及当前效果列表的后续处理。
+	if rules_data != null and rules_data.ritual_victory_target > 0 and ritual_progress >= rules_data.ritual_victory_target:
+		finish(Result.VICTORY)
+		return true
+	if _resolving_milestones:
+		return true
+	if resolver == null:
+		resolver = EffectResolver.new()
+	_resolving_milestones = true
+	for milestone in _ordered_milestones:
+		if is_finished():
+			break
+		if milestone.threshold > ritual_progress or claimed_milestone_ids.has(milestone.milestone_id):
+			continue
+		# 先领取再结算，奖励自身增加仪式进度时也不会重复领取或递归发奖。
+		claimed_milestone_ids[milestone.milestone_id] = true
+		resolver.resolve_effects(milestone.reward_effects, self)
+	_resolving_milestones = false
+	return true
+
+
+func increase_investigation_at_discard() -> void:
+	if is_finished() or current_phase != TurnManager.Phase.DISCARD or rules_data == null:
+		return
+	investigation_progress += maxi(rules_data.investigation_progress_per_round, 0)
+	if rules_data.investigation_limit > 0 and investigation_progress >= rules_data.investigation_limit:
+		finish(Result.DEFEAT)
+
+
+func _prepare_milestones() -> void:
+	if rules_data == null:
+		return
+	var seen_ids: Dictionary = {}
+	for milestone in rules_data.milestones:
+		if milestone == null or milestone.milestone_id == &"" or milestone.threshold < 0:
+			push_warning("里程碑配置无效：需要非空 ID 和非负阈值，已跳过。")
+			continue
+		if seen_ids.has(milestone.milestone_id):
+			push_warning("里程碑 ID 重复：%s，已跳过重复条目。" % milestone.milestone_id)
+			continue
+		seen_ids[milestone.milestone_id] = true
+		_ordered_milestones.append(milestone)
+	_ordered_milestones.sort_custom(func(a: MilestoneData, b: MilestoneData) -> bool: return a.threshold < b.threshold)
 
 
 func defeat_assistant(assistant: AssistantInstance) -> bool:
@@ -190,6 +248,9 @@ func make_snapshot() -> Dictionary:
 		"investigator_damage_per_strength": rules_data.investigator_damage_per_strength if rules_data != null else 0,
 		"ritual_progress": ritual_progress,
 		"investigation_progress": investigation_progress,
+		"ritual_victory_target": rules_data.ritual_victory_target if rules_data != null else 0,
+		"investigation_limit": rules_data.investigation_limit if rules_data != null else 0,
+		"claimed_milestone_ids": claimed_milestone_ids.keys(),
 		"draw_pile_count": draw_pile.size(),
 		"hand": hand.duplicate(),
 		"played_cards": played_cards.duplicate(),

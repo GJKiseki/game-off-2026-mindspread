@@ -50,3 +50,9 @@ UI_MARKET_EMPTY,Empty,空位
 UI_INVESTIGATOR_ATTACK,%s | Shared HP: %d/%d (click to attack),%s｜共用生命：%d/%d（点击攻击）
 UI_INVESTIGATOR_ATTACK_PREVIEW,Spend all %d Strength to deal %d damage.,消耗全部%d点力量，造成%d点伤害。
 UI_VICTORY,Victory,胜利
+UI_DEFEAT,Defeat,失败
+UI_PROGRESS_MARKET_HEADER,Market (supply: %d) | Ritual: %d/%d | Investigation: %d/%d | Milestones: %d,市场（剩余供应：%d）｜仪式：%d/%d｜调查：%d/%d｜已获里程碑：%d
+CARD_TEST_RITE_NAME,Test Rite,仪式练习
+CARD_TEST_RITE_DESC,Gain 1 Ritual progress.,增加1点仪式进度。
+MILESTONE_TEST_NAME,First Sign,初现征兆
+MILESTONE_TEST_DESC,Gain 1 Wisdom.,获得1点智慧。

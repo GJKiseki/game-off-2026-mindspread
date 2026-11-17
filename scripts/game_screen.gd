@@ -42,6 +42,8 @@ func _on_game_state_changed(snapshot: Dictionary) -> void:
 	phase_label.text = tr("UI_TURN_PHASE_STATUS") % [snapshot["turn_number"], phase_name]
 	if snapshot["result"] == GameState.Result.VICTORY:
 		phase_label.text = tr("UI_VICTORY")
+	elif snapshot["result"] == GameState.Result.DEFEAT:
+		phase_label.text = tr("UI_DEFEAT")
 	var investigator_a: Dictionary = snapshot["investigator_a"]
 	var investigator_b: Dictionary = snapshot["investigator_b"]
 	var can_defeat: bool = not snapshot["is_game_over"] and snapshot["current_phase"] == TurnManager.Phase.PLAYER_ACTION
@@ -62,7 +64,7 @@ func _on_game_state_changed(snapshot: Dictionary) -> void:
 		hand_header_key = &"UI_HAND_HEADER"
 	hand_header_label.text = tr(hand_header_key) % snapshot["hand"].size()
 	advance_button.disabled = snapshot["is_game_over"] or snapshot["current_phase"] != TurnManager.Phase.PLAYER_ACTION
-	_refresh_card_row(hand_cards_container, snapshot["hand"], snapshot["current_phase"] == TurnManager.Phase.PLAYER_ACTION)
+	_refresh_card_row(hand_cards_container, snapshot["hand"], not snapshot["is_game_over"] and snapshot["current_phase"] == TurnManager.Phase.PLAYER_ACTION)
 	_refresh_card_row(played_cards_container, snapshot["played_cards"], false)
 	_refresh_market(snapshot)
 
@@ -100,7 +102,7 @@ func _on_defeat_assistant_requested(assistant: AssistantInstance) -> void:
 
 
 func _refresh_market(snapshot: Dictionary) -> void:
-	%MarketHeader.text = tr("UI_MARKET_HEADER") % [snapshot["market"]["supply_count"], snapshot["ritual_progress"]]
+	%MarketHeader.text = tr("UI_PROGRESS_MARKET_HEADER") % [snapshot["market"]["supply_count"], snapshot["ritual_progress"], snapshot["ritual_victory_target"], snapshot["investigation_progress"], snapshot["investigation_limit"], snapshot["claimed_milestone_ids"].size()]
 	for child in %MarketCards.get_children():
 		%MarketCards.remove_child(child)
 		child.queue_free()

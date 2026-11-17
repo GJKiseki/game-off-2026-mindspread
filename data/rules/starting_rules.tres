@@ -10,6 +10,8 @@
 
 [ext_resource type="Resource" path="res://data/markets/test_market_pool.tres" id="7_market"]
 
+[ext_resource type="Resource" path="res://data/rules/test_milestone.tres" id="8_milestone"]
+
 [resource]
 script = ExtResource("1_rules")
 initial_player_deck = Array[ExtResource("4_entry")]([ExtResource("2_devotees"), ExtResource("3_ghouls")])
@@ -20,3 +22,7 @@ market_slot_count = 5
 market_pool = ExtResource("7_market")
 investigator_starting_hp = 10
 investigator_damage_per_strength = 1
+ritual_victory_target = 8
+investigation_limit = 20
+investigation_progress_per_round = 1
+milestones = Array[ExtResource("4_dlfrp")]([ExtResource("8_milestone")])

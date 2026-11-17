@@ -1,21 +1,28 @@
-[gd_resource type="Resource" script_class="MarketPoolData" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="MarketPoolData" load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/market_pool_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/data/market_pool_entry_data.gd" id="2"]
 [ext_resource type="Resource" path="res://data/cards/market_test_devotee.tres" id="3"]
 [ext_resource type="Resource" path="res://data/cards/market_test_ghoul.tres" id="4"]
 
+[ext_resource type="Resource" path="res://data/cards/market_test_rite.tres" id="5_rite"]
+
 [sub_resource type="Resource" id="EntryA"]
 script = ExtResource("2")
 card_data = ExtResource("3")
-quantity = 5
+quantity = 4
 
 [sub_resource type="Resource" id="EntryB"]
 script = ExtResource("2")
 card_data = ExtResource("4")
-quantity = 5
+quantity = 4
+
+[sub_resource type="Resource" id="EntryRite"]
+script = ExtResource("2")
+card_data = ExtResource("5_rite")
+quantity = 2
 
 [resource]
 script = ExtResource("1")
-card_entries = Array[ExtResource("2")]([SubResource("EntryA"), SubResource("EntryB")])
+card_entries = Array[ExtResource("2")]([SubResource("EntryA"), SubResource("EntryB"), SubResource("EntryRite")])
 refill_mode = 1

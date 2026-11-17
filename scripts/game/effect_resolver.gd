@@ -32,6 +32,8 @@ func resolve_effect(effect: EffectData, game_state: GameState) -> bool:
 			game_state.strength += effect.amount
 		EffectData.EffectType.DRAW_CARDS:
 			game_state.draw_cards(effect.amount)
+		EffectData.EffectType.ADD_RITUAL_PROGRESS:
+			return game_state.add_ritual_progress(effect.amount, self)
 		_:
 			push_warning("当前效果结算器尚不支持效果类型：%s，已中断该卡后续效果。" % effect.effect_type)
 			return false
