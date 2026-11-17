@@ -106,6 +106,7 @@ func _on_defeat_assistant_requested(assistant: AssistantInstance) -> void:
 
 
 func _refresh_market(snapshot: Dictionary) -> void:
+	_refresh_purchase_feedback(snapshot["last_purchase"])
 	%MarketHeader.text = tr("UI_PROGRESS_MARKET_HEADER") % [snapshot["market"]["supply_count"], snapshot["ritual_progress"], snapshot["ritual_victory_target"], snapshot["investigation_progress"], snapshot["investigation_limit"], snapshot["claimed_milestone_ids"].size()]
 	for child in %MarketCards.get_children():
 		%MarketCards.remove_child(child)
@@ -138,3 +139,19 @@ func _on_attack_investigator_requested(slot: int) -> void:
 
 func _on_restart_requested() -> void:
 	game_controller.start_game()
+
+
+func _refresh_purchase_feedback(receipt: Dictionary) -> void:
+	%PurchaseFeedback.visible = not receipt.is_empty()
+	if receipt.is_empty():
+		%PurchaseFeedback.text = ""
+		return
+	var values: Array = [tr(receipt["name_key"]), receipt["wisdom_before"], receipt["cost"], receipt["wisdom_after_payment"], receipt["wisdom_after_rewards"]]
+	if receipt["milestones"].is_empty():
+		%PurchaseFeedback.text = tr("UI_PURCHASE_RECEIPT") % values
+	else:
+		var milestones: PackedStringArray = []
+		for milestone in receipt["milestones"]:
+			milestones.append(tr("UI_MILESTONE_REWARD_DETAIL") % [tr(milestone["name_key"]), tr(milestone["description_key"])])
+		values.append(tr("UI_LIST_SEPARATOR").join(milestones))
+		%PurchaseFeedback.text = tr("UI_PURCHASE_RECEIPT_REWARD") % values

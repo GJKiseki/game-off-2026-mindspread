@@ -26,6 +26,7 @@ var market := MarketState.new()
 var investigator_team := InvestigatorTeamState.new()
 var _investigator_draw_turn: int = -1
 var claimed_milestone_ids: Dictionary = {}
+var last_purchase: Dictionary = {}
 var _ordered_milestones: Array[MilestoneData] = []
 var _resolving_milestones: bool = false
 
@@ -40,6 +41,7 @@ func begin(new_rules_data: GameRulesData = null) -> void:
 	ritual_progress = 0
 	investigation_progress = 0
 	claimed_milestone_ids.clear()
+	last_purchase.clear()
 	_ordered_milestones.clear()
 	_resolving_milestones = false
 	_prepare_milestones()
@@ -127,11 +129,27 @@ func buy_market_card(index: int, expected_card: PlayerCardInstance) -> bool:
 	var definition: PlayerCardData = expected_card.card_data
 	if definition.wisdom_cost < 0 or definition.ritual_progress_on_purchase < 0 or wisdom < definition.wisdom_cost:
 		return false
+	var wisdom_before: int = wisdom
+	var claimed_before: Array = claimed_milestone_ids.keys()
 	wisdom -= definition.wisdom_cost
+	var wisdom_after_payment: int = wisdom
 	discard_pile.append(expected_card)
 	market.slots[index] = null
 	market.refill(index)
 	add_ritual_progress(definition.ritual_progress_on_purchase)
+	var rewards: Array[Dictionary] = []
+	for milestone in _ordered_milestones:
+		if claimed_milestone_ids.has(milestone.milestone_id) and not claimed_before.has(milestone.milestone_id):
+			rewards.append({"name_key": milestone.name_key, "description_key": milestone.description_key})
+	# 保留扣费前、扣费后与奖励后余额，避免奖励抵消费用时看起来像免单。
+	last_purchase = {
+		"name_key": definition.name_key,
+		"wisdom_before": wisdom_before,
+		"cost": definition.wisdom_cost,
+		"wisdom_after_payment": wisdom_after_payment,
+		"wisdom_after_rewards": wisdom,
+		"milestones": rewards,
+	}
 	return true
 
 
@@ -251,6 +269,7 @@ func make_snapshot() -> Dictionary:
 		"ritual_victory_target": rules_data.ritual_victory_target if rules_data != null else 0,
 		"investigation_limit": rules_data.investigation_limit if rules_data != null else 0,
 		"claimed_milestone_ids": claimed_milestone_ids.keys(),
+		"last_purchase": last_purchase.duplicate(true),
 		"draw_pile_count": draw_pile.size(),
 		"hand": hand.duplicate(),
 		"played_cards": played_cards.duplicate(),
