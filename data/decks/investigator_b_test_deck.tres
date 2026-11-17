@@ -1,8 +1,11 @@
-[gd_resource type="Resource" script_class="InvestigationDeckData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="InvestigationDeckData" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/investigation_deck_data.gd" id="1_deck"]
 [ext_resource type="Resource" path="res://data/decks/investigator_b_test_entry.tres" id="2_entry"]
 
+[ext_resource type="Script" path="res://scripts/data/investigation_deck_entry_data.gd" id="3_type"]
+[ext_resource type="Resource" path="res://data/decks/investigator_b_assistant_entry.tres" id="4_assistant"]
+
 [resource]
 script = ExtResource("1_deck")
-card_entries = Array[ExtResource("2_entry")]([ExtResource("2_entry")])
+card_entries = Array[ExtResource("3_type")]([ExtResource("2_entry"), ExtResource("4_assistant")])

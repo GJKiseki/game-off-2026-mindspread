@@ -22,6 +22,8 @@ var played_cards: Array[PlayerCardInstance] = []
 var discard_pile: Array[PlayerCardInstance] = []
 var investigator_a: InvestigatorState
 var investigator_b: InvestigatorState
+var market := MarketState.new()
+var investigator_team := InvestigatorTeamState.new()
 var _investigator_draw_turn: int = -1
 
 
@@ -41,6 +43,8 @@ func begin(new_rules_data: GameRulesData = null) -> void:
 	investigator_a = InvestigatorState.new()
 	investigator_b = InvestigatorState.new()
 	_investigator_draw_turn = -1
+	investigator_team.begin(rules_data.investigator_starting_hp if rules_data != null else 0)
+	market.begin(rules_data.market_slot_count if rules_data != null else 0, rules_data.market_pool if rules_data != null else null)
 	if rules_data != null:
 		wisdom = rules_data.initial_wisdom
 		strength = rules_data.initial_strength
@@ -52,15 +56,17 @@ func begin(new_rules_data: GameRulesData = null) -> void:
 		investigator_b.begin(null)
 
 
-func draw_investigator_cards_for_turn() -> bool:
-	if _investigator_draw_turn == turn_number:
+func draw_investigator_cards_for_turn(resolver: EffectResolver = null) -> bool:
+	if is_finished() or _investigator_draw_turn == turn_number:
 		return false
+	if resolver == null:
+		resolver = EffectResolver.new()
 	_investigator_draw_turn = turn_number
 	# 固定按调查员 A、B 顺序翻牌；两个状态对象只操作自己的牌堆。
 	if investigator_a != null:
-		investigator_a.draw_one()
-	if investigator_b != null:
-		investigator_b.draw_one()
+		investigator_a.reveal_and_resolve(self, resolver)
+	if not is_finished() and investigator_b != null:
+		investigator_b.reveal_and_resolve(self, resolver)
 	return true
 
 
@@ -101,6 +107,65 @@ func clear_turn_resources() -> void:
 	strength = 0
 
 
+func buy_market_card(index: int, expected_card: PlayerCardInstance) -> bool:
+	if is_finished() or current_phase != TurnManager.Phase.PLAYER_ACTION:
+		return false
+	if index < 0 or index >= market.slots.size() or expected_card == null:
+		return false
+	# 同时校验槽位和卡牌实例，拒绝旧界面发来的重复购买请求。
+	if market.slots[index] != expected_card or expected_card.card_data == null:
+		return false
+	var definition: PlayerCardData = expected_card.card_data
+	if definition.wisdom_cost < 0 or definition.ritual_progress_on_purchase < 0 or wisdom < definition.wisdom_cost:
+		return false
+	wisdom -= definition.wisdom_cost
+	ritual_progress += definition.ritual_progress_on_purchase
+	discard_pile.append(expected_card)
+	market.slots[index] = null
+	market.refill(index)
+	return true
+
+
+func defeat_assistant(assistant: AssistantInstance) -> bool:
+	if is_finished() or current_phase != TurnManager.Phase.PLAYER_ACTION or assistant == null:
+		return false
+	var owner_state: InvestigatorState = assistant.get_owner_state()
+	if owner_state == null or (owner_state != investigator_a and owner_state != investigator_b):
+		return false
+	if assistant.defeated or assistant.card_data == null or not owner_state.assistants.has(assistant):
+		return false
+	var cost: int = assistant.card_data.defeat_strength_cost
+	if cost < 0 or strength < cost:
+		return false
+	# 像购买一样一次付清标价，剩余力量保留；没有部分付款或累积伤害。
+	strength -= cost
+	assistant.defeated = true
+	owner_state.assistants.erase(assistant)
+	owner_state.discard_pile.append(assistant.source_card)
+	return true
+
+
+func attack(target: Variant) -> bool:
+	if target is AssistantInstance:
+		return defeat_assistant(target)
+	if not target is InvestigatorState or target == null:
+		return false
+	if is_finished() or current_phase != TurnManager.Phase.PLAYER_ACTION:
+		return false
+	if (target != investigator_a and target != investigator_b) or target.definition == null:
+		return false
+	if rules_data == null or rules_data.investigator_damage_per_strength <= 0:
+		return false
+	if strength <= 0 or investigator_team.current_hp <= 0:
+		return false
+	var damage: int = strength * rules_data.investigator_damage_per_strength
+	strength = 0
+	investigator_team.current_hp = maxi(investigator_team.current_hp - damage, 0)
+	if investigator_team.current_hp == 0:
+		finish(Result.VICTORY)
+	return true
+
+
 func finish(final_result: Result) -> bool:
 	if result != Result.NONE or final_result == Result.NONE:
 		return false
@@ -120,6 +185,9 @@ func make_snapshot() -> Dictionary:
 		"is_game_over": is_finished(),
 		"wisdom": wisdom,
 		"strength": strength,
+		"market": market.make_snapshot(),
+		"investigator_team": investigator_team.make_snapshot(),
+		"investigator_damage_per_strength": rules_data.investigator_damage_per_strength if rules_data != null else 0,
 		"ritual_progress": ritual_progress,
 		"investigation_progress": investigation_progress,
 		"draw_pile_count": draw_pile.size(),

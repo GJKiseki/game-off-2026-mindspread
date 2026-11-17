@@ -6,4 +6,4 @@
 [resource]
 script = ExtResource("1_entry")
 card_data = ExtResource("2_card")
-quantity = 3
+quantity = 2

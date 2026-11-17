@@ -7,8 +7,8 @@ enum ActivationTiming {
 	AFTER_INVESTIGATORS_ACT,
 }
 
-# 设置助手的静态最大生命值；0 表示尚未配置，范围为 1–999。
-@export_range(0, 999, 1) var max_hp: int = 0
+# 设置击败助手需一次支付的力量点数，范围 0–999；0 表示免费击败。
+@export_range(0, 999, 1) var defeat_strength_cost: int = 0
 # 配置助手行动时执行的效果；不代表已经确认了行动时机。
 @export var effects: Array[EffectData] = []
 # 设置助手行动时机；设计规则未确认前保持 UNCONFIRMED。

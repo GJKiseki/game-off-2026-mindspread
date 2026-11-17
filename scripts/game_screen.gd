@@ -30,14 +30,23 @@ func _ready() -> void:
 	game_controller.state_changed.connect(_on_game_state_changed)
 	advance_button.pressed.connect(_on_advance_button_pressed)
 	back_button.pressed.connect(_on_back_button_pressed)
+	%InvestigatorA.attack_requested.connect(_on_attack_investigator_requested.bind(0))
+	%InvestigatorB.attack_requested.connect(_on_attack_investigator_requested.bind(1))
+	%InvestigatorA.defeat_requested.connect(_on_defeat_assistant_requested)
+	%InvestigatorB.defeat_requested.connect(_on_defeat_assistant_requested)
 	game_controller.start_game()
 
 
 func _on_game_state_changed(snapshot: Dictionary) -> void:
 	var phase_name: String = tr(game_controller.get_phase_name_key(snapshot["current_phase"]))
 	phase_label.text = tr("UI_TURN_PHASE_STATUS") % [snapshot["turn_number"], phase_name]
+	if snapshot["result"] == GameState.Result.VICTORY:
+		phase_label.text = tr("UI_VICTORY")
 	var investigator_a: Dictionary = snapshot["investigator_a"]
 	var investigator_b: Dictionary = snapshot["investigator_b"]
+	var can_defeat: bool = not snapshot["is_game_over"] and snapshot["current_phase"] == TurnManager.Phase.PLAYER_ACTION
+	%InvestigatorA.refresh(investigator_a, &"UI_INVESTIGATOR_A", snapshot["strength"], can_defeat, snapshot["investigator_team"], snapshot["investigator_damage_per_strength"])
+	%InvestigatorB.refresh(investigator_b, &"UI_INVESTIGATOR_B", snapshot["strength"], can_defeat, snapshot["investigator_team"], snapshot["investigator_damage_per_strength"])
 	investigator_reveal_label.text = tr("UI_INVESTIGATOR_REVEAL") % [
 		tr(investigator_a["name_key"]) if investigator_a["name_key"] != &"" else tr("UI_INVESTIGATOR_A"),
 		tr(investigator_a["latest_card_name_key"]) if investigator_a["latest_card_name_key"] != &"" else tr("UI_NO_INVESTIGATION_CARD"),
@@ -55,6 +64,7 @@ func _on_game_state_changed(snapshot: Dictionary) -> void:
 	advance_button.disabled = snapshot["is_game_over"] or snapshot["current_phase"] != TurnManager.Phase.PLAYER_ACTION
 	_refresh_card_row(hand_cards_container, snapshot["hand"], snapshot["current_phase"] == TurnManager.Phase.PLAYER_ACTION)
 	_refresh_card_row(played_cards_container, snapshot["played_cards"], false)
+	_refresh_market(snapshot)
 
 
 func _refresh_card_row(
@@ -83,3 +93,38 @@ func _on_advance_button_pressed() -> void:
 
 func _on_back_button_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+
+
+func _on_defeat_assistant_requested(assistant: AssistantInstance) -> void:
+	game_controller.defeat_assistant(assistant)
+
+
+func _refresh_market(snapshot: Dictionary) -> void:
+	%MarketHeader.text = tr("UI_MARKET_HEADER") % [snapshot["market"]["supply_count"], snapshot["ritual_progress"]]
+	for child in %MarketCards.get_children():
+		%MarketCards.remove_child(child)
+		child.queue_free()
+	var slots: Array = snapshot["market"]["slots"]
+	for index in range(slots.size()):
+		var card: PlayerCardInstance = slots[index]
+		if card == null:
+			var empty := Label.new()
+			empty.custom_minimum_size = Vector2(136, 160)
+			empty.text = tr("UI_MARKET_EMPTY")
+			empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			empty.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			%MarketCards.add_child(empty)
+			continue
+		var view := PLAYER_CARD_VIEW_SCENE.instantiate() as PlayerCardView
+		%MarketCards.add_child(view)
+		var can_buy: bool = not snapshot["is_game_over"] and snapshot["current_phase"] == TurnManager.Phase.PLAYER_ACTION and snapshot["wisdom"] >= card.card_data.wisdom_cost
+		view.setup_market(card, can_buy)
+		view.selected.connect(_on_market_selected.bind(index))
+
+
+func _on_market_selected(card: PlayerCardInstance, index: int) -> void:
+	game_controller.buy_market_card(index, card)
+
+
+func _on_attack_investigator_requested(slot: int) -> void:
+	game_controller.attack_investigator(slot)

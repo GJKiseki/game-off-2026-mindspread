@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="AssistantData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/assistant_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+card_id = &"INVESTIGATOR_B_TEST_ASSISTANT"
+name_key = &"UI_ASSISTANT_CARD"
+description_key = &"CARD_INVESTIGATOR_A_TEST_DESC"
+defeat_strength_cost = 1

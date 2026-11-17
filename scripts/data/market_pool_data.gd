@@ -10,5 +10,5 @@ enum RefillMode {
 
 # 配置市场供应池中的卡牌及各自数量。
 @export var card_entries: Array[MarketPoolEntryData] = []
-# 设置市场初始发牌与购买后补位方式；未确认前保持 UNCONFIRMED。
+# 设置开局与补位抽取方式：随机或按条目顺序；UNCONFIRMED 不发牌并提示。
 @export var refill_mode: RefillMode = RefillMode.UNCONFIRMED

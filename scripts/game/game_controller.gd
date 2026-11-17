@@ -60,10 +60,38 @@ func finish_game(result: GameState.Result) -> bool:
 	return true
 
 
+func defeat_assistant(assistant: AssistantInstance) -> bool:
+	return attack(assistant)
+
+
+func attack(target: Variant) -> bool:
+	if _game_state == null or not _game_state.attack(target):
+		return false
+	if target is AssistantInstance:
+		_effect_resolver.resolve_effects(target.card_data.defeat_effects, _game_state)
+	_emit_state()
+	if _game_state.is_finished():
+		game_finished.emit(_game_state.result)
+	return true
+
+
+func attack_investigator(slot: int) -> bool:
+	if _game_state == null or (slot != 0 and slot != 1):
+		return false
+	return attack(_game_state.investigator_a if slot == 0 else _game_state.investigator_b)
+
+
 func get_snapshot() -> Dictionary:
 	if _game_state == null:
 		return {}
 	return _game_state.make_snapshot()
+
+
+func buy_market_card(index: int, expected_card: PlayerCardInstance) -> bool:
+	if _game_state == null or not _game_state.buy_market_card(index, expected_card):
+		return false
+	_emit_state()
+	return true
 
 
 func get_phase_name_key(phase: int) -> StringName:
@@ -80,7 +108,10 @@ func _emit_state() -> void:
 
 func _resolve_automatic_phases() -> void:
 	_game_state.current_phase = TurnManager.Phase.INVESTIGATOR_ACTION
-	_game_state.draw_investigator_cards_for_turn()
+	_game_state.draw_investigator_cards_for_turn(_effect_resolver)
+	if _game_state.is_finished():
+		game_finished.emit(_game_state.result)
+		return
 	var investigator_a_snapshot: Dictionary = _game_state.investigator_a.make_snapshot()
 	var investigator_b_snapshot: Dictionary = _game_state.investigator_b.make_snapshot()
 	print("回合%d：调查员 A 翻开 %s；调查员 B 翻开 %s" % [

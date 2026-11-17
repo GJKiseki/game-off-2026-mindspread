@@ -37,3 +37,16 @@ CARD_DEVOTEE_NAME,Devotee,虔诚教徒
 CARD_DEVOTEE_DESC,Gain 1 Wisdom.,获得1点智慧。
 CARD_GHOUL_NAME,Ghoul,丘丘人
 CARD_GHOUL_DESC,Gain 1 Strength.,获得1点力量。
+
+UI_ACTION_CARD,Action Card,行动卡
+UI_ASSISTANT_CARD,Assistant Card,助手卡
+UI_REVEALED_CARD,Revealed Card,本回合翻牌
+UI_ASSISTANTS_IN_PLAY,Assistants in Play,场上助手
+UI_DEFEAT_ASSISTANT_COST,Defeat (%d Strength),击败（%d力量）
+UI_MARKET_HEADER,Market (supply: %d) | Ritual: %d,市场（剩余供应：%d）｜仪式进度：%d
+UI_MARKET_CARD_COST,Wisdom: %d,智慧：%d
+UI_MARKET_PURCHASE_PROGRESS,Purchase grants %d Ritual progress.,购买增加%d点仪式进度。
+UI_MARKET_EMPTY,Empty,空位
+UI_INVESTIGATOR_ATTACK,%s | Shared HP: %d/%d (click to attack),%s｜共用生命：%d/%d（点击攻击）
+UI_INVESTIGATOR_ATTACK_PREVIEW,Spend all %d Strength to deal %d damage.,消耗全部%d点力量，造成%d点伤害。
+UI_VICTORY,Victory,胜利

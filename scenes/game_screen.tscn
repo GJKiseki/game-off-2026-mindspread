@@ -4,6 +4,8 @@
 [ext_resource type="Script" uid="uid://bhq8ukluvhrla" path="res://scripts/game/game_controller.gd" id="2_controller"]
 [ext_resource type="Resource" path="res://data/rules/starting_rules.tres" id="3_rules"]
 
+[ext_resource type="PackedScene" path="res://scenes/ui/investigator_panel.tscn" id="4_panel"]
+
 [node name="GameScreen" type="Control" unique_id=244474615]
 layout_mode = 3
 anchors_preset = 15
@@ -32,7 +34,7 @@ grow_vertical = 2
 
 [node name="GameLayout" type="VBoxContainer" parent="MarginContainer" unique_id=1826241739]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 
 [node name="Header" type="HBoxContainer" parent="MarginContainer/GameLayout" unique_id=508888378]
 layout_mode = 2
@@ -68,6 +70,18 @@ vertical_alignment = 1
 [node name="BackButton" type="Button" parent="MarginContainer/GameLayout/Header" unique_id=259103000]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(156, 42)
+layout_mode = 2
+
+[node name="Investigators" type="HBoxContainer" parent="MarginContainer/GameLayout"]
+layout_mode = 2
+theme_override_constants/separation = 40
+
+[node name="InvestigatorA" parent="MarginContainer/GameLayout/Investigators" instance=ExtResource("4_panel")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="InvestigatorB" parent="MarginContainer/GameLayout/Investigators" instance=ExtResource("4_panel")]
+unique_name_in_owner = true
 layout_mode = 2
 
 [node name="TableArea" type="HBoxContainer" parent="MarginContainer/GameLayout" unique_id=454349523]
@@ -114,7 +128,7 @@ layout_mode = 2
 horizontal_alignment = 1
 
 [node name="PlayedScroll" type="ScrollContainer" parent="MarginContainer/GameLayout/TableArea/PlayedColumn" unique_id=2102016210]
-custom_minimum_size = Vector2(0, 168)
+custom_minimum_size = Vector2(0, 148)
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 2
@@ -151,6 +165,23 @@ unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 1
 
+[node name="MarketSection" type="VBoxContainer" parent="MarginContainer/GameLayout"]
+layout_mode = 2
+
+[node name="MarketHeader" type="Label" parent="MarginContainer/GameLayout/MarketSection"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="MarketScroll" type="ScrollContainer" parent="MarginContainer/GameLayout/MarketSection"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 168)
+horizontal_scroll_mode = 2
+
+[node name="MarketCards" type="HBoxContainer" parent="MarginContainer/GameLayout/MarketSection/MarketScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
 [node name="HandSection" type="VBoxContainer" parent="MarginContainer/GameLayout" unique_id=769405419]
 layout_mode = 2
 theme_override_constants/separation = 6
@@ -160,7 +191,7 @@ unique_name_in_owner = true
 layout_mode = 2
 
 [node name="HandScroll" type="ScrollContainer" parent="MarginContainer/GameLayout/HandSection" unique_id=939124842]
-custom_minimum_size = Vector2(0, 188)
+custom_minimum_size = Vector2(0, 168)
 layout_mode = 2
 horizontal_scroll_mode = 2
 

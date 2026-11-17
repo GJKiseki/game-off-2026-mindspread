@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MarketPoolData" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/market_pool_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/market_pool_entry_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/cards/market_test_devotee.tres" id="3"]
+[ext_resource type="Resource" path="res://data/cards/market_test_ghoul.tres" id="4"]
+
+[sub_resource type="Resource" id="EntryA"]
+script = ExtResource("2")
+card_data = ExtResource("3")
+quantity = 5
+
+[sub_resource type="Resource" id="EntryB"]
+script = ExtResource("2")
+card_data = ExtResource("4")
+quantity = 5
+
+[resource]
+script = ExtResource("1")
+card_entries = Array[ExtResource("2")]([SubResource("EntryA"), SubResource("EntryB")])
+refill_mode = 1
