@@ -9,7 +9,6 @@
 
 # Local export configuration can contain machine-specific paths or secrets
 /export.cfg
-/export_presets.cfg
 
 # C# support files (kept here in case the project adds .NET tooling later)
 /.mono/

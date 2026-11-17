@@ -73,6 +73,11 @@ func discard_hand_and_played_cards() -> int:
 	return discarded_count
 
 
+func clear_turn_resources() -> void:
+	wisdom = 0
+	strength = 0
+
+
 func finish(final_result: Result) -> bool:
 	if result != Result.NONE or final_result == Result.NONE:
 		return false

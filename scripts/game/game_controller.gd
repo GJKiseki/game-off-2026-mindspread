@@ -30,6 +30,7 @@ func advance_phase() -> bool:
 		return false
 	_game_state.current_phase = TurnManager.Phase.DISCARD
 	_game_state.discard_hand_and_played_cards()
+	_game_state.clear_turn_resources()
 	_game_state.turn_number += 1
 	_game_state.current_phase = TurnManager.Phase.DRAW
 	if game_rules_data != null:
