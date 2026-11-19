@@ -11,6 +11,14 @@ enum EffectType {
 	ADD_RITUAL_PROGRESS,
 	ADD_INVESTIGATION_PROGRESS,
 	SUMMON_ASSISTANT,
+	FORCE_DISCARD_HAND,
+	FORCE_REMOVE_FROM_DISCARD,
+}
+
+enum SelectionSource {
+	DEFAULT,
+	HAND,
+	DISCARD,
 }
 
 enum TargetType {
@@ -26,5 +34,7 @@ enum TargetType {
 @export var target_type: TargetType = TargetType.NONE
 # 设置效果数量、伤害或进度变化；具体单位由 effect_type 决定，调查进度可用负数表示减少。
 @export var amount: int = 0
+# 选牌来源。默认由效果类型决定，也可明确指定对应的手牌或弃牌堆。
+@export var selection_source: SelectionSource = SelectionSource.DEFAULT
 # SUMMON_ASSISTANT 效果所引用的助手静态定义。
 @export var assistant_data: AssistantData

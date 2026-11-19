@@ -66,14 +66,21 @@ func reveal_and_resolve(game_state: GameState, resolver: EffectResolver) -> void
 func resolve_pending_action(card: InvestigationCardInstance, game_state: GameState, resolver: EffectResolver) -> bool:
 	if card == null or game_state == null or resolver == null or game_state.is_finished():
 		return false
+	if game_state.has_pending_selection():
+		return false
 	if not pending_cards.has(card) or card.resolution_started or not card.card_data is InvestigationActionData:
 		return false
 	card.resolution_started = true
 	var action := card.card_data as InvestigationActionData
 	var completed: bool = resolver.resolve_effects(action.effects, game_state)
-	# 无论完成或中断，本次翻牌只尝试一次；归还所属弃牌堆后不再续结算。
-	discard_pending_card(card)
+	if not game_state.has_pending_selection():
+		discard_pending_card(card)
 	return completed
+
+
+func complete_revealed_action() -> void:
+	if latest_revealed_card != null and latest_revealed_card.resolution_started:
+		discard_pending_card(latest_revealed_card)
 
 
 func make_snapshot() -> Dictionary:

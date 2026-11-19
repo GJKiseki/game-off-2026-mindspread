@@ -33,6 +33,7 @@ func _ready() -> void:
 	%InvestigationPanel.defeat_requested.connect(_on_defeat_investigator_requested)
 	%ResultPanel.restart_requested.connect(_on_restart_requested)
 	%ResultPanel.menu_requested.connect(_on_back_button_pressed)
+	%CardSelectionPanel.confirmed.connect(_on_card_selection_confirmed)
 	game_controller.start_game()
 
 
@@ -72,7 +73,9 @@ func _on_game_state_changed(snapshot: Dictionary) -> void:
 	_refresh_card_row(played_cards_container, snapshot["played_cards"], false)
 	_refresh_market(snapshot)
 	%ResultPanel.refresh(snapshot)
-	$MarginContainer.process_mode = Node.PROCESS_MODE_DISABLED if snapshot["is_game_over"] else Node.PROCESS_MODE_INHERIT
+	var selection: Dictionary = snapshot["pending_selection"]
+	%CardSelectionPanel.refresh(selection)
+	$MarginContainer.process_mode = Node.PROCESS_MODE_DISABLED if snapshot["is_game_over"] or not selection.is_empty() else Node.PROCESS_MODE_INHERIT
 
 
 func _refresh_card_row(
@@ -116,6 +119,11 @@ func _refresh_market(snapshot: Dictionary) -> void:
 	var slots: Array = snapshot["market"]["slots"]
 	for index in range(slots.size()):
 		var card: PlayerCardInstance = slots[index]
+		var quote: Dictionary = snapshot["market"]["quotes"][index]
+		if quote["surcharge"] > 0:
+			var source_key: StringName = quote["source_name_key"]
+			var source := tr(source_key if source_key != &"" else &"UI_INVESTIGATOR_CARD")
+			%MarketHeader.text += tr("UI_MARKET_SURCHARGE_SLOT") % [index + 1, source, quote["surcharge"]]
 		if card == null:
 			var empty := Label.new()
 			empty.custom_minimum_size = Vector2(116.36364, 160)
@@ -126,8 +134,7 @@ func _refresh_market(snapshot: Dictionary) -> void:
 			continue
 		var view := PLAYER_CARD_VIEW_SCENE.instantiate() as PlayerCardView
 		%MarketCards.add_child(view)
-		var can_buy: bool = not snapshot["is_game_over"] and snapshot["current_phase"] == TurnManager.Phase.PLAYER_ACTION and snapshot["wisdom"] >= card.card_data.wisdom_cost
-		view.setup(card, can_buy)
+		view.setup(card, quote["can_buy"], quote)
 		view.selected.connect(_on_market_selected.bind(index))
 
 
@@ -153,3 +160,7 @@ func _refresh_purchase_feedback(receipt: Dictionary) -> void:
 			milestones.append(tr("UI_MILESTONE_REWARD_DETAIL") % [tr(milestone["name_key"]), tr(milestone["description_key"])])
 		values.append(tr("UI_LIST_SEPARATOR").join(milestones))
 		%PurchaseFeedback.text = tr("UI_PURCHASE_RECEIPT_REWARD") % values
+
+
+func _on_card_selection_confirmed(request_id: int, cards: Array[PlayerCardInstance]) -> void:
+	game_controller.confirm_card_selection(request_id, cards)

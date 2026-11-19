@@ -19,17 +19,12 @@ func start_game() -> void:
 	_game_state = GameState.new()
 	_game_state.begin(game_rules_data)
 	_game_state.add_ritual_progress(0, _effect_resolver)
-	if _game_state.is_finished():
-		_emit_state()
-		return
-	if _game_state.current_phase == TurnManager.Phase.DRAW and game_rules_data != null:
-		_game_state.draw_cards(game_rules_data.player_draw_count)
 	_resolve_automatic_phases()
 	_emit_state()
 
 
 func advance_phase() -> bool:
-	if _game_state == null or _game_state.is_finished():
+	if _game_state == null or _game_state.is_finished() or _game_state.has_pending_selection():
 		return false
 
 	if _game_state.current_phase != TurnManager.Phase.PLAYER_ACTION:
@@ -43,8 +38,6 @@ func advance_phase() -> bool:
 		return true
 	_game_state.turn_number += 1
 	_game_state.current_phase = TurnManager.Phase.DRAW
-	if game_rules_data != null:
-		_game_state.draw_cards(game_rules_data.player_draw_count)
 	_resolve_automatic_phases()
 	_emit_state()
 	return true
@@ -63,7 +56,7 @@ func play_card(card_instance: PlayerCardInstance) -> bool:
 
 
 func finish_game(result: GameState.Result) -> bool:
-	if _game_state == null or not _game_state.finish(result):
+	if _game_state == null or _game_state.has_pending_selection() or not _game_state.finish(result):
 		return false
 	_emit_state()
 	return true
@@ -90,6 +83,16 @@ func buy_market_card(index: int, expected_card: PlayerCardInstance) -> bool:
 	return true
 
 
+func confirm_card_selection(id: int, cards: Array[PlayerCardInstance]) -> bool:
+	if _game_state == null or not _game_state.confirm_card_selection(id, cards):
+		return false
+	if _game_state.current_phase == TurnManager.Phase.INVESTIGATOR_ACTION and not _game_state.has_pending_selection():
+		_game_state.investigation.complete_revealed_action()
+	_resolve_automatic_phases()
+	_emit_state()
+	return true
+
+
 func get_phase_name_key(phase: int) -> StringName:
 	return _turn_manager.get_phase_name_key(phase)
 
@@ -106,9 +109,14 @@ func _emit_state() -> void:
 
 
 func _resolve_automatic_phases() -> void:
-	_game_state.current_phase = TurnManager.Phase.INVESTIGATOR_ACTION
-	_game_state.draw_investigator_cards_for_turn(_effect_resolver)
-	if _game_state.is_finished():
+	if _game_state.is_finished() or _game_state.has_pending_selection():
+		return
+	if _game_state.current_phase == TurnManager.Phase.DRAW:
+		if game_rules_data != null:
+			_game_state.draw_cards(game_rules_data.player_draw_count)
+		_game_state.current_phase = TurnManager.Phase.INVESTIGATOR_ACTION
+		_game_state.draw_investigator_cards_for_turn(_effect_resolver)
+	if _game_state.current_phase != TurnManager.Phase.INVESTIGATOR_ACTION or _game_state.is_finished() or _game_state.has_pending_selection():
 		return
 	_game_state.current_phase = TurnManager.Phase.PLAYER_ACTION
 	print("回合%d：玩家行动阶段" % _game_state.turn_number)

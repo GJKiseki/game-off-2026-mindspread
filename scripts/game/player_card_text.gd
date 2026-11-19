@@ -52,4 +52,8 @@ static func _effect_key(effect: EffectData) -> StringName:
 			return &"CARD_EFFECT_ADD_RITUAL"
 		EffectData.EffectType.ADD_INVESTIGATION_PROGRESS:
 			return &"CARD_EFFECT_REDUCE_INVESTIGATION" if effect.amount < 0 else &"CARD_EFFECT_ADD_INVESTIGATION"
+		EffectData.EffectType.FORCE_DISCARD_HAND:
+			return &"CARD_EFFECT_FORCE_DISCARD_HAND"
+		EffectData.EffectType.FORCE_REMOVE_FROM_DISCARD:
+			return &"CARD_EFFECT_FORCE_REMOVE_FROM_DISCARD"
 	return &""

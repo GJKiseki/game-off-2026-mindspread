@@ -59,15 +59,19 @@ func _refresh_preview() -> void:
 	_preview_signature = signature
 	setup(preview_card)
 
-func setup(definition: PlayerCardData) -> void:
+func setup(definition: PlayerCardData, market_quote: Dictionary = {}, price_note: String = "") -> void:
 	if definition == null:
 		return
 	var description: String = CARD_TEXT.description(definition, _text)
 	if definition.ritual_progress_on_purchase > 0:
 		description += ("\n" if not description.is_empty() else "") + _text(&"UI_MARKET_PURCHASE_PROGRESS") % definition.ritual_progress_on_purchase
+	if not price_note.is_empty():
+		description = "\n".join(PackedStringArray([price_note, description])) if not description.is_empty() else price_note
 	var frame: Texture2D = definition.frame_texture if definition.frame_texture != null else PLAYER_FRAME
 	var title := CARD_TEXT.localized_field(definition, definition.name_key, _text)
-	_set_face(frame, definition.art, title, description, _text(&"UI_PLAYER_CARD"), str(definition.wisdom_cost))
+	var displayed_cost: int = market_quote.get("price", definition.wisdom_cost)
+	_set_face(frame, definition.art, title, description, _text(&"UI_PLAYER_CARD"), str(displayed_cost))
+	$Design/Cost.modulate = Color(1.0, 0.8, 0.45) if market_quote.get("surcharge", 0) > 0 else Color.WHITE
 
 
 func setup_investigation(definition: InvestigationCardData, allow_preview: bool = false) -> void:
@@ -80,6 +84,8 @@ func setup_investigation(definition: InvestigationCardData, allow_preview: bool 
 		cost = str(definition.defeat_strength_cost)
 		if definition.investigation_pressure_per_round > 0:
 			lines.append(_text(&"UI_CARD_ROUND_PRESSURE") % definition.investigation_pressure_per_round)
+		if definition.market_surcharge_slot > 0 and definition.market_surcharge > 0:
+			lines.append(_text(&"UI_CARD_MARKET_SURCHARGE") % [definition.market_surcharge_slot, definition.market_surcharge])
 		for reward in CARD_TEXT.effect_lines(definition.card_id, definition.defeat_effects, _text):
 			lines.append(_text(&"UI_CARD_DEFEAT_REWARD") % reward)
 	elif definition is InvestigationActionData:

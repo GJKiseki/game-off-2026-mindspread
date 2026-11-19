@@ -91,3 +91,13 @@ UI_EFFECT_TEXT_UNAVAILABLE,Effect text unavailable.,效果说明暂不可用。
 UI_CARD_DEFEAT_REWARD,On defeat: %s,击败后：%s
 UI_CARD_NO_EFFECT,No effect.,无效果。
 UI_CARD_ROUND_PRESSURE,Round end: +%d Investigation.,回合末：调查 +%d。
+CARD_EFFECT_FORCE_DISCARD_HAND,Discard {amount} card(s) from your hand.,从手牌弃置{amount}张牌。
+CARD_EFFECT_FORCE_REMOVE_FROM_DISCARD,Permanently remove {amount} card(s) from your discard pile.,从弃牌堆选{amount}张牌移出本局。
+UI_SELECT_DISCARD_HAND,Choose %d card(s) to discard from your hand.,请选择%d张手牌弃置。
+UI_SELECT_REMOVE_DISCARD,Choose %d card(s) from your discard pile to remove for this game.,请从弃牌堆选%d张牌移出本局。
+UI_CONFIRM_CARD_SELECTION,Confirm Selection,确认选择
+UI_SELECTED_CARD_COUNT,Selected %d/%d,已选%d/%d张
+CARD_MARKET_WATCH_NAME,Market Watch,市场监视者
+UI_CARD_MARKET_SURCHARGE,While in play: slot %d costs +%d Wisdom.,留场：市场第%d槽的商品贵%d点智慧。
+UI_MARKET_SURCHARGE_SLOT, | Slot %d: %s (+%d Wisdom),｜第%d槽：%s（+%d智慧）
+UI_MARKET_PRICE_NOTE,Price changed by %s (%d → %d Wisdom).,%s加价（智慧%d→%d）。

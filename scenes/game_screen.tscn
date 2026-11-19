@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/investigator_panel.tscn" id="4_panel"]
 [ext_resource type="PackedScene" path="res://scenes/ui/result_panel.tscn" id="5_result"]
 
+[ext_resource type="PackedScene" path="res://scenes/ui/card_selection_panel.tscn" id="6_selection"]
+
 [node name="GameScreen" type="Control" unique_id=244474615]
 layout_mode = 3
 anchors_preset = 15
@@ -214,4 +216,10 @@ layout_mode = 2
 layer = 10
 
 [node name="ResultPanel" parent="ResultLayer" unique_id=1771535610 instance=ExtResource("5_result")]
+unique_name_in_owner = true
+
+[node name="SelectionLayer" type="CanvasLayer" parent="."]
+layer = 9
+
+[node name="CardSelectionPanel" parent="SelectionLayer" instance=ExtResource("6_selection")]
 unique_name_in_owner = true
