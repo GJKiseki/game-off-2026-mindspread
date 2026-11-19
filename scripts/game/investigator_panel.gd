@@ -25,11 +25,7 @@ func refresh(snapshot: Dictionary, strength: int, can_act: bool) -> void:
 func _on_defeat_requested(assistant: AssistantInstance) -> void:
 	defeat_requested.emit(assistant)
 
-func _set_front(front: ColorRect, card: InvestigationCardInstance) -> void:
+func _set_front(front: Control, card: InvestigationCardInstance) -> void:
 	front.visible = card != null
 	if card != null:
-		front.get_node("Kind").text = tr(card.card_data.name_key) if card.card_data.name_key != &"" else tr("UI_INVESTIGATOR_CARD" if card.card_data is AssistantData else "UI_ACTION_CARD")
-
-		front.get_node("Cost").visible = card.card_data is AssistantData
-		if card.card_data is AssistantData:
-			front.get_node("Cost").text = str(card.card_data.defeat_strength_cost)
+		front.setup_investigation(card.card_data, true)

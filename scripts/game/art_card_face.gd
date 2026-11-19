@@ -2,6 +2,12 @@
 extends Control
 
 # 所有子节点使用 800×1100 设计画布坐标，运行时统一等比缩放。
+const CARD_TEXT = preload("res://scripts/game/player_card_text.gd")
+const PLAYER_FRAME = preload("res://assets/art/card/background/Card.png")
+const INVESTIGATOR_FRAME = preload("res://assets/art/card/background/Investigator_Card.png")
+
+var _investigation_preview: InvestigationCardData
+
 const DESIGN_SIZE := Vector2(800, 1100)
 
 # 编辑器预览所用的卡牌定义；仅影响场景预览，游戏内由 setup 传入真实卡牌。
@@ -43,7 +49,11 @@ func _process(_delta: float) -> void:
 func _refresh_preview() -> void:
 	if preview_card == null:
 		return
-	var signature: Array = [preview_card.art, preview_card.frame_texture, preview_card.name_key, preview_card.description_key, preview_card.wisdom_cost, preview_language]
+	var signature: Array = [preview_card.art, preview_card.frame_texture, preview_card.name_key, preview_card.description_key, preview_card.wisdom_cost, preview_card.ritual_progress_on_purchase, preview_language]
+	# Resource 引用本身不变时，子效果的类型或数值仍可能在 Inspector 被修改。
+	for effect in preview_card.effects:
+		if effect != null:
+			signature.append([effect.effect_type, effect.amount])
 	if signature == _preview_signature:
 		return
 	_preview_signature = signature
@@ -52,12 +62,53 @@ func _refresh_preview() -> void:
 func setup(definition: PlayerCardData) -> void:
 	if definition == null:
 		return
-	$Design/Illustration.texture = definition.art
-	$Design/Frame.texture = definition.frame_texture
-	$Design/Name.text = _text(definition.name_key)
-	$Design/Description.text = _text(definition.description_key)
-	$Design/Cost.text = str(definition.wisdom_cost)
-	$Design/Kind.text = _text(&"UI_PLAYER_CARD")
+	var description: String = CARD_TEXT.description(definition, _text)
+	if definition.ritual_progress_on_purchase > 0:
+		description += ("\n" if not description.is_empty() else "") + _text(&"UI_MARKET_PURCHASE_PROGRESS") % definition.ritual_progress_on_purchase
+	var frame: Texture2D = definition.frame_texture if definition.frame_texture != null else PLAYER_FRAME
+	var title := CARD_TEXT.localized_field(definition, definition.name_key, _text)
+	_set_face(frame, definition.art, title, description, _text(&"UI_PLAYER_CARD"), str(definition.wisdom_cost))
+
+
+func setup_investigation(definition: InvestigationCardData, allow_preview: bool = false) -> void:
+	var kind := _text(&"UI_ACTION_CARD")
+	var title := CARD_TEXT.localized_field(definition, definition.name_key, _text)
+	var cost := ""
+	var lines := PackedStringArray()
+	if definition is AssistantData:
+		kind = _text(&"UI_INVESTIGATOR_CARD")
+		cost = str(definition.defeat_strength_cost)
+		if definition.investigation_pressure_per_round > 0:
+			lines.append(_text(&"UI_CARD_ROUND_PRESSURE") % definition.investigation_pressure_per_round)
+		for reward in CARD_TEXT.effect_lines(definition.card_id, definition.defeat_effects, _text):
+			lines.append(_text(&"UI_CARD_DEFEAT_REWARD") % reward)
+	elif definition is InvestigationActionData:
+		lines = CARD_TEXT.effect_lines(definition.card_id, definition.effects, _text)
+	if lines.is_empty():
+		lines.append(_text(&"UI_CARD_NO_EFFECT"))
+	_set_face(INVESTIGATOR_FRAME, definition.art, title if not title.is_empty() else kind, "\n".join(lines), kind, cost)
+	if allow_preview:
+		_investigation_preview = definition
+		mouse_filter = Control.MOUSE_FILTER_PASS
+		tooltip_text = $Design/Name.text
+
+
+func _make_custom_tooltip(_for_text: String) -> Object:
+	if _investigation_preview == null:
+		return null
+	var preview = load("res://scenes/ui/art_card_face.tscn").instantiate()
+	preview.setup_investigation(_investigation_preview)
+	return preview
+
+
+func _set_face(frame: Texture2D, illustration: Texture2D, title: String, description: String, kind: String, cost: String) -> void:
+	$Design/Illustration.texture = illustration
+	$Design/Frame.texture = frame
+	$Design/Name.text = title
+	$Design/Description.text = description
+	$Design/Cost.text = cost
+	$Design/Kind.text = kind
+
 
 func _layout_face() -> void:
 	var factor: float = minf(size.x / DESIGN_SIZE.x, size.y / DESIGN_SIZE.y)

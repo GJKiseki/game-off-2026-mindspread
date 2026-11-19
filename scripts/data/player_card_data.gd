@@ -6,7 +6,7 @@ extends Resource
 @export var card_id: StringName
 # 设置卡牌名称的本地化 Key，不填写最终显示文案。
 @export var name_key: StringName
-# 设置卡牌描述的本地化 Key，不填写最终显示文案。
+# 设置没有非空效果条目时使用的描述翻译 Key。有配置效果时，卡面按效果生成文案。
 @export var description_key: StringName
 # 设置购买该卡牌需要的智慧点数，范围为 0–999。
 @export_range(0, 999, 1) var wisdom_cost: int = 0
@@ -14,8 +14,8 @@ extends Resource
 @export_range(0, 999, 1) var ritual_progress_on_purchase: int = 0
 # 配置打出卡牌时依次结算的效果列表。
 @export var effects: Array[EffectData] = []
-# 指定卡牌美术资源；留空时由界面显示占位卡面。
+# 指定卡牌美术资源；留空时卡面保留空白插画区。
 @export var art: Texture2D
 
-# 指定完整透明卡框纹理；配合 art 插画使用，留空时显示原占位卡面。
+# 指定完整透明卡框纹理；留空时使用默认玩家卡框 Card.png。
 @export var frame_texture: Texture2D

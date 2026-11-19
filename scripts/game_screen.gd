@@ -49,6 +49,16 @@ func _on_game_state_changed(snapshot: Dictionary) -> void:
 	investigator_reveal_label.text = tr("UI_INVESTIGATION_REVEAL") % (
 		tr(investigation["latest_card_name_key"]) if investigation["latest_card_name_key"] != &"" else tr("UI_NO_INVESTIGATION_CARD")
 	)
+	var breakdown: Dictionary = snapshot["last_investigation_breakdown"]
+	if not breakdown.is_empty():
+		var sources: PackedStringArray = [tr("UI_INVESTIGATION_BASE") % breakdown["base"]]
+		for source in breakdown["sources"]:
+			var key: StringName = source["name_key"]
+			var source_name: String = tr(key if key != &"" else &"UI_INVESTIGATOR_CARD")
+			sources.append(tr("UI_INVESTIGATION_SOURCE") % [source_name, source["amount"]])
+		investigator_reveal_label.text = tr("UI_REVEAL_AND_PRESSURE") % [
+			investigator_reveal_label.text, breakdown["total"], tr("UI_LIST_SEPARATOR").join(sources)
+		]
 	draw_pile_count_label.text = tr("UI_DRAW_PILE_COUNT") % snapshot["draw_pile_count"]
 	discard_pile_count_label.text = tr("UI_DISCARD_PILE_COUNT") % snapshot["discard_pile_count"]
 	wisdom_label.text = tr("UI_WISDOM_COUNT") % snapshot["wisdom"]
@@ -108,7 +118,7 @@ func _refresh_market(snapshot: Dictionary) -> void:
 		var card: PlayerCardInstance = slots[index]
 		if card == null:
 			var empty := Label.new()
-			empty.custom_minimum_size = Vector2(136, 160)
+			empty.custom_minimum_size = Vector2(116.36364, 160)
 			empty.text = tr("UI_MARKET_EMPTY")
 			empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			empty.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -117,7 +127,7 @@ func _refresh_market(snapshot: Dictionary) -> void:
 		var view := PLAYER_CARD_VIEW_SCENE.instantiate() as PlayerCardView
 		%MarketCards.add_child(view)
 		var can_buy: bool = not snapshot["is_game_over"] and snapshot["current_phase"] == TurnManager.Phase.PLAYER_ACTION and snapshot["wisdom"] >= card.card_data.wisdom_cost
-		view.setup_market(card, can_buy)
+		view.setup(card, can_buy)
 		view.selected.connect(_on_market_selected.bind(index))
 
 

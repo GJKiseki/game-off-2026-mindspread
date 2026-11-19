@@ -16,6 +16,7 @@ var wisdom: int = 0
 var strength: int = 0
 var ritual_progress: int = 0
 var investigation_progress: int = 0
+var last_investigation_breakdown: Dictionary = {}
 var draw_pile: Array[PlayerCardInstance] = []
 var hand: Array[PlayerCardInstance] = []
 var played_cards: Array[PlayerCardInstance] = []
@@ -38,6 +39,7 @@ func begin(new_rules_data: GameRulesData = null) -> void:
 	strength = 0
 	ritual_progress = 0
 	investigation_progress = 0
+	last_investigation_breakdown.clear()
 	claimed_milestone_ids.clear()
 	last_purchase.clear()
 	_ordered_milestones.clear()
@@ -168,9 +170,26 @@ func add_ritual_progress(amount: int, resolver: EffectResolver = null) -> bool:
 func increase_investigation_at_discard() -> void:
 	if is_finished() or current_phase != TurnManager.Phase.DISCARD or rules_data == null:
 		return
-	investigation_progress += maxi(rules_data.investigation_progress_per_round, 0)
-	if rules_data.investigation_limit > 0 and investigation_progress >= rules_data.investigation_limit:
+	var base: int = maxi(rules_data.investigation_progress_per_round, 0)
+	var total: int = base
+	var sources: Array[Dictionary] = []
+	for investigator in investigation.active_investigators:
+		var amount: int = investigator.card_data.investigation_pressure_per_round
+		if investigator.defeated or amount <= 0:
+			continue
+		total += amount
+		sources.append({"name_key": investigator.card_data.name_key, "amount": amount})
+	last_investigation_breakdown = {"base": base, "sources": sources, "total": total}
+	change_investigation_progress(total)
+
+
+func change_investigation_progress(amount: int) -> bool:
+	if is_finished():
+		return false
+	investigation_progress = maxi(investigation_progress + amount, 0)
+	if rules_data != null and rules_data.investigation_limit > 0 and investigation_progress >= rules_data.investigation_limit:
 		finish(Result.DEFEAT)
+	return true
 
 
 func _prepare_milestones() -> void:
@@ -228,6 +247,7 @@ func make_snapshot() -> Dictionary:
 		"ritual_progress": ritual_progress,
 		"investigation": investigation.make_snapshot(),
 		"investigation_progress": investigation_progress,
+		"last_investigation_breakdown": last_investigation_breakdown.duplicate(true),
 		"ritual_victory_target": rules_data.ritual_victory_target if rules_data != null else 0,
 		"investigation_limit": rules_data.investigation_limit if rules_data != null else 0,
 		"claimed_milestone_ids": claimed_milestone_ids.keys(),

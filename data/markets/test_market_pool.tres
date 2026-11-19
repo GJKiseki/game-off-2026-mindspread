@@ -1,11 +1,10 @@
-[gd_resource type="Resource" script_class="MarketPoolData" load_steps=9 format=3]
+[gd_resource type="Resource" script_class="MarketPoolData" format=3 uid="uid://ckbod03svdwfa"]
 
-[ext_resource type="Script" path="res://scripts/data/market_pool_data.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/data/market_pool_entry_data.gd" id="2"]
-[ext_resource type="Resource" path="res://data/cards/market_test_devotee.tres" id="3"]
-[ext_resource type="Resource" path="res://data/cards/market_test_ghoul.tres" id="4"]
-
-[ext_resource type="Resource" path="res://data/cards/market_test_rite.tres" id="5_rite"]
+[ext_resource type="Script" uid="uid://d1yov66311tsj" path="res://scripts/data/market_pool_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://v71f00jpikh" path="res://scripts/data/market_pool_entry_data.gd" id="2"]
+[ext_resource type="Resource" uid="uid://bbmtd2ox11o8k" path="res://data/cards/market_test_devotee.tres" id="3"]
+[ext_resource type="Resource" uid="uid://d0xnacumrixtp" path="res://data/cards/market_test_ghoul.tres" id="4"]
+[ext_resource type="Resource" uid="uid://chwyh08appcvb" path="res://data/cards/market_test_rite.tres" id="5_rite"]
 
 [sub_resource type="Resource" id="EntryA"]
 script = ExtResource("2")

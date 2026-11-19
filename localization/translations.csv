@@ -74,3 +74,20 @@ UI_INVESTIGATION_DECK,Investigation Deck,调查卡组
 UI_INVESTIGATION_REVEAL,Investigation reveal: %s,调查翻牌：%s
 UI_INVESTIGATORS_IN_PLAY,Investigators in Play,场上调查员
 UI_INVESTIGATOR_CARD,Investigator,调查员卡
+CARD_WITNESS_NAME,Witness,目击者
+UI_ROUND_PRESSURE,Investigation +%d,调查 +%d
+UI_ROUND_PRESSURE_TOOLTIP,Adds %d Investigation at the end of each round while in play.,留场时每回合末额外增加%d点调查。
+UI_INVESTIGATION_BASE,Base +%d,基础 +%d
+UI_INVESTIGATION_SOURCE,%s +%d,%s +%d
+UI_REVEAL_AND_PRESSURE,%s | Last round: Investigation +%d (%s),%s｜最近回合末：调查 +%d（%s）
+UI_DEFEAT_REDUCES_INVESTIGATION,Defeating this card reduces Investigation by %d.,击败后减少%d点调查。
+CARD_EFFECT_GAIN_WISDOM,Gain {amount} Wisdom.,获得{amount}点智慧。
+CARD_EFFECT_GAIN_STRENGTH,Gain {amount} Strength.,获得{amount}点力量。
+CARD_EFFECT_DRAW,Draw {amount} card(s).,抽取{amount}张牌。
+CARD_EFFECT_ADD_RITUAL,Gain {amount} Ritual progress.,增加{amount}点仪式进度。
+CARD_EFFECT_ADD_INVESTIGATION,Gain {amount} Investigation progress.,增加{amount}点调查进度。
+CARD_EFFECT_REDUCE_INVESTIGATION,Reduce Investigation progress by {amount}.,减少{amount}点调查进度。
+UI_EFFECT_TEXT_UNAVAILABLE,Effect text unavailable.,效果说明暂不可用。
+UI_CARD_DEFEAT_REWARD,On defeat: %s,击败后：%s
+UI_CARD_NO_EFFECT,No effect.,无效果。
+UI_CARD_ROUND_PRESSURE,Round end: +%d Investigation.,回合末：调查 +%d。

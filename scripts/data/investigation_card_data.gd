@@ -8,5 +8,5 @@ extends Resource
 @export var name_key: StringName
 # 设置调查卡描述的本地化 Key。
 @export var description_key: StringName
-# 指定卡牌美术资源；留空时使用占位卡面。
+# 指定卡牌美术资源；留空时卡面保留空白插画区。
 @export var art: Texture2D

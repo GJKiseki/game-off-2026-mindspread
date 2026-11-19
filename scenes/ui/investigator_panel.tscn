@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/investigator_panel.gd" id="1"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/art_card_face.tscn" id="2"]
 
 [node name="InvestigatorPanel" type="VBoxContainer"]
 layout_mode = 2
@@ -32,20 +34,9 @@ horizontal_alignment = 1
 [node name="Reveal" type="VBoxContainer" parent="Piles"]
 layout_mode = 2
 
-[node name="Card" type="ColorRect" parent="Piles/Reveal"]
+[node name="Card" parent="Piles/Reveal" instance=ExtResource("2")]
 layout_mode = 2
-custom_minimum_size = Vector2(104, 122)
-color = Color(1, 1, 1, 1)
-mouse_filter = 2
-
-[node name="Kind" type="Label" parent="Piles/Reveal/Card"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
+custom_minimum_size = Vector2(88.72727, 122)
 
 [node name="Count" type="Label" parent="Piles/Reveal"]
 layout_mode = 2
@@ -54,20 +45,9 @@ horizontal_alignment = 1
 [node name="Discard" type="VBoxContainer" parent="Piles"]
 layout_mode = 2
 
-[node name="Card" type="ColorRect" parent="Piles/Discard"]
+[node name="Card" parent="Piles/Discard" instance=ExtResource("2")]
 layout_mode = 2
-custom_minimum_size = Vector2(104, 122)
-color = Color(1, 1, 1, 1)
-mouse_filter = 2
-
-[node name="Kind" type="Label" parent="Piles/Discard/Card"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-horizontal_alignment = 1
-vertical_alignment = 1
+custom_minimum_size = Vector2(88.72727, 122)
 
 [node name="Count" type="Label" parent="Piles/Discard"]
 layout_mode = 2
@@ -81,17 +61,3 @@ horizontal_alignment = 1
 layout_mode = 2
 alignment = 1
 theme_override_constants/separation = 10
-
-[node name="Cost" type="Label" parent="Piles/Reveal/Card"]
-layout_mode = 0
-offset_left = 8.0
-offset_top = 4.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-
-[node name="Cost" type="Label" parent="Piles/Discard/Card"]
-layout_mode = 0
-offset_left = 8.0
-offset_top = 4.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0, 0, 0, 1)
