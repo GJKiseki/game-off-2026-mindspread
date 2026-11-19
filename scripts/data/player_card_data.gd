@@ -16,3 +16,6 @@ extends Resource
 @export var effects: Array[EffectData] = []
 # 指定卡牌美术资源；留空时由界面显示占位卡面。
 @export var art: Texture2D
+
+# 指定完整透明卡框纹理；配合 art 插画使用，留空时显示原占位卡面。
+@export var frame_texture: Texture2D

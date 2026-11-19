@@ -67,3 +67,6 @@ UI_PURCHASE_RECEIPT,Last purchase %s: Wisdom %d - cost %d = %d; final balance %d
 UI_PURCHASE_RECEIPT_REWARD,Last purchase %s: Wisdom %d - cost %d = %d; final balance %d. Milestone reward: %s,上次购买%s：智慧%d − 费用%d = %d；奖励后余额%d。触发里程碑奖励：%s
 UI_MILESTONE_REWARD_DETAIL,%s (%s),%s（%s）
 UI_LIST_SEPARATOR,; ,；
+UI_PLAYER_CARD,Player Card,玩家卡
+CARD_ART_NIGHTGAUNT_NAME,Nightgaunt,夜魇
+CARD_ART_NIGHTGAUNT_DESC,Art layout preview.,美术排版预览。

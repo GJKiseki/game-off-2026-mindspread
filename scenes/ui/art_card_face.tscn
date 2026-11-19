@@ -1,0 +1,103 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/art_card_face.gd" id="1"]
+
+[ext_resource type="Resource" path="res://data/previews/nightgaunt_card_preview.tres" id="2_preview"]
+
+[node name="ArtCardFace" type="Control"]
+custom_minimum_size = Vector2(400, 550)
+mouse_filter = 2
+script = ExtResource("1")
+preview_card = ExtResource("2_preview")
+
+[node name="Design" type="Control" parent="."]
+layout_mode = 0
+offset_top = 0.0
+offset_left = 0.0
+offset_right = 800.0
+offset_bottom = 1100.0
+mouse_filter = 2
+
+[node name="Illustration" type="TextureRect" parent="Design"]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 185.0
+offset_right = 715.0
+offset_bottom = 655.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Frame" type="TextureRect" parent="Design"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 800.0
+offset_bottom = 1100.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 0
+
+[node name="Name" type="Label" parent="Design"]
+layout_mode = 0
+offset_left = 225.0
+offset_top = 85.0
+offset_right = 690.0
+offset_bottom = 170.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.92, 0.79, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 52
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Cost" type="Label" parent="Design"]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 60.0
+offset_right = 190.0
+offset_bottom = 160.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.92, 0.79, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 64
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Kind" type="Label" parent="Design"]
+layout_mode = 0
+offset_left = 270.0
+offset_top = 620.0
+offset_right = 535.0
+offset_bottom = 670.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.92, 0.79, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Description" type="Label" parent="Design"]
+layout_mode = 0
+offset_left = 135.0
+offset_top = 730.0
+offset_right = 665.0
+offset_bottom = 950.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.92, 0.79, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_font_sizes/font_size = 48
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
