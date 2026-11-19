@@ -70,3 +70,7 @@ UI_LIST_SEPARATOR,; ,；
 UI_PLAYER_CARD,Player Card,玩家卡
 CARD_ART_NIGHTGAUNT_NAME,Nightgaunt,夜魇
 CARD_ART_NIGHTGAUNT_DESC,Art layout preview.,美术排版预览。
+UI_INVESTIGATION_DECK,Investigation Deck,调查卡组
+UI_INVESTIGATION_REVEAL,Investigation reveal: %s,调查翻牌：%s
+UI_INVESTIGATORS_IN_PLAY,Investigators in Play,场上调查员
+UI_INVESTIGATOR_CARD,Investigator,调查员卡

@@ -2,26 +2,24 @@
 class_name InvestigatorState
 extends RefCounted
 
-var definition: InvestigatorData
 var draw_pile: Array[InvestigationCardInstance] = []
 var discard_pile: Array[InvestigationCardInstance] = []
 var pending_cards: Array[InvestigationCardInstance] = []
-var assistants: Array[AssistantInstance] = []
+var active_investigators: Array[AssistantInstance] = []
 var latest_revealed_card: InvestigationCardInstance
 
 
-func begin(new_definition: InvestigatorData) -> void:
-	definition = new_definition
+func begin(deck: InvestigationDeckData) -> void:
 	draw_pile.clear()
 	discard_pile.clear()
 	pending_cards.clear()
-	assistants.clear()
+	active_investigators.clear()
 	latest_revealed_card = null
-	if definition == null or definition.investigation_deck == null:
+	if deck == null:
 		return
-	for entry in definition.investigation_deck.card_entries:
+	for entry in deck.card_entries:
 		if entry == null or entry.card_data == null:
-			push_warning("調查員 %s 的牌組含有空卡牌定義，已跳過。" % definition.investigator_id)
+			push_warning("调查卡组含有空卡牌定义，已跳过。")
 			continue
 		for _copy_index in range(maxi(entry.quantity, 0)):
 			draw_pile.append(InvestigationCardInstance.new(entry.card_data))
@@ -33,7 +31,7 @@ func draw_one() -> InvestigationCardInstance:
 	if draw_pile.is_empty():
 		if discard_pile.is_empty():
 			return null
-		_reshuffle_own_discard()
+		_reshuffle_actions()
 	if draw_pile.is_empty():
 		return null
 	latest_revealed_card = draw_pile.pop_back()
@@ -44,7 +42,7 @@ func draw_one() -> InvestigationCardInstance:
 
 func discard_pending_card(card_instance: InvestigationCardInstance) -> bool:
 	var index: int = pending_cards.find(card_instance)
-	if index < 0:
+	if index < 0 or not card_instance.card_data is InvestigationActionData:
 		return false
 	discard_pile.append(pending_cards.pop_at(index))
 	return true
@@ -59,9 +57,10 @@ func reveal_and_resolve(game_state: GameState, resolver: EffectResolver) -> void
 			resolve_pending_action(card, game_state, resolver)
 		elif card.card_data is AssistantData:
 			pending_cards.erase(card)
-			assistants.append(AssistantInstance.new(card, self))
-	if not game_state.is_finished() and draw_pile.is_empty() and not discard_pile.is_empty():
-		_reshuffle_own_discard()
+			active_investigators.append(AssistantInstance.new(card))
+		else:
+			pending_cards.erase(card)
+			push_warning("调查卡 %s 的类型不受支持。" % card.card_data.card_id)
 
 
 func resolve_pending_action(card: InvestigationCardInstance, game_state: GameState, resolver: EffectResolver) -> bool:
@@ -78,17 +77,12 @@ func resolve_pending_action(card: InvestigationCardInstance, game_state: GameSta
 
 
 func make_snapshot() -> Dictionary:
-	var name_key: StringName = &""
-	if definition != null:
-		name_key = definition.name_key
 	var card_name_key: StringName = &""
 	var card_id: StringName = &""
 	if latest_revealed_card != null and latest_revealed_card.card_data != null:
 		card_name_key = latest_revealed_card.card_data.name_key
 		card_id = latest_revealed_card.card_data.card_id
 	return {
-		"investigator_id": definition.investigator_id if definition != null else &"",
-		"name_key": name_key,
 		"latest_card": latest_revealed_card,
 		"latest_card_name_key": card_name_key,
 		"latest_card_id": card_id,
@@ -96,11 +90,11 @@ func make_snapshot() -> Dictionary:
 		"discard_pile_count": discard_pile.size(),
 		"pending_count": pending_cards.size(),
 		"discard_top": discard_pile.back() if not discard_pile.is_empty() else null,
-		"assistants": assistants.duplicate(),
+		"active_investigators": active_investigators.duplicate(),
 	}
 
 
-func _reshuffle_own_discard() -> void:
+func _reshuffle_actions() -> void:
 	draw_pile.append_array(discard_pile)
 	discard_pile.clear()
 	draw_pile.shuffle()

@@ -5,6 +5,6 @@
 [resource]
 script = ExtResource("1")
 card_id = &"INVESTIGATOR_A_TEST_ASSISTANT"
-name_key = &"UI_ASSISTANT_CARD"
+name_key = &"UI_INVESTIGATOR_CARD"
 description_key = &"CARD_INVESTIGATOR_A_TEST_DESC"
 defeat_strength_cost = 1

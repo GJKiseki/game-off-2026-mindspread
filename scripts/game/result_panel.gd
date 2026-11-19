@@ -19,7 +19,7 @@ func refresh(snapshot: Dictionary) -> void:
 	%ResultTitle.text = tr("UI_VICTORY" if snapshot["result"] == GameState.Result.VICTORY else "UI_DEFEAT")
 	var reason: StringName = &"UI_RESULT_INVESTIGATION"
 	if snapshot["result"] == GameState.Result.VICTORY:
-		reason = &"UI_RESULT_COMBAT" if snapshot["investigator_team"]["current_hp"] == 0 else &"UI_RESULT_RITUAL"
+		reason = &"UI_RESULT_RITUAL"
 	%ResultReason.text = tr(reason)
 	%ResultTurn.text = tr("UI_RESULT_TURN") % snapshot["turn_number"]
 	%ResultProgress.text = tr("UI_RESULT_PROGRESS") % [snapshot["ritual_progress"], snapshot["ritual_victory_target"], snapshot["investigation_progress"], snapshot["investigation_limit"]]

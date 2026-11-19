@@ -30,10 +30,7 @@ func _ready() -> void:
 	game_controller.state_changed.connect(_on_game_state_changed)
 	advance_button.pressed.connect(_on_advance_button_pressed)
 	back_button.pressed.connect(_on_back_button_pressed)
-	%InvestigatorA.attack_requested.connect(_on_attack_investigator_requested.bind(0))
-	%InvestigatorB.attack_requested.connect(_on_attack_investigator_requested.bind(1))
-	%InvestigatorA.defeat_requested.connect(_on_defeat_assistant_requested)
-	%InvestigatorB.defeat_requested.connect(_on_defeat_assistant_requested)
+	%InvestigationPanel.defeat_requested.connect(_on_defeat_investigator_requested)
 	%ResultPanel.restart_requested.connect(_on_restart_requested)
 	%ResultPanel.menu_requested.connect(_on_back_button_pressed)
 	game_controller.start_game()
@@ -46,17 +43,12 @@ func _on_game_state_changed(snapshot: Dictionary) -> void:
 		phase_label.text = tr("UI_VICTORY")
 	elif snapshot["result"] == GameState.Result.DEFEAT:
 		phase_label.text = tr("UI_DEFEAT")
-	var investigator_a: Dictionary = snapshot["investigator_a"]
-	var investigator_b: Dictionary = snapshot["investigator_b"]
+	var investigation: Dictionary = snapshot["investigation"]
 	var can_defeat: bool = not snapshot["is_game_over"] and snapshot["current_phase"] == TurnManager.Phase.PLAYER_ACTION
-	%InvestigatorA.refresh(investigator_a, &"UI_INVESTIGATOR_A", snapshot["strength"], can_defeat, snapshot["investigator_team"], snapshot["investigator_damage_per_strength"])
-	%InvestigatorB.refresh(investigator_b, &"UI_INVESTIGATOR_B", snapshot["strength"], can_defeat, snapshot["investigator_team"], snapshot["investigator_damage_per_strength"])
-	investigator_reveal_label.text = tr("UI_INVESTIGATOR_REVEAL") % [
-		tr(investigator_a["name_key"]) if investigator_a["name_key"] != &"" else tr("UI_INVESTIGATOR_A"),
-		tr(investigator_a["latest_card_name_key"]) if investigator_a["latest_card_name_key"] != &"" else tr("UI_NO_INVESTIGATION_CARD"),
-		tr(investigator_b["name_key"]) if investigator_b["name_key"] != &"" else tr("UI_INVESTIGATOR_B"),
-		tr(investigator_b["latest_card_name_key"]) if investigator_b["latest_card_name_key"] != &"" else tr("UI_NO_INVESTIGATION_CARD"),
-	]
+	%InvestigationPanel.refresh(investigation, snapshot["strength"], can_defeat)
+	investigator_reveal_label.text = tr("UI_INVESTIGATION_REVEAL") % (
+		tr(investigation["latest_card_name_key"]) if investigation["latest_card_name_key"] != &"" else tr("UI_NO_INVESTIGATION_CARD")
+	)
 	draw_pile_count_label.text = tr("UI_DRAW_PILE_COUNT") % snapshot["draw_pile_count"]
 	discard_pile_count_label.text = tr("UI_DISCARD_PILE_COUNT") % snapshot["discard_pile_count"]
 	wisdom_label.text = tr("UI_WISDOM_COUNT") % snapshot["wisdom"]
@@ -101,8 +93,8 @@ func _on_back_button_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
 
 
-func _on_defeat_assistant_requested(assistant: AssistantInstance) -> void:
-	game_controller.defeat_assistant(assistant)
+func _on_defeat_investigator_requested(assistant: AssistantInstance) -> void:
+	game_controller.defeat_investigator(assistant)
 
 
 func _refresh_market(snapshot: Dictionary) -> void:
@@ -131,10 +123,6 @@ func _refresh_market(snapshot: Dictionary) -> void:
 
 func _on_market_selected(card: PlayerCardInstance, index: int) -> void:
 	game_controller.buy_market_card(index, card)
-
-
-func _on_attack_investigator_requested(slot: int) -> void:
-	game_controller.attack_investigator(slot)
 
 
 func _on_restart_requested() -> void:

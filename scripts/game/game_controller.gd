@@ -69,23 +69,12 @@ func finish_game(result: GameState.Result) -> bool:
 	return true
 
 
-func defeat_assistant(assistant: AssistantInstance) -> bool:
-	return attack(assistant)
-
-
-func attack(target: Variant) -> bool:
-	if _game_state == null or not _game_state.attack(target):
+func defeat_investigator(target: AssistantInstance) -> bool:
+	if _game_state == null or not _game_state.defeat_investigator(target):
 		return false
-	if target is AssistantInstance:
-		_effect_resolver.resolve_effects(target.card_data.defeat_effects, _game_state)
+	_effect_resolver.resolve_effects(target.card_data.defeat_effects, _game_state)
 	_emit_state()
 	return true
-
-
-func attack_investigator(slot: int) -> bool:
-	if _game_state == null or (slot != 0 and slot != 1):
-		return false
-	return attack(_game_state.investigator_a if slot == 0 else _game_state.investigator_b)
 
 
 func get_snapshot() -> Dictionary:
@@ -121,12 +110,5 @@ func _resolve_automatic_phases() -> void:
 	_game_state.draw_investigator_cards_for_turn(_effect_resolver)
 	if _game_state.is_finished():
 		return
-	var investigator_a_snapshot: Dictionary = _game_state.investigator_a.make_snapshot()
-	var investigator_b_snapshot: Dictionary = _game_state.investigator_b.make_snapshot()
-	print("回合%d：调查员 A 翻开 %s；调查员 B 翻开 %s" % [
-		_game_state.turn_number,
-		String(investigator_a_snapshot["latest_card_id"]),
-		String(investigator_b_snapshot["latest_card_id"]),
-	])
 	_game_state.current_phase = TurnManager.Phase.PLAYER_ACTION
 	print("回合%d：玩家行动阶段" % _game_state.turn_number)
