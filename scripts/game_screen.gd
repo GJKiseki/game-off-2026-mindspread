@@ -2,6 +2,24 @@ extends Control
 
 const PLAYER_CARD_VIEW_SCENE: PackedScene = preload("res://scenes/ui/player_card_view.tscn")
 
+## 手牌悬停尺寸倍率，1 为原尺寸，建议 2.0–2.6。
+@export_range(1.0, 3.0, 0.05) var hand_hover_zoom: float = 2.4
+## 市场卡悬停尺寸倍率，1 为原尺寸，建议 1.25–1.65。
+@export_range(1.0, 3.0, 0.05) var market_hover_zoom: float = 1.45
+## 留场调查员悬停尺寸倍率，1 为原尺寸，建议 1.35–1.75。
+@export_range(1.0, 3.0, 0.05) var investigator_hover_zoom: float = 1.65
+## 调查行动卡与调查弃牌顶牌的悬停尺寸倍率，建议 1.35–1.75。
+@export_range(1.0, 3.0, 0.05) var action_hover_zoom: float = 1.6
+## 市场卡静止时的高度（布局像素），宽度按 8:11 计算。
+@export_range(140.0, 240.0, 1.0) var market_card_height: float = 214.0
+## 打出区卡牌的高度（布局像素），宽度按 8:11 计算。
+@export_range(80.0, 135.0, 1.0) var played_card_height: float = 110.0
+
+var _hover_source: Control
+var _hover_face: Control
+var _hover_zoom: float
+var _hover_bottom_aligned: bool
+
 @onready var title_label: Label = %TitleLabel
 @onready var phase_label: Label = %PhaseLabel
 @onready var investigator_reveal_label: Label = %InvestigatorRevealLabel
@@ -14,14 +32,16 @@ const PLAYER_CARD_VIEW_SCENE: PackedScene = preload("res://scenes/ui/player_card
 @onready var discard_pile_back_label: Label = %DiscardPileBackLabel
 @onready var discard_pile_count_label: Label = %DiscardPileCountLabel
 @onready var hand_header_label: Label = %HandHeaderLabel
-@onready var hand_cards_container: HBoxContainer = %HandCardsContainer
+@onready var hand_cards_container: Container = %HandCardsContainer
 @onready var advance_button: Button = %AdvanceButton
 @onready var back_button: Button = %BackButton
 @onready var game_controller: GameController = %GameController
 
 
 func _ready() -> void:
+	set_process(false)
 	_refresh_static_text()
+	%InvestigationPanel.configure_hover(_bind_card_hover, investigator_hover_zoom, action_hover_zoom)
 	game_controller.state_changed.connect(_on_game_state_changed)
 	advance_button.pressed.connect(_on_advance_button_pressed)
 	back_button.pressed.connect(_on_back_button_pressed)
@@ -48,6 +68,8 @@ func _refresh_static_text() -> void:
 	discard_pile_back_label.text = tr("UI_CARD_BACK")
 	advance_button.text = tr("UI_END_TURN")
 	back_button.text = tr("UI_BACK_TO_MENU")
+	%InvestigationTitle.text = tr("UI_INVESTIGATION_PROGRESS")
+	%RitualTitle.text = tr("UI_RITUAL_PROGRESS")
 
 
 func _on_game_state_changed(snapshot: Dictionary, rebuild_cards: bool = true) -> void:
@@ -57,6 +79,8 @@ func _on_game_state_changed(snapshot: Dictionary, rebuild_cards: bool = true) ->
 		phase_label.text = tr("UI_VICTORY")
 	elif snapshot["result"] == GameState.Result.DEFEAT:
 		phase_label.text = tr("UI_DEFEAT")
+	_update_progress(%InvestigationProgress, %InvestigationValue, snapshot["investigation_progress"], snapshot["investigation_limit"])
+	_update_progress(%RitualProgress, %RitualValue, snapshot["ritual_progress"], snapshot["ritual_victory_target"])
 	var investigation: Dictionary = snapshot["investigation"]
 	var can_act: bool = not snapshot["is_game_over"] and snapshot["current_phase"] == TurnManager.Phase.PLAYER_ACTION
 	%InvestigationPanel.refresh(investigation, snapshot["strength"], can_act, rebuild_cards)
@@ -89,11 +113,14 @@ func _on_game_state_changed(snapshot: Dictionary, rebuild_cards: bool = true) ->
 	%ResultPanel.refresh(snapshot)
 	var selection: Dictionary = snapshot["pending_selection"]
 	%CardSelectionPanel.refresh(selection)
-	$MarginContainer.process_mode = Node.PROCESS_MODE_DISABLED if snapshot["is_game_over"] or not selection.is_empty() else Node.PROCESS_MODE_INHERIT
+	var blocked: bool = snapshot["is_game_over"] or not selection.is_empty()
+	if blocked:
+		_clear_card_hover()
+	$MarginContainer.process_mode = Node.PROCESS_MODE_DISABLED if blocked else Node.PROCESS_MODE_INHERIT
 
 
 func _refresh_card_row(
-	container: HBoxContainer,
+	container: Container,
 	cards: Array,
 	can_play: bool,
 ) -> void:
@@ -102,8 +129,13 @@ func _refresh_card_row(
 		child.queue_free()
 	for card_instance in cards:
 		var card_view := PLAYER_CARD_VIEW_SCENE.instantiate() as PlayerCardView
+		var is_hand := container == hand_cards_container
+		var height: float = hand_cards_container.card_height if is_hand else played_card_height
+		card_view.custom_minimum_size = _card_size(height)
 		container.add_child(card_view)
 		card_view.setup(card_instance, can_play)
+		if is_hand:
+			_bind_card_hover(card_view, card_view.make_card_preview, hand_hover_zoom, true)
 		if can_play:
 			card_view.selected.connect(_on_card_selected)
 
@@ -126,7 +158,7 @@ func _on_defeat_investigator_requested(assistant: AssistantInstance) -> void:
 
 func _refresh_market(snapshot: Dictionary, rebuild_cards: bool) -> void:
 	_refresh_purchase_feedback(snapshot["last_purchase"])
-	%MarketHeader.text = tr("UI_PROGRESS_MARKET_HEADER") % [snapshot["market"]["supply_count"], snapshot["ritual_progress"], snapshot["ritual_victory_target"], snapshot["investigation_progress"], snapshot["investigation_limit"]]
+	%MarketHeader.text = tr("UI_MARKET_SUPPLY") % snapshot["market"]["supply_count"]
 	var quotes: Array = snapshot["market"]["quotes"]
 	for index in range(quotes.size()):
 		var quote: Dictionary = quotes[index]
@@ -144,15 +176,17 @@ func _refresh_market(snapshot: Dictionary, rebuild_cards: bool) -> void:
 		var card: PlayerCardInstance = slots[index]
 		if card == null:
 			var empty := Label.new()
-			empty.custom_minimum_size = Vector2(116.36364, 160)
+			empty.custom_minimum_size = _card_size(market_card_height)
 			empty.text = "UI_MARKET_EMPTY"
 			empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			empty.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			%MarketCards.add_child(empty)
 			continue
 		var view := PLAYER_CARD_VIEW_SCENE.instantiate() as PlayerCardView
+		view.custom_minimum_size = _card_size(market_card_height)
 		%MarketCards.add_child(view)
 		view.setup(card, quotes[index]["can_buy"], quotes[index])
+		_bind_card_hover(view, view.make_card_preview, market_hover_zoom)
 		view.selected.connect(_on_market_selected.bind(index))
 
 
@@ -176,3 +210,77 @@ func _refresh_purchase_feedback(receipt: Dictionary) -> void:
 
 func _on_card_selection_confirmed(request_id: int, cards: Array[PlayerCardInstance]) -> void:
 	game_controller.confirm_card_selection(request_id, cards)
+
+
+func _card_size(height: float) -> Vector2:
+	return Vector2(height * 8.0 / 11.0, height)
+
+
+func _update_progress(bar: ProgressBar, label: Label, amount: int, target: int) -> void:
+	bar.max_value = maxi(target, 1)
+	bar.value = amount
+	label.text = "%d / %d" % [amount, target] if target > 0 else str(amount)
+
+
+func _bind_card_hover(source: Control, make_preview: Callable, zoom: float, bottom_aligned: bool = false) -> void:
+	source.tooltip_text = ""
+	source.mouse_entered.connect(_show_card_hover.bind(source, make_preview, zoom, bottom_aligned))
+	source.mouse_exited.connect(_hide_card_hover.bind(source))
+	source.tree_exiting.connect(_hide_card_hover.bind(source))
+
+
+func _show_card_hover(source: Control, make_preview: Callable, zoom: float, bottom_aligned: bool) -> void:
+	_clear_card_hover()
+	if zoom <= 1.0 or not source.can_process():
+		return
+	var preview := make_preview.call() as Control
+	if preview == null:
+		return
+	# 预览和输入节点分离，放大卡面不抢鼠标，也不会触发行布局重排。
+	_hover_source = source
+	_hover_face = preview
+	_hover_zoom = zoom
+	_hover_bottom_aligned = bottom_aligned
+	preview.custom_minimum_size = Vector2.ZERO
+	%HoverLayer.add_child(preview)
+	%HoverBackdrop.show()
+	_position_card_hover()
+	set_process(true)
+
+
+func _process(_delta: float) -> void:
+	if not is_instance_valid(_hover_source) or not _hover_source.is_visible_in_tree():
+		_clear_card_hover()
+		return
+	_position_card_hover()
+
+
+func _position_card_hover() -> void:
+	var bounds := get_viewport_rect().grow(-12.0)
+	var source_size := _hover_source.size
+	var magnification := minf(_hover_zoom, minf(bounds.size.x / source_size.x, bounds.size.y / source_size.y))
+	var preview_size := source_size * magnification
+	var transform := _hover_source.get_global_transform_with_canvas()
+	var center := transform * (source_size * 0.5)
+	var origin := center - preview_size * 0.5
+	if _hover_bottom_aligned:
+		origin.y = center.y + source_size.y * 0.5 - preview_size.y
+	_hover_face.size = preview_size
+	_hover_face.position = origin.clamp(bounds.position, bounds.end - preview_size)
+	%HoverBackdrop.position = _hover_face.position + Vector2(3, 3)
+	%HoverBackdrop.size = preview_size - Vector2(6, 6)
+
+
+func _hide_card_hover(source: Control) -> void:
+	if _hover_source == source:
+		_clear_card_hover()
+
+
+func _clear_card_hover() -> void:
+	%HoverBackdrop.hide()
+	if is_instance_valid(_hover_face):
+		_hover_face.hide()
+		_hover_face.queue_free()
+	_hover_face = null
+	_hover_source = null
+	set_process(false)

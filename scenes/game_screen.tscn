@@ -8,6 +8,86 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/card_selection_panel.tscn" id="6_selection"]
 [ext_resource type="PackedScene" path="res://scenes/ui/language_button.tscn" id="language"]
 
+[ext_resource type="Script" path="res://scripts/game/hand_fan.gd" id="hand_fan"]
+
+[sub_resource type="StyleBoxFlat" id="Zone"]
+bg_color = Color(0.16, 0.15, 0.15, 1)
+border_width_bottom = 1
+border_color = Color(0.43, 0.36, 0.28, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+
+[sub_resource type="StyleBoxFlat" id="Track"]
+bg_color = Color(0.13, 0.12, 0.13, 1)
+border_width_left = 1
+border_width_right = 1
+border_width_top = 1
+border_width_bottom = 1
+border_color = Color(0.43, 0.36, 0.28, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+[sub_resource type="StyleBoxFlat" id="InvestigationFill"]
+bg_color = Color(0.66, 0.32, 0.28, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[sub_resource type="StyleBoxFlat" id="RitualFill"]
+bg_color = Color(0.73, 0.58, 0.36, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[sub_resource type="StyleBoxFlat" id="EndTurnButton"]
+bg_color = Color(0.27, 0.21, 0.17, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.55, 0.43, 0.3, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+[sub_resource type="StyleBoxFlat" id="EndTurnHover"]
+bg_color = Color(0.38, 0.29, 0.21, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.55, 0.43, 0.3, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+[sub_resource type="StyleBoxFlat" id="EndTurnPressed"]
+bg_color = Color(0.22, 0.17, 0.14, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.55, 0.43, 0.3, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+[sub_resource type="StyleBoxFlat" id="HoverBackdrop"]
+bg_color = Color(0.115, 0.1, 0.12, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
 [node name="GameScreen" type="Control" unique_id=244474615]
 layout_mode = 3
 anchors_preset = 15
@@ -23,6 +103,14 @@ script = ExtResource("2_controller")
 game_rules_data = ExtResource("3_rules")
 log_gameplay = true
 
+[node name="BoardBackground" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.105, 0.095, 0.105, 1)
+
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=1468247373]
 layout_mode = 1
 anchors_preset = 15
@@ -37,6 +125,103 @@ grow_vertical = 2
 
 [node name="GameLayout" type="Control" parent="MarginContainer" unique_id=1826241739]
 layout_mode = 2
+
+[node name="MarketBackdrop" type="Panel" parent="MarginContainer/GameLayout"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 174.0
+offset_top = 302.0
+offset_right = -226.0
+offset_bottom = -423.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Zone")
+
+[node name="PlayedBackdrop" type="Panel" parent="MarginContainer/GameLayout"]
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 174.0
+offset_top = -420.0
+offset_right = -226.0
+offset_bottom = -247.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Zone")
+
+[node name="InvestigationSummaryBackdrop" type="Panel" parent="MarginContainer/GameLayout"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -230.0
+offset_top = 324.0
+offset_bottom = 539.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Zone")
+
+[node name="InvestigationMeter" type="VBoxContainer" parent="MarginContainer/GameLayout"]
+layout_mode = 1
+anchor_bottom = 1.0
+offset_left = 0.0
+offset_right = 104.0
+offset_top = 57.0
+offset_bottom = -10.0
+theme_override_constants/separation = 8
+
+[node name="InvestigationTitle" type="Label" parent="MarginContainer/GameLayout/InvestigationMeter"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 15
+
+[node name="InvestigationProgress" type="ProgressBar" parent="MarginContainer/GameLayout/InvestigationMeter"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(34, 0)
+size_flags_horizontal = 4
+size_flags_vertical = 3
+mouse_filter = 2
+show_percentage = false
+fill_mode = 3
+theme_override_styles/background = SubResource("Track")
+theme_override_styles/fill = SubResource("InvestigationFill")
+
+[node name="InvestigationValue" type="Label" parent="MarginContainer/GameLayout/InvestigationMeter"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="RitualMeter" type="VBoxContainer" parent="MarginContainer/GameLayout"]
+layout_mode = 1
+anchor_bottom = 1.0
+offset_left = 108.0
+offset_right = 170.0
+offset_top = 57.0
+offset_bottom = -10.0
+theme_override_constants/separation = 8
+
+[node name="RitualTitle" type="Label" parent="MarginContainer/GameLayout/RitualMeter"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 15
+
+[node name="RitualProgress" type="ProgressBar" parent="MarginContainer/GameLayout/RitualMeter"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(34, 0)
+size_flags_horizontal = 4
+size_flags_vertical = 3
+mouse_filter = 2
+show_percentage = false
+fill_mode = 3
+theme_override_styles/background = SubResource("Track")
+theme_override_styles/fill = SubResource("RitualFill")
+
+[node name="RitualValue" type="Label" parent="MarginContainer/GameLayout/RitualMeter"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
 
 [node name="Header" type="HBoxContainer" parent="MarginContainer/GameLayout" unique_id=508888378]
 layout_mode = 1
@@ -78,46 +263,43 @@ layout_mode = 2
 
 [node name="InvestigatorRevealLabel" type="Label" parent="MarginContainer/GameLayout" unique_id=996100001]
 unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 46.0
-offset_bottom = 82.0
-grow_horizontal = 2
 autowrap_mode = 2
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -220.0
+offset_top = 344.0
+offset_right = -2.0
+offset_bottom = 606.0
+vertical_alignment = 0
 
 [node name="Investigators" type="HBoxContainer" parent="MarginContainer/GameLayout" unique_id=38755511]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_left = 1485.0
-offset_top = 78.0
-offset_right = 5.0
-offset_bottom = 385.0
-grow_horizontal = 2
 theme_override_constants/separation = 40
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 185.0
+offset_top = 54.0
+offset_bottom = 295.0
 
 [node name="InvestigationPanel" parent="MarginContainer/GameLayout/Investigators" unique_id=1353464318 instance=ExtResource("4_panel")]
 unique_name_in_owner = true
 
 [node name="TableArea" type="Control" parent="MarginContainer/GameLayout" unique_id=454349523]
 layout_mode = 1
-anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = 548.0
-offset_bottom = -350.0
-grow_horizontal = 2
-grow_vertical = 2
+mouse_filter = 2
 
 [node name="DrawPileColumn" type="VBoxContainer" parent="MarginContainer/GameLayout/TableArea" unique_id=990113194]
-layout_mode = 1
-anchors_preset = 9
-anchor_bottom = 1.0
-offset_right = 112.0
-grow_vertical = 2
 theme_override_constants/separation = 6
 alignment = 1
+layout_mode = 1
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 190.0
+offset_top = -192.0
+offset_right = 322.0
+offset_bottom = -12.0
 
 [node name="DrawPileBack" type="ColorRect" parent="MarginContainer/GameLayout/TableArea/DrawPileColumn" unique_id=877384472]
 custom_minimum_size = Vector2(104, 142)
@@ -142,15 +324,15 @@ layout_mode = 2
 horizontal_alignment = 1
 
 [node name="PlayedColumn" type="VBoxContainer" parent="MarginContainer/GameLayout/TableArea" unique_id=2009824456]
+theme_override_constants/separation = 6
 layout_mode = 1
-anchors_preset = 15
+anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 124.0
-offset_right = -124.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/separation = 6
+offset_left = 186.0
+offset_top = -417.0
+offset_right = -236.0
+offset_bottom = -249.0
 
 [node name="PlayedHeaderLabel" type="Label" parent="MarginContainer/GameLayout/TableArea/PlayedColumn" unique_id=1990914099]
 unique_name_in_owner = true
@@ -158,28 +340,31 @@ layout_mode = 2
 horizontal_alignment = 1
 
 [node name="PlayedScroll" type="ScrollContainer" parent="MarginContainer/GameLayout/TableArea/PlayedColumn" unique_id=2102016210]
-custom_minimum_size = Vector2(0, 148)
 layout_mode = 2
 size_flags_vertical = 3
-horizontal_scroll_mode = 2
 vertical_scroll_mode = 0
+custom_minimum_size = Vector2(0, 139)
+horizontal_scroll_mode = 1
 
 [node name="PlayedCardsContainer" type="HBoxContainer" parent="MarginContainer/GameLayout/TableArea/PlayedColumn/PlayedScroll" unique_id=1448209516]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 10
+size_flags_horizontal = 3
+alignment = 1
 
 [node name="DiscardPileColumn" type="VBoxContainer" parent="MarginContainer/GameLayout/TableArea" unique_id=850108161]
-layout_mode = 1
-anchors_preset = 11
-anchor_left = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -112.0
-grow_horizontal = 0
-grow_vertical = 2
 theme_override_constants/separation = 6
 alignment = 1
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -370.0
+offset_top = -192.0
+offset_right = -238.0
+offset_bottom = -12.0
 
 [node name="DiscardPileBack" type="ColorRect" parent="MarginContainer/GameLayout/TableArea/DiscardPileColumn" unique_id=346360079]
 custom_minimum_size = Vector2(104, 142)
@@ -205,86 +390,97 @@ horizontal_alignment = 1
 
 [node name="MarketSection" type="VBoxContainer" parent="MarginContainer/GameLayout" unique_id=1309373930]
 layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -7.0
-offset_top = -1018.0
-offset_right = -387.0
-offset_bottom = -518.0
-grow_horizontal = 2
-grow_vertical = 0
+offset_left = 186.0
+offset_top = 309.0
+offset_right = -236.0
+offset_bottom = -425.0
 
 [node name="MarketHeader" type="Label" parent="MarginContainer/GameLayout/MarketSection" unique_id=566439027]
 unique_name_in_owner = true
 layout_mode = 2
 autowrap_mode = 2
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
 
 [node name="PurchaseFeedback" type="Label" parent="MarginContainer/GameLayout/MarketSection" unique_id=1296516349]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 autowrap_mode = 2
+horizontal_alignment = 1
 
 [node name="MarketScroll" type="ScrollContainer" parent="MarginContainer/GameLayout/MarketSection" unique_id=1965968887]
-custom_minimum_size = Vector2(0, 168)
 layout_mode = 2
 size_flags_vertical = 3
-horizontal_scroll_mode = 2
+custom_minimum_size = Vector2(0, 250)
+horizontal_scroll_mode = 1
+vertical_scroll_mode = 0
 
 [node name="MarketCards" type="HBoxContainer" parent="MarginContainer/GameLayout/MarketSection/MarketScroll" unique_id=1287835364]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 40
+size_flags_horizontal = 3
+alignment = 1
 
 [node name="HandSection" type="VBoxContainer" parent="MarginContainer/GameLayout" unique_id=769405419]
+theme_override_constants/separation = 6
 layout_mode = 1
-anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 177.0
-offset_top = -315.0
-offset_right = -203.0
-offset_bottom = 5.0
-grow_horizontal = 2
-grow_vertical = 0
-theme_override_constants/separation = 6
+offset_left = 330.0
+offset_top = -244.0
+offset_right = -378.0
 
 [node name="HandHeaderLabel" type="Label" parent="MarginContainer/GameLayout/HandSection" unique_id=1812644407]
 unique_name_in_owner = true
 layout_mode = 2
+horizontal_alignment = 1
 
-[node name="HandScroll" type="ScrollContainer" parent="MarginContainer/GameLayout/HandSection" unique_id=939124842]
-custom_minimum_size = Vector2(0, 168)
-layout_mode = 2
-size_flags_vertical = 3
-horizontal_scroll_mode = 2
-
-[node name="HandCardsContainer" type="HBoxContainer" parent="MarginContainer/GameLayout/HandSection/HandScroll" unique_id=821075487]
+[node name="HandCardsContainer" type="Container" parent="MarginContainer/GameLayout/HandSection" unique_id=821075487]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 10
+size_flags_vertical = 3
+script = ExtResource("hand_fan")
 
 [node name="Footer" type="HBoxContainer" parent="MarginContainer/GameLayout" unique_id=465190727]
+alignment = 2
 layout_mode = 1
-anchors_preset = 12
+anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 1687.0
-offset_top = -268.0
-offset_right = 7.0
-offset_bottom = -220.0
-grow_horizontal = 2
-grow_vertical = 0
-alignment = 2
+offset_left = -220.0
+offset_top = -125.0
+offset_bottom = -70.0
 
 [node name="AdvanceButton" type="Button" parent="MarginContainer/GameLayout/Footer" unique_id=267027321]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(200, 48)
 layout_mode = 2
+theme_override_styles/normal = SubResource("EndTurnButton")
+theme_override_styles/hover = SubResource("EndTurnHover")
+theme_override_styles/pressed = SubResource("EndTurnPressed")
+
+[node name="HoverCanvas" type="CanvasLayer" parent="."]
+layer = 8
+
+[node name="HoverLayer" type="Control" parent="HoverCanvas"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="HoverBackdrop" type="Panel" parent="HoverCanvas/HoverLayer"]
+unique_name_in_owner = true
+visible = false
+mouse_filter = 2
+theme_override_styles/panel = SubResource("HoverBackdrop")
 
 [node name="ResultLayer" type="CanvasLayer" parent="." unique_id=479203215]
 layer = 10

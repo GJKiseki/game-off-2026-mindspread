@@ -29,7 +29,12 @@ func _on_pressed() -> void:
 		selected.emit(_card_instance)
 
 
-func _make_custom_tooltip(_for_text: String) -> Object:
+func _make_custom_tooltip(for_text: String) -> Object:
+	# 已接入即时预览的卡片会清空提示文本，避免同时生成延迟提示。
+	return null if for_text.is_empty() else make_card_preview()
+
+
+func make_card_preview() -> Control:
 	if _card_instance == null or _card_instance.card_data == null:
 		return null
 	var preview = ART_FACE.instantiate()

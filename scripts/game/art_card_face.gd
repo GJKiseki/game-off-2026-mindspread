@@ -10,7 +10,6 @@ var _player_definition: PlayerCardData
 var _investigation_definition: InvestigationCardData
 var _market_quote: Dictionary = {}
 var _show_price_note: bool = false
-var _allow_investigation_preview: bool = false
 
 const DESIGN_SIZE := Vector2(800, 1100)
 
@@ -99,15 +98,10 @@ func _render_player() -> void:
 	$Design/PurchaseRitual.visible = definition.ritual_progress_on_purchase > 0
 
 
-func setup_investigation(definition: InvestigationCardData, allow_preview: bool = false) -> void:
+func setup_investigation(definition: InvestigationCardData) -> void:
 	_player_definition = null
 	_investigation_definition = definition
-	_allow_investigation_preview = allow_preview
 	_render_investigation()
-	if allow_preview:
-		mouse_filter = Control.MOUSE_FILTER_PASS
-		var fallback_key := &"UI_INVESTIGATOR_CARD" if definition is AssistantData else &"UI_ACTION_CARD"
-		tooltip_text = definition.name_key if definition.name_key != &"" else fallback_key
 
 
 func _render_investigation() -> void:
@@ -134,8 +128,8 @@ func _render_investigation() -> void:
 	$Design/PurchaseRitual.hide()
 
 
-func _make_custom_tooltip(_for_text: String) -> Object:
-	if not _allow_investigation_preview or _investigation_definition == null:
+func make_card_preview() -> Control:
+	if _investigation_definition == null:
 		return null
 	var preview = load("res://scenes/ui/art_card_face.tscn").instantiate()
 	preview.setup_investigation(_investigation_definition)

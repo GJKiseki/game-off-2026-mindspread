@@ -12,7 +12,7 @@ script = ExtResource("1")
 
 [node name="Card" type="Button" parent="."]
 layout_mode = 2
-custom_minimum_size = Vector2(88.72727, 122)
+custom_minimum_size = Vector2(147, 202)
 theme_override_styles/normal = SubResource("CardStyle")
 theme_override_styles/hover = SubResource("CardStyle")
 theme_override_styles/pressed = SubResource("CardStyle")
