@@ -28,10 +28,26 @@ var _resolution_queue: Array[Callable] = []
 var investigation := InvestigatorState.new()
 var market := MarketState.new()
 var _investigator_draw_turn: int = -1
-var claimed_milestone_ids: Dictionary = {}
 var last_purchase: Dictionary = {}
-var _ordered_milestones: Array[MilestoneData] = []
-var _resolving_milestones: bool = false
+var debug_log_enabled: bool = false
+
+
+func log_event(message: String) -> void:
+	if debug_log_enabled:
+		print("[对局 第%d回合] %s" % [turn_number, message])
+
+
+func log_resource_change(resource_name: String, before: int, after: int) -> void:
+	if before != after:
+		log_event("%s：%d → %d（%+d）" % [resource_name, before, after, after - before])
+
+
+func log_card_name(name_key: StringName, card_id: StringName = &"") -> String:
+	if name_key != &"":
+		var translated := TranslationServer.translate(name_key)
+		if translated != name_key or card_id == &"":
+			return String(translated)
+	return String(card_id) if card_id != &"" else "未命名卡牌"
 
 
 func begin(new_rules_data: GameRulesData = null) -> void:
@@ -44,11 +60,7 @@ func begin(new_rules_data: GameRulesData = null) -> void:
 	ritual_progress = 0
 	investigation_progress = 0
 	last_investigation_breakdown.clear()
-	claimed_milestone_ids.clear()
 	last_purchase.clear()
-	_ordered_milestones.clear()
-	_resolving_milestones = false
-	_prepare_milestones()
 	draw_pile.clear()
 	hand.clear()
 	played_cards.clear()
@@ -87,6 +99,9 @@ func draw_cards(requested_count: int) -> int:
 			_reshuffle_discard_into_draw_pile()
 		hand.append(draw_pile.pop_back())
 		drawn_count += 1
+	log_event("玩家抽牌 %d/%d 张，手牌 %d 张，抽牌堆剩余 %d 张。" % [
+		drawn_count, requested_count, hand.size(), draw_pile.size()
+	])
 	return drawn_count
 
 
@@ -97,6 +112,8 @@ func play_card(card_instance: PlayerCardInstance) -> bool:
 	if card_index < 0:
 		return false
 	played_cards.append(hand.pop_at(card_index))
+	if card_instance.card_data != null:
+		log_event("玩家打出「%s」。" % log_card_name(card_instance.card_data.name_key, card_instance.card_data.card_id))
 	return true
 
 
@@ -108,12 +125,17 @@ func discard_hand_and_played_cards() -> int:
 	discard_pile.append_array(played_cards)
 	hand.clear()
 	played_cards.clear()
+	log_event("回合弃牌：将手牌和已打出牌共 %d 张移入玩家弃牌堆；弃牌堆共 %d 张。" % [
+		discarded_count, discard_pile.size()
+	])
 	return discarded_count
 
 
 func clear_turn_resources() -> void:
 	if is_finished() or has_pending_selection():
 		return
+	log_resource_change("回合末清空智慧", wisdom, 0)
+	log_resource_change("回合末清空力量", strength, 0)
 	wisdom = 0
 	strength = 0
 
@@ -130,23 +152,27 @@ func buy_market_card(index: int, expected_card: PlayerCardInstance) -> bool:
 	var actual_cost: int = quote["price"]
 	var definition: PlayerCardData = expected_card.card_data
 	var wisdom_before: int = wisdom
-	var claimed_before: Array = claimed_milestone_ids.keys()
 	wisdom -= actual_cost
-	var wisdom_after_payment: int = wisdom
 	discard_pile.append(expected_card)
 	market.slots[index] = null
 	market.refill(index)
-	var receipt := {
+	last_purchase = {
 		"name_key": definition.name_key,
 		"wisdom_before": wisdom_before,
 		"cost": actual_cost,
-		"wisdom_after_payment": wisdom_after_payment,
+		"wisdom_after_payment": wisdom,
 	}
-	var resolver := EffectResolver.new()
-	add_ritual_progress(definition.ritual_progress_on_purchase, resolver)
-	complete_purchase(receipt, claimed_before)
-	if has_pending_selection():
-		queue_resolution(resolver.complete_purchase.bind(receipt, claimed_before))
+	if debug_log_enabled:
+		log_event("购买市场第 %d 槽「%s」，支付 %d 智慧（基础价 %d，加价 %d），卡牌进入玩家弃牌堆。" % [
+			index + 1, log_card_name(definition.name_key, definition.card_id), actual_cost, quote["base"], quote["surcharge"]
+		])
+		log_resource_change("智慧", wisdom_before, wisdom)
+		var next_card: PlayerCardInstance = market.slots[index]
+		if next_card == null:
+			log_event("市场第 %d 槽无可补商品。" % (index + 1))
+		else:
+			log_event("市场第 %d 槽补入「%s」。" % [index + 1, log_card_name(next_card.card_data.name_key, next_card.card_data.card_id)])
+	add_ritual_progress(definition.ritual_progress_on_purchase)
 	return true
 
 
@@ -182,48 +208,15 @@ func _market_snapshot() -> Dictionary:
 	return snapshot
 
 
-func complete_purchase(receipt: Dictionary, claimed_before: Array) -> void:
-	var rewards: Array[Dictionary] = []
-	for milestone in _ordered_milestones:
-		if claimed_milestone_ids.has(milestone.milestone_id) and not claimed_before.has(milestone.milestone_id):
-			rewards.append({"name_key": milestone.name_key, "description_key": milestone.description_key})
-	# 保留扣费前、扣费后与奖励后余额，避免奖励抵消费用时看起来像免单。
-	last_purchase = receipt.duplicate()
-	last_purchase["wisdom_after_rewards"] = wisdom
-	last_purchase["milestones"] = rewards
-
-
-func add_ritual_progress(amount: int, resolver: EffectResolver = null) -> bool:
+func add_ritual_progress(amount: int) -> bool:
 	if is_finished() or has_pending_selection() or amount < 0:
 		return false
+	var before := ritual_progress
 	ritual_progress += amount
-	# 达标立即终止，优先于里程碑及当前效果列表的后续处理。
+	log_resource_change("仪式进度", before, ritual_progress)
 	if rules_data != null and rules_data.ritual_victory_target > 0 and ritual_progress >= rules_data.ritual_victory_target:
 		finish(Result.VICTORY)
-		return true
-	if _resolving_milestones:
-		return true
-	if resolver == null:
-		resolver = EffectResolver.new()
-	_resolving_milestones = true
-	resolve_milestones_from(resolver, 0)
 	return true
-
-
-func resolve_milestones_from(resolver: EffectResolver, from_index: int) -> void:
-	for index in range(from_index, _ordered_milestones.size()):
-		if is_finished():
-			break
-		var milestone: MilestoneData = _ordered_milestones[index]
-		if milestone.threshold > ritual_progress or claimed_milestone_ids.has(milestone.milestone_id):
-			continue
-		# 先领取再结算，奖励自身增加仪式进度时也不会重复领取或递归发奖。
-		claimed_milestone_ids[milestone.milestone_id] = true
-		resolver.resolve_effects(milestone.reward_effects, self)
-		if has_pending_selection():
-			queue_resolution(resolver.resume_milestones.bind(index + 1))
-			return
-	_resolving_milestones = false
 
 
 func has_pending_selection() -> bool:
@@ -241,8 +234,11 @@ func request_card_selection(effect: EffectData) -> bool:
 		return false
 	var candidates: Array[PlayerCardInstance] = hand if source == EffectData.SelectionSource.HAND else discard_pile
 	var required: int = mini(effect.amount, candidates.size())
+	var selection_action := "弃置手牌" if source == EffectData.SelectionSource.HAND else "永久移出弃牌堆的牌"
 	if required == 0:
+		log_event("跳过选牌（%s）：本次无需选择卡牌。" % selection_action)
 		return true
+	log_event("等待玩家选择 %d 张卡（%s）。" % [required, selection_action])
 	_selection_id += 1
 	_selection = {"id": _selection_id, "source": source, "required": required, "candidates": candidates.duplicate()}
 	return true
@@ -268,6 +264,13 @@ func confirm_card_selection(id: int, cards: Array[PlayerCardInstance]) -> bool:
 			discard_pile.append(card)
 		else:
 			removed_cards.append(card)
+	if debug_log_enabled:
+		var names := PackedStringArray()
+		for card in cards:
+			if card.card_data != null:
+				names.append(log_card_name(card.card_data.name_key, card.card_data.card_id))
+		var destination := "进入玩家弃牌堆" if from_hand else "永久移出本局"
+		log_event("确认选择 %d 张：%s，%s。" % [cards.size(), "、".join(names), destination])
 	_selection.clear()
 	# 内层结算若再次暂停，新登记的续接优先于尚未运行的外层续接。
 	var remaining := _resolution_queue
@@ -293,32 +296,25 @@ func increase_investigation_at_discard() -> void:
 		total += amount
 		sources.append({"name_key": investigator.card_data.name_key, "amount": amount})
 	last_investigation_breakdown = {"base": base, "sources": sources, "total": total}
+	if debug_log_enabled:
+		var details := PackedStringArray(["基础 +%d" % base])
+		for source in sources:
+			details.append("%s +%d" % [log_card_name(source["name_key"]), source["amount"]])
+		log_event("回合末调查增加 %d（%s）。" % [total, "、".join(details)])
 	change_investigation_progress(total)
 
 
 func change_investigation_progress(amount: int) -> bool:
 	if is_finished() or has_pending_selection():
 		return false
+	var before := investigation_progress
 	investigation_progress = maxi(investigation_progress + amount, 0)
+	log_resource_change("调查进度", before, investigation_progress)
+	if amount != 0 and before == investigation_progress:
+		log_event("调查进度已达下限，保持 %d。" % investigation_progress)
 	if rules_data != null and rules_data.investigation_limit > 0 and investigation_progress >= rules_data.investigation_limit:
 		finish(Result.DEFEAT)
 	return true
-
-
-func _prepare_milestones() -> void:
-	if rules_data == null:
-		return
-	var seen_ids: Dictionary = {}
-	for milestone in rules_data.milestones:
-		if milestone == null or milestone.milestone_id == &"" or milestone.threshold < 0:
-			push_warning("里程碑配置无效：需要非空 ID 和非负阈值，已跳过。")
-			continue
-		if seen_ids.has(milestone.milestone_id):
-			push_warning("里程碑 ID 重复：%s，已跳过重复条目。" % milestone.milestone_id)
-			continue
-		seen_ids[milestone.milestone_id] = true
-		_ordered_milestones.append(milestone)
-	_ordered_milestones.sort_custom(func(a: MilestoneData, b: MilestoneData) -> bool: return a.threshold < b.threshold)
 
 
 func defeat_investigator(target: AssistantInstance) -> bool:
@@ -330,7 +326,12 @@ func defeat_investigator(target: AssistantInstance) -> bool:
 	if cost < 0 or strength < cost:
 		return false
 	# 像购买一样一次付清标价，剩余力量保留；没有部分付款或累积伤害。
+	var strength_before := strength
 	strength -= cost
+	log_event("支付 %d 力量击败「%s」，调查员移出本局并停止留场效果。" % [
+		cost, log_card_name(target.card_data.name_key, target.card_data.card_id)
+	])
+	log_resource_change("力量", strength_before, strength)
 	target.defeated = true
 	# 调查员移出本局。调查弃牌堆只回收行动卡。
 	investigation.active_investigators.erase(target)
@@ -341,9 +342,9 @@ func finish(final_result: Result) -> bool:
 	if result != Result.NONE or final_result == Result.NONE:
 		return false
 	result = final_result
+	log_event("对局结束：%s。仪式 %d，调查 %d。" % ["仪式胜利" if result == Result.VICTORY else "调查失败", ritual_progress, investigation_progress])
 	_selection.clear()
 	_resolution_queue.clear()
-	_resolving_milestones = false
 	return true
 
 
@@ -366,7 +367,6 @@ func make_snapshot() -> Dictionary:
 		"last_investigation_breakdown": last_investigation_breakdown.duplicate(true),
 		"ritual_victory_target": rules_data.ritual_victory_target if rules_data != null else 0,
 		"investigation_limit": rules_data.investigation_limit if rules_data != null else 0,
-		"claimed_milestone_ids": claimed_milestone_ids.keys(),
 		"last_purchase": last_purchase.duplicate(true),
 		"draw_pile_count": draw_pile.size(),
 		"hand": hand.duplicate(),
@@ -392,6 +392,7 @@ func _build_player_deck() -> void:
 
 
 func _reshuffle_discard_into_draw_pile() -> void:
+	log_event("洗回玩家弃牌堆的 %d 张牌。" % discard_pile.size())
 	draw_pile.append_array(discard_pile)
 	discard_pile.clear()
 	draw_pile.shuffle()

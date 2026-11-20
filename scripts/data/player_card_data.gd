@@ -8,9 +8,9 @@ extends Resource
 @export var name_key: StringName
 # 设置没有非空效果条目时使用的描述翻译 Key。有配置效果时，卡面按效果生成文案。
 @export var description_key: StringName
-# 设置购买该卡牌需要的智慧点数，范围为 0–999。
+# 设置购买基础价与卡面左上角标价，范围为 0–999 点智慧。手牌打出无需支付。
 @export_range(0, 999, 1) var wisdom_cost: int = 0
-# 设置购买成功后增加的仪式进度，范围为 0–999。
+# 设置购买成功后增加的仪式进度，范围为 0–999。正数显示在卡面右下角，0 时留空。
 @export_range(0, 999, 1) var ritual_progress_on_purchase: int = 0
 # 配置打出卡牌时依次结算的效果列表。
 @export var effects: Array[EffectData] = []

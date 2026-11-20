@@ -4,25 +4,39 @@
 
 [ext_resource type="PackedScene" path="res://scenes/ui/art_card_face.tscn" id="2"]
 
-[node name="InvestigatorPanel" type="VBoxContainer"]
+[node name="InvestigatorPanel" type="Control"]
+custom_minimum_size = Vector2(392, 306)
 layout_mode = 2
 size_flags_horizontal = 3
 script = ExtResource("1")
 
 [node name="Title" type="Label" parent="."]
-layout_mode = 2
+layout_mode = 1
+anchor_right = 1.0
+offset_top = 0.0
+offset_bottom = 17.0
+grow_horizontal = 2
 horizontal_alignment = 1
 
-[node name="Piles" type="HBoxContainer" parent="."]
-layout_mode = 2
-alignment = 1
-theme_override_constants/separation = 28
+[node name="Piles" type="Control" parent="."]
+layout_mode = 1
+anchor_right = 1.0
+offset_top = 20.0
+offset_bottom = 159.0
+grow_horizontal = 2
 
 [node name="Draw" type="VBoxContainer" parent="Piles"]
-layout_mode = 2
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -196.0
+offset_right = -72.0
+grow_horizontal = 2
 
 [node name="Card" type="ColorRect" parent="Piles/Draw"]
 layout_mode = 2
+size_flags_horizontal = 4
 custom_minimum_size = Vector2(104, 122)
 color = Color(0, 0, 0, 1)
 mouse_filter = 2
@@ -32,10 +46,17 @@ layout_mode = 2
 horizontal_alignment = 1
 
 [node name="Reveal" type="VBoxContainer" parent="Piles"]
-layout_mode = 2
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -62.0
+offset_right = 62.0
+grow_horizontal = 2
 
 [node name="Card" parent="Piles/Reveal" instance=ExtResource("2")]
 layout_mode = 2
+size_flags_horizontal = 4
 custom_minimum_size = Vector2(88.72727, 122)
 
 [node name="Count" type="Label" parent="Piles/Reveal"]
@@ -43,10 +64,17 @@ layout_mode = 2
 horizontal_alignment = 1
 
 [node name="Discard" type="VBoxContainer" parent="Piles"]
-layout_mode = 2
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 72.0
+offset_right = 196.0
+grow_horizontal = 2
 
 [node name="Card" parent="Piles/Discard" instance=ExtResource("2")]
 layout_mode = 2
+size_flags_horizontal = 4
 custom_minimum_size = Vector2(88.72727, 122)
 
 [node name="Count" type="Label" parent="Piles/Discard"]
@@ -54,10 +82,18 @@ layout_mode = 2
 horizontal_alignment = 1
 
 [node name="AssistantsTitle" type="Label" parent="."]
-layout_mode = 2
+layout_mode = 1
+anchor_right = 1.0
+offset_top = 163.0
+offset_bottom = 180.0
+grow_horizontal = 2
 horizontal_alignment = 1
 
 [node name="Assistants" type="HBoxContainer" parent="."]
-layout_mode = 2
+layout_mode = 1
+anchor_right = 1.0
+offset_top = 184.0
+offset_bottom = 306.0
+grow_horizontal = 2
 alignment = 1
 theme_override_constants/separation = 10

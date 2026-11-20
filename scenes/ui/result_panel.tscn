@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/result_panel.gd" id="1"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/language_button.tscn" id="language"]
 
 [node name="ResultPanel" type="Control"]
 visible = false
@@ -63,11 +65,6 @@ unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 1
 
-[node name="ResultMilestones" type="Label" parent="Center/Panel/Margin/Content"]
-unique_name_in_owner = true
-layout_mode = 2
-horizontal_alignment = 1
-
 [node name="RestartButton" type="Button" parent="Center/Panel/Margin/Content"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -77,3 +74,6 @@ custom_minimum_size = Vector2(0, 48)
 unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(0, 48)
+[node name="LanguageButton" parent="Center/Panel/Margin/Content" instance=ExtResource("language")]
+layout_mode = 2
+size_flags_horizontal = 4

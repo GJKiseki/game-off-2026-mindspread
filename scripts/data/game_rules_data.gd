@@ -24,5 +24,3 @@ extends Resource
 @export_range(0, 999, 1) var investigation_progress_per_round: int = 0
 # 0表示尚未配置；正式规则资源必须填写胜利目标。
 @export_range(0, 9999, 1) var ritual_victory_target: int = 0
-# 配置仪式进度里程碑及对应奖励。
-@export var milestones: Array[MilestoneData] = []

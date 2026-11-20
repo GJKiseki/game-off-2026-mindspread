@@ -35,13 +35,17 @@ func resolve_effect(effect: EffectData, game_state: GameState) -> bool:
 		return false
 	match effect.effect_type:
 		EffectData.EffectType.GAIN_WISDOM:
+			var before := game_state.wisdom
 			game_state.wisdom += effect.amount
+			game_state.log_resource_change("智慧", before, game_state.wisdom)
 		EffectData.EffectType.GAIN_STRENGTH:
+			var before := game_state.strength
 			game_state.strength += effect.amount
+			game_state.log_resource_change("力量", before, game_state.strength)
 		EffectData.EffectType.DRAW_CARDS:
 			game_state.draw_cards(effect.amount)
 		EffectData.EffectType.ADD_RITUAL_PROGRESS:
-			return game_state.add_ritual_progress(effect.amount, self)
+			return game_state.add_ritual_progress(effect.amount)
 		EffectData.EffectType.ADD_INVESTIGATION_PROGRESS:
 			return game_state.change_investigation_progress(effect.amount)
 		EffectData.EffectType.FORCE_DISCARD_HAND, EffectData.EffectType.FORCE_REMOVE_FROM_DISCARD:
@@ -50,11 +54,3 @@ func resolve_effect(effect: EffectData, game_state: GameState) -> bool:
 			push_warning("当前效果结算器尚不支持效果类型：%s，已中断该卡后续效果。" % effect.effect_type)
 			return false
 	return true
-
-
-func resume_milestones(game_state: GameState, index: int) -> void:
-	game_state.resolve_milestones_from(self, index)
-
-
-func complete_purchase(game_state: GameState, receipt: Dictionary, claimed_before: Array) -> void:
-	game_state.complete_purchase(receipt, claimed_before)

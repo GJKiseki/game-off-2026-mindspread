@@ -51,16 +51,30 @@ func discard_pending_card(card_instance: InvestigationCardInstance) -> bool:
 func reveal_and_resolve(game_state: GameState, resolver: EffectResolver) -> void:
 	if game_state == null or game_state.is_finished():
 		return
+	if draw_pile.is_empty() and not discard_pile.is_empty():
+		game_state.log_event("洗回调查弃牌堆的 %d 张行动卡。" % discard_pile.size())
 	var card: InvestigationCardInstance = draw_one()
-	if card != null:
-		if card.card_data is InvestigationActionData:
-			resolve_pending_action(card, game_state, resolver)
-		elif card.card_data is AssistantData:
-			pending_cards.erase(card)
-			active_investigators.append(AssistantInstance.new(card))
-		else:
-			pending_cards.erase(card)
-			push_warning("调查卡 %s 的类型不受支持。" % card.card_data.card_id)
+	if card == null:
+		game_state.log_event("调查牌库没有可翻的牌。")
+		return
+	var card_name := game_state.log_card_name(card.card_data.name_key, card.card_data.card_id)
+	if card.card_data is InvestigationActionData:
+		game_state.log_event("调查牌库翻开行动卡「%s」。" % card_name)
+		resolve_pending_action(card, game_state, resolver)
+	elif card.card_data is AssistantData:
+		pending_cards.erase(card)
+		active_investigators.append(AssistantInstance.new(card))
+		var definition := card.card_data as AssistantData
+		game_state.log_event("调查牌库翻开「%s」并使其留场，击败费用 %d 力量。" % [card_name, definition.defeat_strength_cost])
+		if definition.investigation_pressure_per_round > 0:
+			game_state.log_event("「%s」留场效果：回合末调查 +%d。" % [card_name, definition.investigation_pressure_per_round])
+		if definition.market_surcharge_slot > 0 and definition.market_surcharge_slot <= game_state.market.slots.size() and definition.market_surcharge > 0:
+			game_state.log_event("「%s」留场效果：市场第 %d 槽加价来源（+%d 智慧）。" % [
+				card_name, definition.market_surcharge_slot, definition.market_surcharge
+			])
+	else:
+		pending_cards.erase(card)
+		push_warning("调查卡 %s 的类型不受支持。" % card.card_data.card_id)
 
 
 func resolve_pending_action(card: InvestigationCardInstance, game_state: GameState, resolver: EffectResolver) -> bool:
@@ -74,13 +88,18 @@ func resolve_pending_action(card: InvestigationCardInstance, game_state: GameSta
 	var action := card.card_data as InvestigationActionData
 	var completed: bool = resolver.resolve_effects(action.effects, game_state)
 	if not game_state.has_pending_selection():
-		discard_pending_card(card)
+		_discard_action_and_log(card, game_state)
 	return completed
 
 
-func complete_revealed_action() -> void:
+func complete_revealed_action(game_state: GameState) -> void:
 	if latest_revealed_card != null and latest_revealed_card.resolution_started:
-		discard_pending_card(latest_revealed_card)
+		_discard_action_and_log(latest_revealed_card, game_state)
+
+
+func _discard_action_and_log(card: InvestigationCardInstance, game_state: GameState) -> void:
+	if discard_pending_card(card):
+		game_state.log_event("行动卡「%s」进入调查弃牌堆。" % game_state.log_card_name(card.card_data.name_key, card.card_data.card_id))
 
 
 func make_snapshot() -> Dictionary:

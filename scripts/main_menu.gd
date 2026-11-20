@@ -6,10 +6,19 @@ extends Control
 
 
 func _ready() -> void:
+	start_button.pressed.connect(_on_start_button_pressed)
+	_refresh_language()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_refresh_language()
+
+
+func _refresh_language() -> void:
 	title_label.text = tr("UI_TITLE")
 	subtitle_label.text = tr("UI_SUBTITLE")
 	start_button.text = tr("UI_START_GAME")
-	start_button.pressed.connect(_on_start_button_pressed)
 
 
 func _on_start_button_pressed() -> void:

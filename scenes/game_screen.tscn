@@ -5,8 +5,8 @@
 [ext_resource type="Resource" uid="uid://b6nb4fdwwwfh3" path="res://data/rules/starting_rules.tres" id="3_rules"]
 [ext_resource type="PackedScene" path="res://scenes/ui/investigator_panel.tscn" id="4_panel"]
 [ext_resource type="PackedScene" path="res://scenes/ui/result_panel.tscn" id="5_result"]
-
 [ext_resource type="PackedScene" path="res://scenes/ui/card_selection_panel.tscn" id="6_selection"]
+[ext_resource type="PackedScene" path="res://scenes/ui/language_button.tscn" id="language"]
 
 [node name="GameScreen" type="Control" unique_id=244474615]
 layout_mode = 3
@@ -21,6 +21,7 @@ script = ExtResource("1_screen")
 unique_name_in_owner = true
 script = ExtResource("2_controller")
 game_rules_data = ExtResource("3_rules")
+log_gameplay = true
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=1468247373]
 layout_mode = 1
@@ -28,18 +29,21 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 20.0
-offset_top = 16.0
+offset_top = 15.0
 offset_right = -20.0
-offset_bottom = -16.0
+offset_bottom = -17.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="GameLayout" type="VBoxContainer" parent="MarginContainer" unique_id=1826241739]
+[node name="GameLayout" type="Control" parent="MarginContainer" unique_id=1826241739]
 layout_mode = 2
-theme_override_constants/separation = 4
 
 [node name="Header" type="HBoxContainer" parent="MarginContainer/GameLayout" unique_id=508888378]
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 42.0
+grow_horizontal = 2
 theme_override_constants/separation = 16
 
 [node name="TitleLabel" type="Label" parent="MarginContainer/GameLayout/Header" unique_id=770162748]
@@ -64,6 +68,9 @@ unique_name_in_owner = true
 layout_mode = 2
 vertical_alignment = 1
 
+[node name="LanguageButton" parent="MarginContainer/GameLayout/Header" unique_id=1744088353 instance=ExtResource("language")]
+layout_mode = 2
+
 [node name="BackButton" type="Button" parent="MarginContainer/GameLayout/Header" unique_id=259103000]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(156, 42)
@@ -71,24 +78,44 @@ layout_mode = 2
 
 [node name="InvestigatorRevealLabel" type="Label" parent="MarginContainer/GameLayout" unique_id=996100001]
 unique_name_in_owner = true
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 46.0
+offset_bottom = 82.0
+grow_horizontal = 2
 autowrap_mode = 2
 
 [node name="Investigators" type="HBoxContainer" parent="MarginContainer/GameLayout" unique_id=38755511]
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 1485.0
+offset_top = 78.0
+offset_right = 5.0
+offset_bottom = 385.0
+grow_horizontal = 2
 theme_override_constants/separation = 40
 
 [node name="InvestigationPanel" parent="MarginContainer/GameLayout/Investigators" unique_id=1353464318 instance=ExtResource("4_panel")]
 unique_name_in_owner = true
 
-[node name="TableArea" type="HBoxContainer" parent="MarginContainer/GameLayout" unique_id=454349523]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 20
-alignment = 1
+[node name="TableArea" type="Control" parent="MarginContainer/GameLayout" unique_id=454349523]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 548.0
+offset_bottom = -350.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="DrawPileColumn" type="VBoxContainer" parent="MarginContainer/GameLayout/TableArea" unique_id=990113194]
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 112.0
+grow_vertical = 2
 theme_override_constants/separation = 6
 alignment = 1
 
@@ -115,8 +142,14 @@ layout_mode = 2
 horizontal_alignment = 1
 
 [node name="PlayedColumn" type="VBoxContainer" parent="MarginContainer/GameLayout/TableArea" unique_id=2009824456]
-layout_mode = 2
-size_flags_horizontal = 3
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 124.0
+offset_right = -124.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_constants/separation = 6
 
 [node name="PlayedHeaderLabel" type="Label" parent="MarginContainer/GameLayout/TableArea/PlayedColumn" unique_id=1990914099]
@@ -129,6 +162,7 @@ custom_minimum_size = Vector2(0, 148)
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 2
+vertical_scroll_mode = 0
 
 [node name="PlayedCardsContainer" type="HBoxContainer" parent="MarginContainer/GameLayout/TableArea/PlayedColumn/PlayedScroll" unique_id=1448209516]
 unique_name_in_owner = true
@@ -136,7 +170,14 @@ layout_mode = 2
 theme_override_constants/separation = 10
 
 [node name="DiscardPileColumn" type="VBoxContainer" parent="MarginContainer/GameLayout/TableArea" unique_id=850108161]
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -112.0
+grow_horizontal = 0
+grow_vertical = 2
 theme_override_constants/separation = 6
 alignment = 1
 
@@ -163,11 +204,22 @@ layout_mode = 2
 horizontal_alignment = 1
 
 [node name="MarketSection" type="VBoxContainer" parent="MarginContainer/GameLayout" unique_id=1309373930]
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -7.0
+offset_top = -1018.0
+offset_right = -387.0
+offset_bottom = -518.0
+grow_horizontal = 2
+grow_vertical = 0
 
 [node name="MarketHeader" type="Label" parent="MarginContainer/GameLayout/MarketSection" unique_id=566439027]
 unique_name_in_owner = true
 layout_mode = 2
+autowrap_mode = 2
 
 [node name="PurchaseFeedback" type="Label" parent="MarginContainer/GameLayout/MarketSection" unique_id=1296516349]
 unique_name_in_owner = true
@@ -178,6 +230,7 @@ autowrap_mode = 2
 [node name="MarketScroll" type="ScrollContainer" parent="MarginContainer/GameLayout/MarketSection" unique_id=1965968887]
 custom_minimum_size = Vector2(0, 168)
 layout_mode = 2
+size_flags_vertical = 3
 horizontal_scroll_mode = 2
 
 [node name="MarketCards" type="HBoxContainer" parent="MarginContainer/GameLayout/MarketSection/MarketScroll" unique_id=1287835364]
@@ -186,7 +239,17 @@ layout_mode = 2
 theme_override_constants/separation = 10
 
 [node name="HandSection" type="VBoxContainer" parent="MarginContainer/GameLayout" unique_id=769405419]
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 177.0
+offset_top = -315.0
+offset_right = -203.0
+offset_bottom = 5.0
+grow_horizontal = 2
+grow_vertical = 0
 theme_override_constants/separation = 6
 
 [node name="HandHeaderLabel" type="Label" parent="MarginContainer/GameLayout/HandSection" unique_id=1812644407]
@@ -196,6 +259,7 @@ layout_mode = 2
 [node name="HandScroll" type="ScrollContainer" parent="MarginContainer/GameLayout/HandSection" unique_id=939124842]
 custom_minimum_size = Vector2(0, 168)
 layout_mode = 2
+size_flags_vertical = 3
 horizontal_scroll_mode = 2
 
 [node name="HandCardsContainer" type="HBoxContainer" parent="MarginContainer/GameLayout/HandSection/HandScroll" unique_id=821075487]
@@ -204,7 +268,17 @@ layout_mode = 2
 theme_override_constants/separation = 10
 
 [node name="Footer" type="HBoxContainer" parent="MarginContainer/GameLayout" unique_id=465190727]
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 1687.0
+offset_top = -268.0
+offset_right = 7.0
+offset_bottom = -220.0
+grow_horizontal = 2
+grow_vertical = 0
 alignment = 2
 
 [node name="AdvanceButton" type="Button" parent="MarginContainer/GameLayout/Footer" unique_id=267027321]
@@ -218,8 +292,10 @@ layer = 10
 [node name="ResultPanel" parent="ResultLayer" unique_id=1771535610 instance=ExtResource("5_result")]
 unique_name_in_owner = true
 
-[node name="SelectionLayer" type="CanvasLayer" parent="."]
+[node name="SelectionLayer" type="CanvasLayer" parent="." unique_id=186939410]
 layer = 9
 
-[node name="CardSelectionPanel" parent="SelectionLayer" instance=ExtResource("6_selection")]
+[node name="CardSelectionPanel" parent="SelectionLayer" unique_id=1049470440 instance=ExtResource("6_selection")]
 unique_name_in_owner = true
+grow_horizontal = 2
+grow_vertical = 2

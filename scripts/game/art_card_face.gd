@@ -6,7 +6,11 @@ const CARD_TEXT = preload("res://scripts/game/player_card_text.gd")
 const PLAYER_FRAME = preload("res://assets/art/card/background/Card.png")
 const INVESTIGATOR_FRAME = preload("res://assets/art/card/background/Investigator_Card.png")
 
-var _investigation_preview: InvestigationCardData
+var _player_definition: PlayerCardData
+var _investigation_definition: InvestigationCardData
+var _market_quote: Dictionary = {}
+var _show_price_note: bool = false
+var _allow_investigation_preview: bool = false
 
 const DESIGN_SIZE := Vector2(800, 1100)
 
@@ -59,22 +63,55 @@ func _refresh_preview() -> void:
 	_preview_signature = signature
 	setup(preview_card)
 
-func setup(definition: PlayerCardData, market_quote: Dictionary = {}, price_note: String = "") -> void:
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_TRANSLATION_CHANGED or not is_node_ready() or Engine.is_editor_hint():
+		return
+	if _player_definition != null:
+		_render_player()
+	elif _investigation_definition != null:
+		_render_investigation()
+
+
+func setup(definition: PlayerCardData, market_quote: Dictionary = {}, show_price_note: bool = false) -> void:
 	if definition == null:
 		return
+	_player_definition = definition
+	_investigation_definition = null
+	_market_quote = market_quote
+	_show_price_note = show_price_note
+	_render_player()
+
+
+func _render_player() -> void:
+	var definition := _player_definition
 	var description: String = CARD_TEXT.description(definition, _text)
-	if definition.ritual_progress_on_purchase > 0:
-		description += ("\n" if not description.is_empty() else "") + _text(&"UI_MARKET_PURCHASE_PROGRESS") % definition.ritual_progress_on_purchase
-	if not price_note.is_empty():
-		description = "\n".join(PackedStringArray([price_note, description])) if not description.is_empty() else price_note
+	if _show_price_note and _market_quote.get("surcharge", 0) > 0:
+		var source_key: StringName = _market_quote["source_name_key"]
+		var source := _text(source_key if source_key != &"" else &"UI_INVESTIGATOR_CARD")
+		var price_note := _text(&"UI_MARKET_PRICE_NOTE") % [source, _market_quote["base"], _market_quote["price"]]
+		description = price_note if description.is_empty() else "%s\n%s" % [price_note, description]
 	var frame: Texture2D = definition.frame_texture if definition.frame_texture != null else PLAYER_FRAME
 	var title := CARD_TEXT.localized_field(definition, definition.name_key, _text)
-	var displayed_cost: int = market_quote.get("price", definition.wisdom_cost)
+	var displayed_cost: int = _market_quote.get("price", definition.wisdom_cost)
 	_set_face(frame, definition.art, title, description, _text(&"UI_PLAYER_CARD"), str(displayed_cost))
-	$Design/Cost.modulate = Color(1.0, 0.8, 0.45) if market_quote.get("surcharge", 0) > 0 else Color.WHITE
+	$Design/Cost.modulate = Color(1.0, 0.8, 0.45) if _market_quote.get("surcharge", 0) > 0 else Color.WHITE
+	$Design/PurchaseRitual.text = str(definition.ritual_progress_on_purchase)
+	$Design/PurchaseRitual.visible = definition.ritual_progress_on_purchase > 0
 
 
 func setup_investigation(definition: InvestigationCardData, allow_preview: bool = false) -> void:
+	_player_definition = null
+	_investigation_definition = definition
+	_allow_investigation_preview = allow_preview
+	_render_investigation()
+	if allow_preview:
+		mouse_filter = Control.MOUSE_FILTER_PASS
+		var fallback_key := &"UI_INVESTIGATOR_CARD" if definition is AssistantData else &"UI_ACTION_CARD"
+		tooltip_text = definition.name_key if definition.name_key != &"" else fallback_key
+
+
+func _render_investigation() -> void:
+	var definition := _investigation_definition
 	var kind := _text(&"UI_ACTION_CARD")
 	var title := CARD_TEXT.localized_field(definition, definition.name_key, _text)
 	var cost := ""
@@ -93,17 +130,15 @@ func setup_investigation(definition: InvestigationCardData, allow_preview: bool 
 	if lines.is_empty():
 		lines.append(_text(&"UI_CARD_NO_EFFECT"))
 	_set_face(INVESTIGATOR_FRAME, definition.art, title if not title.is_empty() else kind, "\n".join(lines), kind, cost)
-	if allow_preview:
-		_investigation_preview = definition
-		mouse_filter = Control.MOUSE_FILTER_PASS
-		tooltip_text = $Design/Name.text
+	$Design/Cost.modulate = Color.WHITE
+	$Design/PurchaseRitual.hide()
 
 
 func _make_custom_tooltip(_for_text: String) -> Object:
-	if _investigation_preview == null:
+	if not _allow_investigation_preview or _investigation_definition == null:
 		return null
 	var preview = load("res://scenes/ui/art_card_face.tscn").instantiate()
-	preview.setup_investigation(_investigation_preview)
+	preview.setup_investigation(_investigation_definition)
 	return preview
 
 

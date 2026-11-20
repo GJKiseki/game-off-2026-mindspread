@@ -3,13 +3,10 @@
 [ext_resource type="Script" uid="uid://dsdpt6klrgvwj" path="res://scripts/data/game_rules_data.gd" id="1_rules"]
 [ext_resource type="Resource" path="res://data/decks/starting_devotees_entry.tres" id="2_devotees"]
 [ext_resource type="Resource" path="res://data/decks/starting_ghouls_entry.tres" id="3_ghouls"]
-[ext_resource type="Script" uid="uid://3d0qugw6alvn" path="res://scripts/data/milestone_data.gd" id="4_dlfrp"]
 [ext_resource type="Script" uid="uid://bcr0ggryaaxdn" path="res://scripts/data/player_deck_entry_data.gd" id="4_entry"]
-[ext_resource type="Resource" path="res://data/decks/investigator_a_test_deck.tres" id="5_deck"]
+[ext_resource type="Resource" path="res://data/decks/slice_investigation_deck.tres" id="5_deck"]
 
-[ext_resource type="Resource" path="res://data/markets/test_market_pool.tres" id="7_market"]
-
-[ext_resource type="Resource" path="res://data/rules/test_milestone.tres" id="8_milestone"]
+[ext_resource type="Resource" path="res://data/markets/slice_market_pool.tres" id="7_market"]
 
 [resource]
 script = ExtResource("1_rules")
@@ -21,4 +18,3 @@ market_pool = ExtResource("7_market")
 ritual_victory_target = 8
 investigation_limit = 20
 investigation_progress_per_round = 1
-milestones = Array[ExtResource("4_dlfrp")]([ExtResource("8_milestone")])

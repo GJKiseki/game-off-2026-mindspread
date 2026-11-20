@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PlayerCardData" format=3]
+
+[ext_resource type="Script" uid="uid://dxsfkapa7mxfl" path="res://scripts/data/player_card_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://j3d65yo68bsc" path="res://scripts/data/effect_data.gd" id="2"]
+
+[sub_resource type="Resource" id="Ritual"]
+script = ExtResource("2")
+effect_type = 5
+amount = 1
+
+[resource]
+script = ExtResource("1")
+card_id = &"RITE"
+name_key = &"CARD_TEST_RITE_NAME"
+description_key = &"CARD_TEST_RITE_DESC"
+wisdom_cost = 1
+ritual_progress_on_purchase = 1
+effects = Array[ExtResource("2")]([SubResource("Ritual")])

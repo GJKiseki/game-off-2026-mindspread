@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="MarketPoolData" format=3]
+
+[ext_resource type="Script" uid="uid://d1yov66311tsj" path="res://scripts/data/market_pool_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://v71f00jpikh" path="res://scripts/data/market_pool_entry_data.gd" id="2"]
+[ext_resource type="Resource" uid="uid://bhpknl7mqp77r" path="res://data/cards/devotee.tres" id="3"]
+[ext_resource type="Resource" uid="uid://nrw6qljol8ib" path="res://data/cards/ghoul.tres" id="4"]
+[ext_resource type="Resource" path="res://data/cards/rite.tres" id="5_rite"]
+
+[ext_resource type="Resource" path="res://data/cards/forbidden_tome.tres" id="6_tome"]
+[ext_resource type="Resource" path="res://data/cards/nightgaunt.tres" id="7_nightgaunt"]
+
+[sub_resource type="Resource" id="EntryA"]
+script = ExtResource("2")
+card_data = ExtResource("3")
+quantity = 3
+
+[sub_resource type="Resource" id="EntryB"]
+script = ExtResource("2")
+card_data = ExtResource("4")
+quantity = 3
+
+[sub_resource type="Resource" id="EntryRite"]
+script = ExtResource("2")
+card_data = ExtResource("5_rite")
+quantity = 2
+
+[sub_resource type="Resource" id="EntryTome"]
+script = ExtResource("2")
+card_data = ExtResource("6_tome")
+quantity = 2
+
+[sub_resource type="Resource" id="EntryNightgaunt"]
+script = ExtResource("2")
+card_data = ExtResource("7_nightgaunt")
+quantity = 2
+
+[resource]
+script = ExtResource("1")
+card_entries = Array[ExtResource("2")]([SubResource("EntryA"), SubResource("EntryB"), SubResource("EntryRite"), SubResource("EntryTome"), SubResource("EntryNightgaunt")])
+refill_mode = 1

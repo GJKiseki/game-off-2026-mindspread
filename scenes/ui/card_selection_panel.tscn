@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/card_selection_panel.gd" id="1"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/language_button.tscn" id="language"]
 
 [node name="CardSelectionPanel" type="Control"]
 visible = false
@@ -67,3 +69,6 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
+[node name="LanguageButton" parent="Center/Panel/Margin/Content" instance=ExtResource("language")]
+layout_mode = 2
+size_flags_horizontal = 4

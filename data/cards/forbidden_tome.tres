@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="PlayerCardData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/player_card_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="2"]
+
+[sub_resource type="Resource" id="Draw"]
+script = ExtResource("2")
+effect_type = 2
+amount = 2
+
+[sub_resource type="Resource" id="Discard"]
+script = ExtResource("2")
+effect_type = 8
+amount = 1
+selection_source = 1
+
+[resource]
+script = ExtResource("1")
+card_id = &"FORBIDDEN_TOME"
+name_key = &"CARD_FORBIDDEN_TOME_NAME"
+wisdom_cost = 1
+ritual_progress_on_purchase = 1
+effects = Array[ExtResource("2")]([SubResource("Draw"), SubResource("Discard")])

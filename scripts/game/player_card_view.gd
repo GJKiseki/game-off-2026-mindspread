@@ -17,7 +17,7 @@ func setup(card_instance: PlayerCardInstance, can_play: bool, market_quote: Dict
 	if card_instance == null or card_instance.card_data == null:
 		return
 	_art_face.setup(card_instance.card_data, _market_quote)
-	tooltip_text = tr(card_instance.card_data.name_key)
+	tooltip_text = card_instance.card_data.name_key
 
 
 func _ready() -> void:
@@ -33,10 +33,5 @@ func _make_custom_tooltip(_for_text: String) -> Object:
 	if _card_instance == null or _card_instance.card_data == null:
 		return null
 	var preview = ART_FACE.instantiate()
-	var price_note := ""
-	if _market_quote.get("surcharge", 0) > 0:
-		var source_key: StringName = _market_quote["source_name_key"]
-		var source := tr(source_key if source_key != &"" else &"UI_INVESTIGATOR_CARD")
-		price_note = tr("UI_MARKET_PRICE_NOTE") % [source, _market_quote["base"], _market_quote["price"]]
-	preview.setup(_card_instance.card_data, _market_quote, price_note)
+	preview.setup(_card_instance.card_data, _market_quote, true)
 	return preview

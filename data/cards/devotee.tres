@@ -12,4 +12,6 @@ script = ExtResource("1_card")
 card_id = &"DEVOTEE"
 name_key = &"CARD_DEVOTEE_NAME"
 description_key = &"CARD_DEVOTEE_DESC"
+wisdom_cost = 1
+ritual_progress_on_purchase = 1
 effects = Array[ExtResource("2_effect")]([SubResource("Effect_devotee_wisdom")])

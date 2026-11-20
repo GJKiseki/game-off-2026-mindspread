@@ -21,12 +21,7 @@ const PLAYER_CARD_VIEW_SCENE: PackedScene = preload("res://scenes/ui/player_card
 
 
 func _ready() -> void:
-	title_label.text = tr("UI_GAME_SCREEN_TITLE")
-	draw_pile_back_label.text = tr("UI_CARD_BACK")
-	played_header_label.text = tr("UI_PLAYED_CARDS")
-	discard_pile_back_label.text = tr("UI_CARD_BACK")
-	advance_button.text = tr("UI_END_TURN")
-	back_button.text = tr("UI_BACK_TO_MENU")
+	_refresh_static_text()
 	game_controller.state_changed.connect(_on_game_state_changed)
 	advance_button.pressed.connect(_on_advance_button_pressed)
 	back_button.pressed.connect(_on_back_button_pressed)
@@ -37,7 +32,25 @@ func _ready() -> void:
 	game_controller.start_game()
 
 
-func _on_game_state_changed(snapshot: Dictionary) -> void:
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_refresh_static_text()
+		# 语言变化只重新渲染当前快照，保留卡牌节点、焦点和选牌进度。
+		var snapshot := game_controller.get_snapshot()
+		if not snapshot.is_empty():
+			_on_game_state_changed(snapshot, false)
+
+
+func _refresh_static_text() -> void:
+	title_label.text = tr("UI_GAME_SCREEN_TITLE")
+	draw_pile_back_label.text = tr("UI_CARD_BACK")
+	played_header_label.text = tr("UI_PLAYED_CARDS")
+	discard_pile_back_label.text = tr("UI_CARD_BACK")
+	advance_button.text = tr("UI_END_TURN")
+	back_button.text = tr("UI_BACK_TO_MENU")
+
+
+func _on_game_state_changed(snapshot: Dictionary, rebuild_cards: bool = true) -> void:
 	var phase_name: String = tr(game_controller.get_phase_name_key(snapshot["current_phase"]))
 	phase_label.text = tr("UI_TURN_PHASE_STATUS") % [snapshot["turn_number"], phase_name]
 	if snapshot["result"] == GameState.Result.VICTORY:
@@ -45,8 +58,8 @@ func _on_game_state_changed(snapshot: Dictionary) -> void:
 	elif snapshot["result"] == GameState.Result.DEFEAT:
 		phase_label.text = tr("UI_DEFEAT")
 	var investigation: Dictionary = snapshot["investigation"]
-	var can_defeat: bool = not snapshot["is_game_over"] and snapshot["current_phase"] == TurnManager.Phase.PLAYER_ACTION
-	%InvestigationPanel.refresh(investigation, snapshot["strength"], can_defeat)
+	var can_act: bool = not snapshot["is_game_over"] and snapshot["current_phase"] == TurnManager.Phase.PLAYER_ACTION
+	%InvestigationPanel.refresh(investigation, snapshot["strength"], can_act, rebuild_cards)
 	investigator_reveal_label.text = tr("UI_INVESTIGATION_REVEAL") % (
 		tr(investigation["latest_card_name_key"]) if investigation["latest_card_name_key"] != &"" else tr("UI_NO_INVESTIGATION_CARD")
 	)
@@ -69,9 +82,10 @@ func _on_game_state_changed(snapshot: Dictionary) -> void:
 		hand_header_key = &"UI_HAND_HEADER"
 	hand_header_label.text = tr(hand_header_key) % snapshot["hand"].size()
 	advance_button.disabled = snapshot["is_game_over"] or snapshot["current_phase"] != TurnManager.Phase.PLAYER_ACTION
-	_refresh_card_row(hand_cards_container, snapshot["hand"], not snapshot["is_game_over"] and snapshot["current_phase"] == TurnManager.Phase.PLAYER_ACTION)
-	_refresh_card_row(played_cards_container, snapshot["played_cards"], false)
-	_refresh_market(snapshot)
+	if rebuild_cards:
+		_refresh_card_row(hand_cards_container, snapshot["hand"], can_act)
+		_refresh_card_row(played_cards_container, snapshot["played_cards"], false)
+	_refresh_market(snapshot, rebuild_cards)
 	%ResultPanel.refresh(snapshot)
 	var selection: Dictionary = snapshot["pending_selection"]
 	%CardSelectionPanel.refresh(selection)
@@ -110,31 +124,35 @@ func _on_defeat_investigator_requested(assistant: AssistantInstance) -> void:
 	game_controller.defeat_investigator(assistant)
 
 
-func _refresh_market(snapshot: Dictionary) -> void:
+func _refresh_market(snapshot: Dictionary, rebuild_cards: bool) -> void:
 	_refresh_purchase_feedback(snapshot["last_purchase"])
-	%MarketHeader.text = tr("UI_PROGRESS_MARKET_HEADER") % [snapshot["market"]["supply_count"], snapshot["ritual_progress"], snapshot["ritual_victory_target"], snapshot["investigation_progress"], snapshot["investigation_limit"], snapshot["claimed_milestone_ids"].size()]
+	%MarketHeader.text = tr("UI_PROGRESS_MARKET_HEADER") % [snapshot["market"]["supply_count"], snapshot["ritual_progress"], snapshot["ritual_victory_target"], snapshot["investigation_progress"], snapshot["investigation_limit"]]
+	var quotes: Array = snapshot["market"]["quotes"]
+	for index in range(quotes.size()):
+		var quote: Dictionary = quotes[index]
+		if quote["surcharge"] > 0:
+			var source_key: StringName = quote["source_name_key"]
+			var source := tr(source_key if source_key != &"" else &"UI_INVESTIGATOR_CARD")
+			%MarketHeader.text += tr("UI_MARKET_SURCHARGE_SLOT") % [index + 1, source, quote["surcharge"]]
+	if not rebuild_cards:
+		return
 	for child in %MarketCards.get_children():
 		%MarketCards.remove_child(child)
 		child.queue_free()
 	var slots: Array = snapshot["market"]["slots"]
 	for index in range(slots.size()):
 		var card: PlayerCardInstance = slots[index]
-		var quote: Dictionary = snapshot["market"]["quotes"][index]
-		if quote["surcharge"] > 0:
-			var source_key: StringName = quote["source_name_key"]
-			var source := tr(source_key if source_key != &"" else &"UI_INVESTIGATOR_CARD")
-			%MarketHeader.text += tr("UI_MARKET_SURCHARGE_SLOT") % [index + 1, source, quote["surcharge"]]
 		if card == null:
 			var empty := Label.new()
 			empty.custom_minimum_size = Vector2(116.36364, 160)
-			empty.text = tr("UI_MARKET_EMPTY")
+			empty.text = "UI_MARKET_EMPTY"
 			empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			empty.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			%MarketCards.add_child(empty)
 			continue
 		var view := PLAYER_CARD_VIEW_SCENE.instantiate() as PlayerCardView
 		%MarketCards.add_child(view)
-		view.setup(card, quote["can_buy"], quote)
+		view.setup(card, quotes[index]["can_buy"], quotes[index])
 		view.selected.connect(_on_market_selected.bind(index))
 
 
@@ -151,15 +169,9 @@ func _refresh_purchase_feedback(receipt: Dictionary) -> void:
 	if receipt.is_empty():
 		%PurchaseFeedback.text = ""
 		return
-	var values: Array = [tr(receipt["name_key"]), receipt["wisdom_before"], receipt["cost"], receipt["wisdom_after_payment"], receipt["wisdom_after_rewards"]]
-	if receipt["milestones"].is_empty():
-		%PurchaseFeedback.text = tr("UI_PURCHASE_RECEIPT") % values
-	else:
-		var milestones: PackedStringArray = []
-		for milestone in receipt["milestones"]:
-			milestones.append(tr("UI_MILESTONE_REWARD_DETAIL") % [tr(milestone["name_key"]), tr(milestone["description_key"])])
-		values.append(tr("UI_LIST_SEPARATOR").join(milestones))
-		%PurchaseFeedback.text = tr("UI_PURCHASE_RECEIPT_REWARD") % values
+	%PurchaseFeedback.text = tr("UI_PURCHASE_RECEIPT") % [
+		tr(receipt["name_key"]), receipt["wisdom_before"], receipt["cost"], receipt["wisdom_after_payment"]
+	]
 
 
 func _on_card_selection_confirmed(request_id: int, cards: Array[PlayerCardInstance]) -> void:

@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_script"]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/language_button.tscn" id="language"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -42,3 +44,6 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(260, 56)
 layout_mode = 2
 
+[node name="LanguageButton" parent="MarginContainer/CenterContainer/MenuContent" instance=ExtResource("language")]
+layout_mode = 2
+size_flags_horizontal = 4

@@ -1,6 +1,6 @@
 keys,en,zh_CN
 UI_TITLE,The Unseen Rite,不可见的仪式
-UI_SUBTITLE,Build your deck before the investigators uncover the truth.,在调查员揭开真相之前，构筑你的卡组。
+UI_SUBTITLE,The first candle is lit. Finish the rite before the investigators find your door.,第一支蜡烛已经点燃。趁调查员还未找到你的门，完成仪式。
 UI_START_GAME,Begin Investigation,开始调查
 UI_GAME_PLACEHOLDER_TITLE,Investigation Begins,调查开始
 UI_GAME_PLACEHOLDER_DESC,The game board will take shape here.,游戏主界面将在这里逐步展开。
@@ -45,27 +45,23 @@ UI_ASSISTANTS_IN_PLAY,Assistants in Play,场上助手
 UI_DEFEAT_ASSISTANT_COST,Defeat (%d Strength),击败（%d力量）
 UI_MARKET_HEADER,Market (supply: %d) | Ritual: %d,市场（剩余供应：%d）｜仪式进度：%d
 UI_MARKET_CARD_COST,Wisdom: %d,智慧：%d
-UI_MARKET_PURCHASE_PROGRESS,Purchase grants %d Ritual progress.,购买增加%d点仪式进度。
 UI_MARKET_EMPTY,Empty,空位
 UI_INVESTIGATOR_ATTACK,%s | Shared HP: %d/%d (click to attack),%s｜共用生命：%d/%d（点击攻击）
 UI_INVESTIGATOR_ATTACK_PREVIEW,Spend all %d Strength to deal %d damage.,消耗全部%d点力量，造成%d点伤害。
 UI_VICTORY,Victory,胜利
 UI_DEFEAT,Defeat,失败
-UI_PROGRESS_MARKET_HEADER,Market (supply: %d) | Ritual: %d/%d | Investigation: %d/%d | Milestones: %d,市场（剩余供应：%d）｜仪式：%d/%d｜调查：%d/%d｜已获里程碑：%d
+UI_PROGRESS_MARKET_HEADER,Market (supply: %d) | Ritual: %d/%d | Investigation: %d/%d,市场（剩余供应：%d）｜仪式：%d/%d｜调查：%d/%d
 CARD_TEST_RITE_NAME,Test Rite,仪式练习
 CARD_TEST_RITE_DESC,Gain 1 Ritual progress.,增加1点仪式进度。
 MILESTONE_TEST_NAME,First Sign,初现征兆
 MILESTONE_TEST_DESC,Gain 1 Wisdom.,获得1点智慧。
 UI_RESTART_GAME,Restart Game,重新开始
 UI_RESULT_COMBAT,The investigators have been defeated.,调查员已被击败。
-UI_RESULT_RITUAL,The rite is complete.,仪式已经完成。
-UI_RESULT_INVESTIGATION,The investigators uncovered the truth.,调查员揭开了真相。
+UI_RESULT_RITUAL,The last candle goes out. The rite is complete.,最后一支蜡烛熄灭，仪式已经完成。
+UI_RESULT_INVESTIGATION,The investigators reach your door before the rite is complete.,仪式尚未完成，调查员已找上门来。
 UI_RESULT_TURN,Ended on turn %d,结束于第%d回合
 UI_RESULT_PROGRESS,Ritual: %d/%d | Investigation: %d/%d,仪式：%d/%d｜调查：%d/%d
-UI_RESULT_MILESTONES,Milestones claimed: %d,已领取里程碑：%d
-UI_PURCHASE_RECEIPT,Last purchase %s: Wisdom %d - cost %d = %d; final balance %d.,上次购买%s：智慧%d − 费用%d = %d；最终余额%d。
-UI_PURCHASE_RECEIPT_REWARD,Last purchase %s: Wisdom %d - cost %d = %d; final balance %d. Milestone reward: %s,上次购买%s：智慧%d − 费用%d = %d；奖励后余额%d。触发里程碑奖励：%s
-UI_MILESTONE_REWARD_DETAIL,%s (%s),%s（%s）
+UI_PURCHASE_RECEIPT,Last purchase %s: Wisdom %d - cost %d = %d.,上次购买%s：智慧%d − 费用%d = %d。
 UI_LIST_SEPARATOR,; ,；
 UI_PLAYER_CARD,Player Card,玩家卡
 CARD_ART_NIGHTGAUNT_NAME,Nightgaunt,夜魇
@@ -91,8 +87,8 @@ UI_EFFECT_TEXT_UNAVAILABLE,Effect text unavailable.,效果说明暂不可用。
 UI_CARD_DEFEAT_REWARD,On defeat: %s,击败后：%s
 UI_CARD_NO_EFFECT,No effect.,无效果。
 UI_CARD_ROUND_PRESSURE,Round end: +%d Investigation.,回合末：调查 +%d。
-CARD_EFFECT_FORCE_DISCARD_HAND,Discard {amount} card(s) from your hand.,从手牌弃置{amount}张牌。
-CARD_EFFECT_FORCE_REMOVE_FROM_DISCARD,Permanently remove {amount} card(s) from your discard pile.,从弃牌堆选{amount}张牌移出本局。
+CARD_EFFECT_FORCE_DISCARD_HAND,Discard {amount} from your hand.,从手牌弃置{amount}张牌。
+CARD_EFFECT_FORCE_REMOVE_FROM_DISCARD,Remove {amount} from your discard pile permanently.,从弃牌堆选{amount}张牌移出本局。
 UI_SELECT_DISCARD_HAND,Choose %d card(s) to discard from your hand.,请选择%d张手牌弃置。
 UI_SELECT_REMOVE_DISCARD,Choose %d card(s) from your discard pile to remove for this game.,请从弃牌堆选%d张牌移出本局。
 UI_CONFIRM_CARD_SELECTION,Confirm Selection,确认选择
@@ -100,4 +96,7 @@ UI_SELECTED_CARD_COUNT,Selected %d/%d,已选%d/%d张
 CARD_MARKET_WATCH_NAME,Market Watch,市场监视者
 UI_CARD_MARKET_SURCHARGE,While in play: slot %d costs +%d Wisdom.,留场：市场第%d槽的商品贵%d点智慧。
 UI_MARKET_SURCHARGE_SLOT, | Slot %d: %s (+%d Wisdom),｜第%d槽：%s（+%d智慧）
-UI_MARKET_PRICE_NOTE,Price changed by %s (%d → %d Wisdom).,%s加价（智慧%d→%d）。
+UI_MARKET_PRICE_NOTE,%s: %d → %d Wisdom.,%s加价（智慧%d→%d）。
+CARD_FORBIDDEN_TOME_NAME,Forbidden Tome,翻阅禁卷
+CARD_FOLLOW_CLUES_NAME,Follow the Clues,追查线索
+UI_SWITCH_LANGUAGE,简体中文,English
