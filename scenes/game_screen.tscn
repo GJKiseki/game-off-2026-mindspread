@@ -10,6 +10,12 @@
 
 [ext_resource type="Script" path="res://scripts/game/hand_fan.gd" id="hand_fan"]
 
+[ext_resource type="Texture2D" path="res://assets/art/card/icon/wisdom.png" id="wisdom"]
+[ext_resource type="Texture2D" path="res://assets/art/card/icon/strength.png" id="strength"]
+[ext_resource type="Texture2D" path="res://assets/art/card/icon/ritual.png" id="ritual"]
+[ext_resource type="Texture2D" path="res://assets/art/card/icon/investigation.png" id="investigation"]
+[ext_resource type="Texture2D" path="res://assets/art/card/background/player_card_back.png" id="player_back"]
+
 [sub_resource type="StyleBoxFlat" id="Zone"]
 bg_color = Color(0.16, 0.15, 0.15, 1)
 border_width_bottom = 1
@@ -168,6 +174,16 @@ offset_top = 57.0
 offset_bottom = -10.0
 theme_override_constants/separation = 8
 
+[node name="InvestigationIcon" type="TextureRect" parent="MarginContainer/GameLayout/InvestigationMeter"]
+custom_minimum_size = Vector2(31, 31)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("investigation")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="InvestigationTitle" type="Label" parent="MarginContainer/GameLayout/InvestigationMeter"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -199,6 +215,16 @@ offset_right = 170.0
 offset_top = 57.0
 offset_bottom = -10.0
 theme_override_constants/separation = 8
+
+[node name="RitualIcon" type="TextureRect" parent="MarginContainer/GameLayout/RitualMeter"]
+custom_minimum_size = Vector2(31, 31)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("ritual")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="RitualTitle" type="Label" parent="MarginContainer/GameLayout/RitualMeter"]
 unique_name_in_owner = true
@@ -243,10 +269,30 @@ size_flags_horizontal = 3
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="WisdomIcon" type="TextureRect" parent="MarginContainer/GameLayout/Header"]
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("wisdom")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="WisdomLabel" type="Label" parent="MarginContainer/GameLayout/Header" unique_id=1913724564]
 unique_name_in_owner = true
 layout_mode = 2
 vertical_alignment = 1
+
+[node name="StrengthIcon" type="TextureRect" parent="MarginContainer/GameLayout/Header"]
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("strength")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="StrengthLabel" type="Label" parent="MarginContainer/GameLayout/Header" unique_id=1143527658]
 unique_name_in_owner = true
@@ -270,7 +316,7 @@ anchor_right = 1.0
 offset_left = -220.0
 offset_top = 344.0
 offset_right = -2.0
-offset_bottom = 606.0
+offset_bottom = 529.0
 vertical_alignment = 0
 
 [node name="Investigators" type="HBoxContainer" parent="MarginContainer/GameLayout" unique_id=38755511]
@@ -301,12 +347,15 @@ offset_top = -192.0
 offset_right = 322.0
 offset_bottom = -12.0
 
-[node name="DrawPileBack" type="ColorRect" parent="MarginContainer/GameLayout/TableArea/DrawPileColumn" unique_id=877384472]
+[node name="DrawPileBack" type="TextureRect" parent="MarginContainer/GameLayout/TableArea/DrawPileColumn" unique_id=877384472]
 custom_minimum_size = Vector2(104, 142)
 layout_mode = 2
-color = Color(0, 0, 0, 1)
+texture = ExtResource("player_back")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="DrawPileBackLabel" type="Label" parent="MarginContainer/GameLayout/TableArea/DrawPileColumn/DrawPileBack" unique_id=550138571]
+visible = false
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -366,12 +415,15 @@ offset_top = -192.0
 offset_right = -238.0
 offset_bottom = -12.0
 
-[node name="DiscardPileBack" type="ColorRect" parent="MarginContainer/GameLayout/TableArea/DiscardPileColumn" unique_id=346360079]
+[node name="DiscardPileBack" type="TextureRect" parent="MarginContainer/GameLayout/TableArea/DiscardPileColumn" unique_id=346360079]
 custom_minimum_size = Vector2(104, 142)
 layout_mode = 2
-color = Color(0, 0, 0, 1)
+texture = ExtResource("player_back")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="DiscardPileBackLabel" type="Label" parent="MarginContainer/GameLayout/TableArea/DiscardPileColumn/DiscardPileBack" unique_id=770855534]
+visible = false
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -445,6 +497,35 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 script = ExtResource("hand_fan")
+
+[node name="NeutralSupply" type="VBoxContainer" parent="MarginContainer/GameLayout"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -224.0
+offset_top = 565.0
+offset_bottom = 812.0
+theme_override_constants/separation = 14
+
+[node name="NeutralSupplyTitle" type="Label" parent="MarginContainer/GameLayout/NeutralSupply"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 17
+
+[node name="NeutralScroll" type="ScrollContainer" parent="MarginContainer/GameLayout/NeutralSupply"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 1
+vertical_scroll_mode = 0
+
+[node name="NeutralCards" type="HBoxContainer" parent="MarginContainer/GameLayout/NeutralSupply/NeutralScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 14
 
 [node name="Footer" type="HBoxContainer" parent="MarginContainer/GameLayout" unique_id=465190727]
 alignment = 2

@@ -12,6 +12,8 @@ const PLAYER_CARD_VIEW_SCENE: PackedScene = preload("res://scenes/ui/player_card
 @export_range(1.0, 3.0, 0.05) var action_hover_zoom: float = 1.6
 ## 市场卡静止时的高度（布局像素），宽度按 8:11 计算。
 @export_range(140.0, 240.0, 1.0) var market_card_height: float = 214.0
+## 右侧无限供应卡的静止高度（布局像素），宽度按 8:11 计算。
+@export_range(96.0, 148.0, 1.0) var neutral_card_height: float = 128.0
 ## 打出区卡牌的高度（布局像素），宽度按 8:11 计算。
 @export_range(80.0, 135.0, 1.0) var played_card_height: float = 110.0
 
@@ -70,6 +72,7 @@ func _refresh_static_text() -> void:
 	back_button.text = tr("UI_BACK_TO_MENU")
 	%InvestigationTitle.text = tr("UI_INVESTIGATION_PROGRESS")
 	%RitualTitle.text = tr("UI_RITUAL_PROGRESS")
+	%NeutralSupplyTitle.text = tr("UI_NEUTRAL_SUPPLY")
 
 
 func _on_game_state_changed(snapshot: Dictionary, rebuild_cards: bool = true) -> void:
@@ -168,26 +171,32 @@ func _refresh_market(snapshot: Dictionary, rebuild_cards: bool) -> void:
 			%MarketHeader.text += tr("UI_MARKET_SURCHARGE_SLOT") % [index + 1, source, quote["surcharge"]]
 	if not rebuild_cards:
 		return
-	for child in %MarketCards.get_children():
-		%MarketCards.remove_child(child)
+	_render_offers(%MarketCards, snapshot["market"]["slots"], quotes, 0, market_card_height)
+	var repeatable: Array = snapshot["market"]["repeatable_slots"]
+	%NeutralSupply.visible = not repeatable.is_empty()
+	_render_offers(%NeutralCards, repeatable, snapshot["market"]["repeatable_quotes"], quotes.size(), neutral_card_height)
+
+
+func _render_offers(row: HBoxContainer, slots: Array, quotes: Array, offset: int, height: float) -> void:
+	for child in row.get_children():
+		row.remove_child(child)
 		child.queue_free()
-	var slots: Array = snapshot["market"]["slots"]
 	for index in range(slots.size()):
 		var card: PlayerCardInstance = slots[index]
 		if card == null:
 			var empty := Label.new()
-			empty.custom_minimum_size = _card_size(market_card_height)
+			empty.custom_minimum_size = _card_size(height)
 			empty.text = "UI_MARKET_EMPTY"
 			empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			empty.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			%MarketCards.add_child(empty)
+			row.add_child(empty)
 			continue
 		var view := PLAYER_CARD_VIEW_SCENE.instantiate() as PlayerCardView
-		view.custom_minimum_size = _card_size(market_card_height)
-		%MarketCards.add_child(view)
+		view.custom_minimum_size = _card_size(height)
+		row.add_child(view)
 		view.setup(card, quotes[index]["can_buy"], quotes[index])
 		_bind_card_hover(view, view.make_card_preview, market_hover_zoom)
-		view.selected.connect(_on_market_selected.bind(index))
+		view.selected.connect(_on_market_selected.bind(offset + index))
 
 
 func _on_market_selected(card: PlayerCardInstance, index: int) -> void:
@@ -208,8 +217,8 @@ func _refresh_purchase_feedback(receipt: Dictionary) -> void:
 	]
 
 
-func _on_card_selection_confirmed(request_id: int, cards: Array[PlayerCardInstance]) -> void:
-	game_controller.confirm_card_selection(request_id, cards)
+func _on_card_selection_confirmed(request_id: int, cards: Array[PlayerCardInstance], options: Array[int]) -> void:
+	game_controller.confirm_card_selection(request_id, cards, options)
 
 
 func _card_size(height: float) -> Vector2:

@@ -56,7 +56,7 @@ func play_card(card_instance: PlayerCardInstance) -> bool:
 		return false
 	if not _game_state.play_card(card_instance):
 		return false
-	_effect_resolver.resolve_card(card_instance, _game_state)
+	_effect_resolver.resolve_play(card_instance, _game_state)
 	_emit_state()
 	return true
 
@@ -72,6 +72,7 @@ func defeat_investigator(target: AssistantInstance) -> bool:
 	if _game_state == null or not _game_state.defeat_investigator(target):
 		return false
 	_effect_resolver.resolve_effects(target.card_data.defeat_effects, _game_state)
+	_game_state.after_selection(_effect_resolver.resolve_knowledge_event.bind(KnowledgeTriggerData.Event.FIRST_DEFEAT))
 	_emit_state()
 	return true
 
@@ -83,14 +84,14 @@ func get_snapshot() -> Dictionary:
 
 
 func buy_market_card(index: int, expected_card: PlayerCardInstance) -> bool:
-	if _game_state == null or not _game_state.buy_market_card(index, expected_card):
+	if _game_state == null or not _game_state.buy_market_card(index, expected_card, _effect_resolver):
 		return false
 	_emit_state()
 	return true
 
 
-func confirm_card_selection(id: int, cards: Array[PlayerCardInstance]) -> bool:
-	if _game_state == null or not _game_state.confirm_card_selection(id, cards):
+func confirm_card_selection(id: int, cards: Array[PlayerCardInstance], options: Array[int] = []) -> bool:
+	if _game_state == null or not _game_state.confirm_card_selection(id, cards, options):
 		return false
 	if _game_state.current_phase == TurnManager.Phase.INVESTIGATOR_ACTION and not _game_state.has_pending_selection():
 		_game_state.investigation.complete_revealed_action(_game_state)
@@ -125,6 +126,7 @@ func _resolve_automatic_phases() -> void:
 	if _game_state.current_phase != TurnManager.Phase.INVESTIGATOR_ACTION or _game_state.is_finished() or _game_state.has_pending_selection():
 		return
 	_enter_phase(TurnManager.Phase.PLAYER_ACTION)
+	_effect_resolver.resolve_knowledge_event(_game_state, KnowledgeTriggerData.Event.TURN_START)
 
 
 func _enter_phase(phase: TurnManager.Phase) -> void:

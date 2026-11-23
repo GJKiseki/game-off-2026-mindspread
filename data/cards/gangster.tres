@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="PlayerCardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/player_card_data.gd" id="Card"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="Effect"]
+[ext_resource type="Texture2D" path="res://assets/art/card/player_illustration/黑帮.jpg" id="Art"]
+
+[sub_resource type="Resource" id="Play1"]
+script = ExtResource("Effect")
+effect_type = 1
+amount = 2
+
+[resource]
+script = ExtResource("Card")
+card_id = &"GANGSTER"
+name_key = &"CARD_GANGSTER_NAME"
+faction = 0
+wisdom_cost = 2
+ritual_progress_on_purchase = 1
+effects = Array[ExtResource("Effect")]([SubResource("Play1")])
+art = ExtResource("Art")

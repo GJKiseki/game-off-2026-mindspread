@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="PlayerCardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/player_card_data.gd" id="Card"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="Effect"]
+[ext_resource type="Script" path="res://scripts/data/knowledge_trigger_data.gd" id="Trigger"]
+[ext_resource type="Texture2D" path="res://assets/art/card/player_illustration/死灵之书.jpg" id="Art"]
+
+[sub_resource type="Resource" id="Knowledge1Effect1Option1"]
+script = ExtResource("Effect")
+amount = 2
+
+[sub_resource type="Resource" id="Knowledge1Effect1Option2"]
+script = ExtResource("Effect")
+effect_type = 5
+amount = 3
+
+[sub_resource type="Resource" id="Knowledge1Effect1"]
+script = ExtResource("Effect")
+effect_type = 13
+amount = 1
+choices = Array[Resource]([SubResource("Knowledge1Effect1Option1"), SubResource("Knowledge1Effect1Option2")])
+
+[sub_resource type="Resource" id="Knowledge1"]
+script = ExtResource("Trigger")
+event = 0
+effects = Array[ExtResource("Effect")]([SubResource("Knowledge1Effect1")])
+
+[resource]
+script = ExtResource("Card")
+card_id = &"NECRONOMICON"
+name_key = &"CARD_NECRONOMICON_NAME"
+faction = 3
+wisdom_cost = 6
+ritual_progress_on_purchase = 4
+is_knowledge = true
+knowledge_triggers = Array[ExtResource("Trigger")]([SubResource("Knowledge1")])
+art = ExtResource("Art")

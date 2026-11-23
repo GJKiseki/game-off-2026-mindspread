@@ -3,15 +3,20 @@ class_name MarketState
 extends RefCounted
 
 var slots: Array[PlayerCardInstance] = []
+var repeatable_slots: Array[PlayerCardInstance] = []
 var supply: Array[PlayerCardInstance] = []
 
 
 func begin(slot_count: int, pool: MarketPoolData) -> void:
 	slots.clear()
 	supply.clear()
+	repeatable_slots.clear()
 	slots.resize(maxi(slot_count, 0))
 	if pool == null:
 		return
+	for definition in pool.repeatable_cards:
+		if definition != null:
+			repeatable_slots.append(PlayerCardInstance.new(definition))
 	if pool.refill_mode == MarketPoolData.RefillMode.UNCONFIRMED:
 		push_warning("市场供应池未配置补位方式，已保留空位。")
 		return
@@ -33,5 +38,23 @@ func refill(index: int) -> void:
 	slots[index] = supply.pop_front()
 
 
+func get_offer(index: int) -> PlayerCardInstance:
+	if index < 0:
+		return null
+	if index < slots.size():
+		return slots[index]
+	var repeatable_index := index - slots.size()
+	return repeatable_slots[repeatable_index] if repeatable_index < repeatable_slots.size() else null
+
+
+func replace_offer(index: int) -> void:
+	if index < slots.size():
+		slots[index] = null
+		refill(index)
+	else:
+		var repeatable_index := index - slots.size()
+		repeatable_slots[repeatable_index] = PlayerCardInstance.new(repeatable_slots[repeatable_index].card_data)
+
+
 func make_snapshot() -> Dictionary:
-	return {"slots": slots.duplicate(), "supply_count": supply.size()}
+	return {"slots": slots.duplicate(), "repeatable_slots": repeatable_slots.duplicate(), "supply_count": supply.size()}

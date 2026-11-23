@@ -3,14 +3,20 @@ extends Control
 
 # 所有子节点使用 800×1100 设计画布坐标，运行时统一等比缩放。
 const CARD_TEXT = preload("res://scripts/game/player_card_text.gd")
-const PLAYER_FRAME = preload("res://assets/art/card/background/Card.png")
-const INVESTIGATOR_FRAME = preload("res://assets/art/card/background/Investigator_Card.png")
+const PLAYER_FRAME = preload("res://assets/art/card/background/player_card.png")
+const INVESTIGATOR_FRAME = preload("res://assets/art/card/background/investigator_card.png")
 
 var _player_definition: PlayerCardData
 var _investigation_definition: InvestigationCardData
 var _market_quote: Dictionary = {}
 var _show_price_note: bool = false
 
+const FACTION_KEYS := {
+	PlayerCardData.Faction.NEUTRAL: &"CARD_FACTION_NEUTRAL",
+	PlayerCardData.Faction.OCEAN: &"CARD_FACTION_OCEAN",
+	PlayerCardData.Faction.EARTH: &"CARD_FACTION_EARTH",
+	PlayerCardData.Faction.SKY: &"CARD_FACTION_SKY",
+}
 const DESIGN_SIZE := Vector2(800, 1100)
 
 # 编辑器预览所用的卡牌定义；仅影响场景预览，游戏内由 setup 传入真实卡牌。
@@ -52,11 +58,11 @@ func _process(_delta: float) -> void:
 func _refresh_preview() -> void:
 	if preview_card == null:
 		return
-	var signature: Array = [preview_card.art, preview_card.frame_texture, preview_card.name_key, preview_card.description_key, preview_card.wisdom_cost, preview_card.ritual_progress_on_purchase, preview_language]
-	# Resource 引用本身不变时，子效果的类型或数值仍可能在 Inspector 被修改。
-	for effect in preview_card.effects:
-		if effect != null:
-			signature.append([effect.effect_type, effect.amount])
+	var signature: Array = [
+		preview_card.art, preview_card.frame_texture, preview_card.name_key, preview_card.wisdom_cost,
+		preview_card.ritual_progress_on_purchase, preview_card.show_purchase_cost, preview_card.faction,
+		preview_card.is_knowledge, CARD_TEXT.description(preview_card, _text), preview_language,
+	]
 	if signature == _preview_signature:
 		return
 	_preview_signature = signature
@@ -92,10 +98,24 @@ func _render_player() -> void:
 	var frame: Texture2D = definition.frame_texture if definition.frame_texture != null else PLAYER_FRAME
 	var title := CARD_TEXT.localized_field(definition, definition.name_key, _text)
 	var displayed_cost: int = _market_quote.get("price", definition.wisdom_cost)
-	_set_face(frame, definition.art, title, description, _text(&"UI_PLAYER_CARD"), str(displayed_cost))
+	var kind := _text(FACTION_KEYS[definition.faction])
+	if definition.is_knowledge:
+		kind = _text(&"CARD_KNOWLEDGE_KIND") % [kind, _text(&"UI_KNOWLEDGE_CARD")]
+	_set_face(frame, definition.art, title, description, kind, str(displayed_cost) if definition.show_purchase_cost else "")
+	$Design/Name.show()
+	$Design/InvestigationName.hide()
+	$Design/Kind.add_theme_color_override(&"font_color", Color(0.19, 0.15, 0.13))
+	$Design/Kind.remove_theme_color_override(&"font_shadow_color")
+	$Design/Description.add_theme_color_override(&"font_color", Color(0.96, 0.92, 0.79))
+	$Design/Description.add_theme_font_size_override(&"font_size", 30 if description.length() > 150 else 36)
 	$Design/Cost.modulate = Color(1.0, 0.8, 0.45) if _market_quote.get("surcharge", 0) > 0 else Color.WHITE
+	$Design/CostIcon.visible = definition.show_purchase_cost
 	$Design/PurchaseRitual.text = str(definition.ritual_progress_on_purchase)
 	$Design/PurchaseRitual.visible = definition.ritual_progress_on_purchase > 0
+	$Design/RitualIcon.visible = $Design/PurchaseRitual.visible
+	$Design/InvestigatorPortrait.hide()
+	$Design/DefeatIcon.hide()
+	$Design/DefeatCost.hide()
 
 
 func setup_investigation(definition: InvestigationCardData) -> void:
@@ -123,9 +143,22 @@ func _render_investigation() -> void:
 		lines = CARD_TEXT.effect_lines(definition.card_id, definition.effects, _text)
 	if lines.is_empty():
 		lines.append(_text(&"UI_CARD_NO_EFFECT"))
-	_set_face(INVESTIGATOR_FRAME, definition.art, title if not title.is_empty() else kind, "\n".join(lines), kind, cost)
-	$Design/Cost.modulate = Color.WHITE
+	_set_face(INVESTIGATOR_FRAME, null, title if not title.is_empty() else kind, "\n".join(lines), kind, "")
+	$Design/Name.hide()
+	$Design/InvestigationName.text = $Design/Name.text
+	$Design/InvestigationName.show()
+	$Design/Kind.add_theme_color_override(&"font_color", Color(0.96, 0.92, 0.79))
+	$Design/Description.add_theme_color_override(&"font_color", Color(0.15, 0.13, 0.16))
+	$Design/Description.remove_theme_color_override(&"font_shadow_color")
+	$Design/Description.add_theme_font_size_override(&"font_size", 36)
+	$Design/CostIcon.hide()
 	$Design/PurchaseRitual.hide()
+	$Design/RitualIcon.hide()
+	$Design/DefeatCost.text = cost
+	$Design/DefeatCost.visible = not cost.is_empty()
+	$Design/DefeatIcon.visible = not cost.is_empty()
+	$Design/InvestigatorPortrait.texture = definition.art
+	$Design/InvestigatorPortrait.visible = definition.art != null
 
 
 func make_card_preview() -> Control:

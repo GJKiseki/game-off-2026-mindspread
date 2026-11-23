@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="AssistantData" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="AssistantData" load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/assistant_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/art/card/investigator_illustration/目击者.jpg" id="Art"]
 
 [sub_resource type="Resource" id="Reward"]
 script = ExtResource("2")
@@ -15,3 +16,4 @@ name_key = &"CARD_WITNESS_NAME"
 defeat_strength_cost = 2
 investigation_pressure_per_round = 1
 defeat_effects = Array[ExtResource("2")]([SubResource("Reward")])
+art = ExtResource("Art")

@@ -35,7 +35,7 @@ CARD_TEST_NAME,Test Card,测试卡
 CARD_TEST_DESC,"Temporary placeholder card for checking draw, play, discard, and reshuffle.",用于演练抽牌、打出、弃牌与洗牌的临时占位卡。
 CARD_DEVOTEE_NAME,Devotee,虔诚教徒
 CARD_DEVOTEE_DESC,Gain 1 Wisdom.,获得1点智慧。
-CARD_GHOUL_NAME,Ghoul,丘丘人
+CARD_GHOUL_NAME,Chuchu,丘丘人
 CARD_GHOUL_DESC,Gain 1 Strength.,获得1点力量。
 
 UI_ACTION_CARD,Action Card,行动卡
@@ -107,3 +107,60 @@ UI_ACTION_REVEAL,Revealed Action,本回合行动卡
 UI_NO_ACTION_REVEAL,No action revealed,本回合无行动卡
 UI_INVESTIGATION_DRAW_COUNT,Investigation deck: %d,调查牌库：%d 张
 UI_INVESTIGATION_DISCARD_COUNT,Investigation discard: %d,调查弃牌堆：%d 张
+CARD_PRIEST_NAME,Priest,祭司
+CARD_GANGSTER_NAME,Gangster,黑帮
+CARD_OCEAN_DRAW_NAME,1,1
+CARD_OCEAN_FILTER_NAME,1,1
+CARD_DEEP_ONE_FISHER_NAME,Deep One Fisher,深潜者渔夫
+CARD_LIGHTHOUSE_KEEPER_NAME,Lighthouse Keeper,守塔人
+CARD_CAPTAIN_NAME,Captain,船长
+CARD_OCEAN_DEEP_DRAW_NAME,1,1
+CARD_OCEAN_ECHO_KNOWLEDGE_NAME,1,1
+CARD_OCEAN_TIDAL_KNOWLEDGE_NAME,1,1
+CARD_EARTH_SUPPLY_NAME,1,1
+CARD_SURGEON_NAME,Surgeon,外科医生
+CARD_FLESH_GHOUL_NAME,Ghoul,食尸鬼
+CARD_MI_GO_NAME,Mi-Go,米戈
+CARD_GOAT_TENTACLE_NAME,Black Goat Tentacle,黑山羊的触手
+CARD_MI_GO_EXPERIMENT_NAME,Mi-Go Experiment,米戈的实验体
+CARD_BRAIN_IN_JAR_NAME,Brain in a Jar,缸中之脑
+CARD_EARTH_SACRIFICE_KNOWLEDGE_NAME,1,1
+CARD_SKY_OMEN_NAME,1,1
+CARD_SKY_PURCHASE_KNOWLEDGE_NAME,1,1
+CARD_SKY_STUDY_KNOWLEDGE_NAME,1,1
+CARD_SKY_RECALL_NAME,1,1
+CARD_SKY_COPY_NAME,1,1
+CARD_SKY_WISDOM_NAME,1,1
+CARD_SKY_DRAW_KNOWLEDGE_NAME,1,1
+CARD_NECRONOMICON_NAME,Necronomicon,死灵之书
+CARD_SKY_RITUAL_KNOWLEDGE_NAME,1,1
+CARD_EFFECT_SACRIFICE,Sacrifice {amount} from hand.,从手牌献祭{amount}张。
+CARD_EFFECT_OPTIONAL_SACRIFICE,You may sacrifice {amount} from hand.,可从手牌献祭{amount}张。
+CARD_EFFECT_TOPDECK,Put {amount} discarded Knowledge on top of your deck.,将弃牌堆的{amount}张知识放到牌库顶。
+CARD_EFFECT_COPY,Copy the effects of {amount} card(s) in play.,复制出牌区{amount}张卡的效果。
+CARD_EFFECT_CHOOSE,Choose {amount}: {options},任选{amount}项：{options}
+CARD_EFFECT_DRAW_IF_KNOWLEDGE,"With at least {threshold} Knowledge in play, draw {amount}.",若留场知识至少{threshold}张，抽{amount}张。
+CARD_EFFECT_RITUAL_PER_KNOWLEDGE,Gain {amount} Ritual per Knowledge in play.,每有1张留场知识，增加{amount}点仪式。
+CARD_EFFECT_DESTROY_KNOWLEDGE,Discard {amount} Knowledge from play.,破坏{amount}张留场知识，使其进入弃牌堆。
+CARD_TIMING_ECHO,Echo: %s,回声：%s
+CARD_TIMING_PURCHASE,On purchase: %s,获得时：%s
+CARD_TIMING_TURN_START,Each turn: %s,每回合：%s
+CARD_TIMING_FIRST_ECHO,First Echo each turn: %s,每回合首次回声：%s
+CARD_TIMING_FIRST_PURCHASE,First purchase each turn: %s,每回合首次获得卡牌：%s
+CARD_TIMING_FIRST_KNOWLEDGE,First Knowledge played each turn: %s,每回合首次打出知识：%s
+CARD_TIMING_FIRST_DEFEAT,First investigator defeated each turn: %s,每回合首次击败调查员：%s
+CARD_TIMING_FIRST_SACRIFICE,First sacrifice each turn: %s,每回合首次献祭：%s
+UI_KNOWLEDGE_CARD,Knowledge,知识
+UI_NEUTRAL_SUPPLY,Always Available,无限供应
+UI_SELECT_SACRIFICE,Choose %d card(s) in your hand to sacrifice permanently.,选择%d张手牌献祭并永久移出对局。
+UI_SELECT_OPTIONAL_SACRIFICE,You may sacrifice up to %d card(s) from your hand permanently.,可献祭至多%d张手牌并永久移出，也可跳过。
+UI_SELECT_TOPDECK,Choose %d Knowledge card(s) to put on top of your deck.,选择%d张弃牌堆中的知识放到牌库顶。
+UI_SELECT_COPY,Choose %d card(s) in play to copy.,选择出牌区的%d张卡牌复制其效果。
+UI_SELECT_OPTIONS,Choose %d different effects.,选择%d种不同的效果。
+UI_SELECT_DESTROY,Choose %d Knowledge card(s) in play to discard.,选择%d张留场知识破坏并置入弃牌堆。
+UI_SKIP_SELECTION,Skip,跳过
+CARD_FACTION_NEUTRAL,Neutral,中立
+CARD_FACTION_OCEAN,Ocean,海洋
+CARD_FACTION_EARTH,Earth,大地
+CARD_FACTION_SKY,Sky,天空
+CARD_KNOWLEDGE_KIND,%s · %s,%s · %s

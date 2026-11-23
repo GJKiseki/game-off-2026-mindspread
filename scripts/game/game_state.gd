@@ -22,9 +22,12 @@ var hand: Array[PlayerCardInstance] = []
 var played_cards: Array[PlayerCardInstance] = []
 var discard_pile: Array[PlayerCardInstance] = []
 var removed_cards: Array[PlayerCardInstance] = []
+var ocean_plays_this_turn := 0
+var _event_turns: Dictionary = {}
 var _selection: Dictionary = {}
 var _selection_id: int = 0
 var _resolution_queue: Array[Callable] = []
+var _selection_resolver := EffectResolver.new()
 var investigation := InvestigatorState.new()
 var market := MarketState.new()
 var _investigator_draw_turn: int = -1
@@ -64,6 +67,8 @@ func begin(new_rules_data: GameRulesData = null) -> void:
 	draw_pile.clear()
 	hand.clear()
 	played_cards.clear()
+	ocean_plays_this_turn = 0
+	_event_turns.clear()
 	discard_pile.clear()
 	removed_cards.clear()
 	_selection.clear()
@@ -81,7 +86,7 @@ func draw_investigator_cards_for_turn(resolver: EffectResolver = null) -> bool:
 	if is_finished() or has_pending_selection() or _investigator_draw_turn == turn_number:
 		return false
 	if resolver == null:
-		resolver = EffectResolver.new()
+		resolver = _selection_resolver
 	_investigator_draw_turn = turn_number
 	investigation.reveal_and_resolve(self, resolver)
 	return true
@@ -112,6 +117,9 @@ func play_card(card_instance: PlayerCardInstance) -> bool:
 	if card_index < 0:
 		return false
 	played_cards.append(hand.pop_at(card_index))
+	card_instance.played_turn = turn_number
+	if card_instance.card_data != null and card_instance.card_data.faction == PlayerCardData.Faction.OCEAN:
+		ocean_plays_this_turn += 1
 	if card_instance.card_data != null:
 		log_event("玩家打出「%s」。" % log_card_name(card_instance.card_data.name_key, card_instance.card_data.card_id))
 	return true
@@ -120,15 +128,33 @@ func play_card(card_instance: PlayerCardInstance) -> bool:
 func discard_hand_and_played_cards() -> int:
 	if is_finished() or has_pending_selection():
 		return 0
-	var discarded_count: int = hand.size() + played_cards.size()
+	var discarded_count := hand.size()
 	discard_pile.append_array(hand)
-	discard_pile.append_array(played_cards)
 	hand.clear()
-	played_cards.clear()
-	log_event("回合弃牌：将手牌和已打出牌共 %d 张移入玩家弃牌堆；弃牌堆共 %d 张。" % [
-		discarded_count, discard_pile.size()
-	])
+	var remaining_knowledge := knowledge_cards()
+	for card in played_cards:
+		if not remaining_knowledge.has(card):
+			discard_pile.append(card)
+			discarded_count += 1
+	played_cards.assign(remaining_knowledge)
+	ocean_plays_this_turn = 0
+	log_event("回合弃牌：%d 张进入弃牌堆，%d 张知识留场。" % [discarded_count, remaining_knowledge.size()])
 	return discarded_count
+
+
+func knowledge_cards() -> Array[PlayerCardInstance]:
+	var cards: Array[PlayerCardInstance] = []
+	for card in played_cards:
+		if card.card_data != null and card.card_data.is_knowledge:
+			cards.append(card)
+	return cards
+
+
+func claim_turn_event(event: KnowledgeTriggerData.Event) -> bool:
+	if _event_turns.get(event, -1) == turn_number:
+		return false
+	_event_turns[event] = turn_number
+	return true
 
 
 func clear_turn_resources() -> void:
@@ -140,11 +166,11 @@ func clear_turn_resources() -> void:
 	strength = 0
 
 
-func buy_market_card(index: int, expected_card: PlayerCardInstance) -> bool:
-	if index < 0 or index >= market.slots.size() or expected_card == null:
+func buy_market_card(index: int, expected_card: PlayerCardInstance, resolver: EffectResolver = null) -> bool:
+	if expected_card == null:
 		return false
 	# 同时校验槽位和卡牌实例，拒绝旧界面发来的重复购买请求。
-	if market.slots[index] != expected_card:
+	if market.get_offer(index) != expected_card:
 		return false
 	var quote := get_market_quote(index)
 	if not quote["can_buy"]:
@@ -154,8 +180,7 @@ func buy_market_card(index: int, expected_card: PlayerCardInstance) -> bool:
 	var wisdom_before: int = wisdom
 	wisdom -= actual_cost
 	discard_pile.append(expected_card)
-	market.slots[index] = null
-	market.refill(index)
+	market.replace_offer(index)
 	last_purchase = {
 		"name_key": definition.name_key,
 		"wisdom_before": wisdom_before,
@@ -167,12 +192,14 @@ func buy_market_card(index: int, expected_card: PlayerCardInstance) -> bool:
 			index + 1, log_card_name(definition.name_key, definition.card_id), actual_cost, quote["base"], quote["surcharge"]
 		])
 		log_resource_change("智慧", wisdom_before, wisdom)
-		var next_card: PlayerCardInstance = market.slots[index]
+		var next_card := market.get_offer(index)
 		if next_card == null:
 			log_event("市场第 %d 槽无可补商品。" % (index + 1))
 		else:
 			log_event("市场第 %d 槽补入「%s」。" % [index + 1, log_card_name(next_card.card_data.name_key, next_card.card_data.card_id)])
-	add_ritual_progress(definition.ritual_progress_on_purchase)
+	if resolver == null:
+		resolver = _selection_resolver
+	resolver.resolve_purchase(definition, self)
 	return true
 
 
@@ -181,13 +208,13 @@ func get_market_quote(index: int) -> Dictionary:
 	var source_name_key: StringName = &""
 	for investigator in investigation.active_investigators:
 		var source: AssistantData = investigator.card_data
-		if investigator.defeated or source == null or source.market_surcharge_slot != index + 1:
+		if investigator.defeated or source == null or source.market_surcharge_slot != index + 1 or index >= market.slots.size():
 			continue
 		# 同槽来源不叠加。相同金额保留先入场的来源。
 		if source.market_surcharge > surcharge:
 			surcharge = source.market_surcharge
 			source_name_key = source.name_key
-	var offer: PlayerCardInstance = market.slots[index]
+	var offer := market.get_offer(index)
 	var definition: PlayerCardData = offer.card_data if offer != null else null
 	var base: int = definition.wisdom_cost if definition != null else 0
 	var price: int = base + surcharge
@@ -195,8 +222,17 @@ func get_market_quote(index: int) -> Dictionary:
 		definition != null and base >= 0 and definition.ritual_progress_on_purchase >= 0
 		and not is_finished() and not has_pending_selection()
 		and current_phase == TurnManager.Phase.PLAYER_ACTION and wisdom >= price
+		and _can_pay_purchase_effects(definition)
 	)
 	return {"base": base, "price": price, "surcharge": surcharge, "source_name_key": source_name_key, "can_buy": can_buy}
+
+
+func _can_pay_purchase_effects(definition: PlayerCardData) -> bool:
+	var required_sacrifices := 0
+	for effect in definition.purchase_effects:
+		if effect != null and effect.effect_type == EffectData.EffectType.SACRIFICE_HAND and not effect.optional_selection:
+			required_sacrifices += maxi(effect.amount, 0)
+	return hand.size() >= required_sacrifices
 
 
 func _market_snapshot() -> Dictionary:
@@ -205,6 +241,10 @@ func _market_snapshot() -> Dictionary:
 	for index in range(market.slots.size()):
 		quotes.append(get_market_quote(index))
 	snapshot["quotes"] = quotes
+	var repeatable_quotes: Array[Dictionary] = []
+	for index in range(market.repeatable_slots.size()):
+		repeatable_quotes.append(get_market_quote(market.slots.size() + index))
+	snapshot["repeatable_quotes"] = repeatable_quotes
 	return snapshot
 
 
@@ -227,20 +267,37 @@ func request_card_selection(effect: EffectData) -> bool:
 	if is_finished() or has_pending_selection() or effect.amount < 0:
 		return false
 	var source := EffectData.SelectionSource.HAND
-	if effect.effect_type == EffectData.EffectType.FORCE_REMOVE_FROM_DISCARD:
-		source = EffectData.SelectionSource.DISCARD
+	var kind := effect.effect_type
+	var candidates: Array[PlayerCardInstance]
+	var options: Array[EffectData] = []
+	match kind:
+		EffectData.EffectType.FORCE_REMOVE_FROM_DISCARD, EffectData.EffectType.TOPDECK_KNOWLEDGE:
+			source = EffectData.SelectionSource.DISCARD
+			candidates.assign(discard_pile)
+			if kind == EffectData.EffectType.TOPDECK_KNOWLEDGE:
+				candidates = candidates.filter(func(card): return card.card_data != null and card.card_data.is_knowledge)
+		EffectData.EffectType.COPY_PLAYED_CARD, EffectData.EffectType.DESTROY_KNOWLEDGE:
+			source = EffectData.SelectionSource.PLAYED
+			candidates = knowledge_cards() if kind == EffectData.EffectType.DESTROY_KNOWLEDGE else played_cards.filter(
+				func(card): return not EffectResolver.copyable_effects(card).is_empty()
+			)
+		EffectData.EffectType.CHOOSE_EFFECTS:
+			source = EffectData.SelectionSource.DEFAULT
+			options = effect.choice_effects()
+		_:
+			candidates.assign(hand)
 	if effect.selection_source != EffectData.SelectionSource.DEFAULT and effect.selection_source != source:
-		push_warning("强制选牌效果的来源区域与效果类型不匹配。")
+		push_warning("选牌效果的来源区域与效果类型不匹配。")
 		return false
-	var candidates: Array[PlayerCardInstance] = hand if source == EffectData.SelectionSource.HAND else discard_pile
-	var required: int = mini(effect.amount, candidates.size())
-	var selection_action := "弃置手牌" if source == EffectData.SelectionSource.HAND else "永久移出弃牌堆的牌"
+	var required := mini(effect.amount, candidates.size() + options.size())
 	if required == 0:
-		log_event("跳过选牌（%s）：本次无需选择卡牌。" % selection_action)
 		return true
-	log_event("等待玩家选择 %d 张卡（%s）。" % [required, selection_action])
+	log_event("等待玩家选择 %d 项，效果类型 %s。" % [required, EffectData.EffectType.keys()[kind]])
 	_selection_id += 1
-	_selection = {"id": _selection_id, "source": source, "required": required, "candidates": candidates.duplicate()}
+	_selection = {
+		"id": _selection_id, "source": source, "kind": kind, "required": required,
+		"minimum": 0 if kind == EffectData.EffectType.SACRIFICE_HAND and effect.optional_selection else required, "candidates": candidates, "options": options,
+	}
 	return true
 
 
@@ -248,39 +305,82 @@ func queue_resolution(continuation: Callable) -> void:
 	_resolution_queue.append(continuation)
 
 
-func confirm_card_selection(id: int, cards: Array[PlayerCardInstance]) -> bool:
-	if is_finished() or not has_pending_selection() or _selection["id"] != id or cards.size() != _selection["required"]:
+func after_selection(continuation: Callable) -> void:
+	if is_finished():
+		return
+	if has_pending_selection():
+		queue_resolution(continuation)
+	else:
+		continuation.call(self)
+
+
+func confirm_card_selection(id: int, cards: Array[PlayerCardInstance], option_indices: Array[int] = []) -> bool:
+	if is_finished() or not has_pending_selection() or _selection["id"] != id:
 		return false
-	var from_hand: bool = _selection["source"] == EffectData.SelectionSource.HAND
-	var source: Array[PlayerCardInstance] = hand if from_hand else discard_pile
+	var request := _selection
+	var options: Array[EffectData] = request["options"]
+	var choosing_effects := not options.is_empty()
+	if (choosing_effects and not cards.is_empty()) or (not choosing_effects and not option_indices.is_empty()):
+		return false
+	var count := option_indices.size() if choosing_effects else cards.size()
+	if count < request["minimum"] or count > request["required"]:
+		return false
 	var seen := {}
 	for card in cards:
-		if seen.has(card) or not _selection["candidates"].has(card) or not source.has(card):
+		if seen.has(card) or not request["candidates"].has(card):
 			return false
 		seen[card] = true
-	for card in cards:
-		source.erase(card)
-		if from_hand:
-			discard_pile.append(card)
-		else:
-			removed_cards.append(card)
-	if debug_log_enabled:
-		var names := PackedStringArray()
-		for card in cards:
-			if card.card_data != null:
-				names.append(log_card_name(card.card_data.name_key, card.card_data.card_id))
-		var destination := "进入玩家弃牌堆" if from_hand else "永久移出本局"
-		log_event("确认选择 %d 张：%s，%s。" % [cards.size(), "、".join(names), destination])
-	_selection.clear()
-	# 内层结算若再次暂停，新登记的续接优先于尚未运行的外层续接。
+	for index in option_indices:
+		if index < 0 or index >= options.size() or seen.has(index):
+			return false
+		seen[index] = true
+
+	_selection = {}
 	var remaining := _resolution_queue
 	_resolution_queue = []
+	var resolver := _selection_resolver
+	var selected_effects: Array[EffectData] = []
+	if choosing_effects:
+		for index in range(options.size()):
+			if seen.has(index):
+				selected_effects.append(options[index])
+	for card in cards:
+		if request["kind"] == EffectData.EffectType.COPY_PLAYED_CARD:
+			selected_effects.append_array(EffectResolver.copyable_effects(card))
+		else:
+			_apply_selected_card(request["kind"], card)
+	resolver.resolve_effects(selected_effects, self)
+	if request["kind"] == EffectData.EffectType.SACRIFICE_HAND and not cards.is_empty():
+		resolver.resolve_knowledge_event(self, KnowledgeTriggerData.Event.FIRST_SACRIFICE)
+
+	# 先结算本次选择引起的效果，再接续外层已经登记的工作。
 	while not remaining.is_empty() and not is_finished() and not has_pending_selection():
 		var continuation: Callable = remaining.pop_front()
 		continuation.call(self)
 	if not is_finished():
 		_resolution_queue.append_array(remaining)
 	return true
+
+
+func _apply_selected_card(kind: EffectData.EffectType, card: PlayerCardInstance) -> void:
+	var name := log_card_name(card.card_data.name_key, card.card_data.card_id) if card.card_data != null else "未命名卡牌"
+	log_event("确认选择「%s」，效果类型 %s。" % [name, EffectData.EffectType.keys()[kind]])
+	match kind:
+		EffectData.EffectType.FORCE_DISCARD_HAND:
+			hand.erase(card)
+			discard_pile.append(card)
+		EffectData.EffectType.FORCE_REMOVE_FROM_DISCARD:
+			discard_pile.erase(card)
+			removed_cards.append(card)
+		EffectData.EffectType.SACRIFICE_HAND:
+			hand.erase(card)
+			removed_cards.append(card)
+		EffectData.EffectType.TOPDECK_KNOWLEDGE:
+			discard_pile.erase(card)
+			draw_pile.append(card)
+		EffectData.EffectType.DESTROY_KNOWLEDGE:
+			played_cards.erase(card)
+			discard_pile.append(card)
 
 
 func increase_investigation_at_discard() -> void:

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="PlayerCardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/player_card_data.gd" id="Card"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="Effect"]
+[ext_resource type="Texture2D" path="res://assets/art/card/player_illustration/米戈.jpg" id="Art"]
+
+[sub_resource type="Resource" id="Play1"]
+script = ExtResource("Effect")
+effect_type = 1
+amount = 2
+
+[sub_resource type="Resource" id="Play2"]
+script = ExtResource("Effect")
+effect_type = 2
+amount = 1
+
+[sub_resource type="Resource" id="Play3"]
+script = ExtResource("Effect")
+effect_type = 10
+amount = 1
+optional_selection = true
+
+[resource]
+script = ExtResource("Card")
+card_id = &"MI_GO"
+name_key = &"CARD_MI_GO_NAME"
+faction = 2
+wisdom_cost = 5
+ritual_progress_on_purchase = 2
+effects = Array[ExtResource("Effect")]([SubResource("Play1"), SubResource("Play2"), SubResource("Play3")])
+art = ExtResource("Art")

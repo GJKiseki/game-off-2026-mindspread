@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="PlayerCardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/player_card_data.gd" id="Card"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="Effect"]
+
+[sub_resource type="Resource" id="Play1"]
+script = ExtResource("Effect")
+effect_type = 2
+amount = 3
+
+[sub_resource type="Resource" id="Echo1"]
+script = ExtResource("Effect")
+effect_type = 2
+amount = 1
+
+[sub_resource type="Resource" id="Echo2"]
+script = ExtResource("Effect")
+effect_type = 8
+amount = 1
+
+[resource]
+script = ExtResource("Card")
+card_id = &"OCEAN_DEEP_DRAW"
+name_key = &"CARD_OCEAN_DEEP_DRAW_NAME"
+faction = 1
+wisdom_cost = 7
+ritual_progress_on_purchase = 3
+effects = Array[ExtResource("Effect")]([SubResource("Play1")])
+echo_effects = Array[ExtResource("Effect")]([SubResource("Echo1"), SubResource("Echo2")])

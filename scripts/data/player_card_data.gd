@@ -2,6 +2,21 @@
 class_name PlayerCardData
 extends Resource
 
+enum Faction { NEUTRAL, OCEAN, EARTH, SKY }
+
+# 卡牌所属派系。海洋卡计入回声触发条件。
+@export var faction: Faction = Faction.NEUTRAL
+# 勾选后打出即留场，直到被破坏后进入弃牌堆。
+@export var is_knowledge: bool = false
+# 初始卡等无需标购买费用的卡牌可关闭左上角标价。
+@export var show_purchase_cost: bool = true
+# 回声结算时依序执行的效果，每个实体每回合最多一次。
+@export var echo_effects: Array[EffectData] = []
+# 购入时依序执行的效果，完成后结算购买仪式点数。
+@export var purchase_effects: Array[EffectData] = []
+# 留场知识的触发时机与效果。
+@export var knowledge_triggers: Array[KnowledgeTriggerData] = []
+
 # 设置稳定且唯一的卡牌 ID，用于数据引用与调试。
 @export var card_id: StringName
 # 设置卡牌名称的本地化 Key，不填写最终显示文案。
@@ -17,5 +32,5 @@ extends Resource
 # 指定卡牌美术资源；留空时卡面保留空白插画区。
 @export var art: Texture2D
 
-# 指定完整透明卡框纹理；留空时使用默认玩家卡框 Card.png。
+# 指定完整透明卡框纹理；留空时使用默认玩家卡框 player_card.png。
 @export var frame_texture: Texture2D

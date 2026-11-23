@@ -1,11 +1,23 @@
 extends Control
 
-signal confirmed(request_id: int, cards: Array[PlayerCardInstance])
+signal confirmed(request_id: int, cards: Array[PlayerCardInstance], options: Array[int])
 
+const CARD_TEXT = preload("res://scripts/game/player_card_text.gd")
+const PROMPT_KEYS := {
+	EffectData.EffectType.FORCE_DISCARD_HAND: &"UI_SELECT_DISCARD_HAND",
+	EffectData.EffectType.FORCE_REMOVE_FROM_DISCARD: &"UI_SELECT_REMOVE_DISCARD",
+	EffectData.EffectType.SACRIFICE_HAND: &"UI_SELECT_SACRIFICE",
+	EffectData.EffectType.TOPDECK_KNOWLEDGE: &"UI_SELECT_TOPDECK",
+	EffectData.EffectType.COPY_PLAYED_CARD: &"UI_SELECT_COPY",
+	EffectData.EffectType.CHOOSE_EFFECTS: &"UI_SELECT_OPTIONS",
+	EffectData.EffectType.DESTROY_KNOWLEDGE: &"UI_SELECT_DESTROY",
+}
 const PLAYER_CARD_VIEW = preload("res://scenes/ui/player_card_view.tscn")
 
 var _request_id: int = -1
 var _required: int = 0
+var _minimum: int = 0
+var _selected_options: Array[int] = []
 var _selected: Array[PlayerCardInstance] = []
 
 
@@ -24,6 +36,7 @@ func refresh(request: Dictionary) -> void:
 		_clear_cards()
 		_request_id = request["id"]
 		_required = request["required"]
+		_minimum = request["minimum"]
 		%CandidateScroll.scroll_horizontal = 0
 		for card in request["candidates"]:
 			var view := PLAYER_CARD_VIEW.instantiate() as PlayerCardView
@@ -31,14 +44,27 @@ func refresh(request: Dictionary) -> void:
 			view.setup(card, true)
 			view.toggle_mode = true
 			view.toggled.connect(_on_card_toggled.bind(card, view))
-	var from_hand: bool = request["source"] == EffectData.SelectionSource.HAND
-	%Prompt.text = tr("UI_SELECT_DISCARD_HAND" if from_hand else "UI_SELECT_REMOVE_DISCARD") % _required
-	%Confirm.text = tr("UI_CONFIRM_CARD_SELECTION")
+		for index in range(request["options"].size()):
+			var button := Button.new()
+			button.custom_minimum_size = Vector2(162, 116)
+			button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			button.add_theme_color_override(&"font_pressed_color", Color(1.0, 0.79, 0.48))
+			button.toggle_mode = true
+			button.toggled.connect(_on_option_toggled.bind(index, button))
+			%Candidates.add_child(button)
+	for index in range(request["options"].size()):
+		var effect: EffectData = request["options"][index]
+		%Candidates.get_child(index).text = " ".join(CARD_TEXT.effect_lines(&"", [effect], tr))
+	var prompt_key: StringName = PROMPT_KEYS[request["kind"]]
+	if request["kind"] == EffectData.EffectType.SACRIFICE_HAND and _minimum == 0:
+		prompt_key = &"UI_SELECT_OPTIONAL_SACRIFICE"
+	%Prompt.text = tr(prompt_key) % _required
 	_update_count()
 
 
 func _clear_cards() -> void:
 	_selected.clear()
+	_selected_options.clear()
 	for child in %Candidates.get_children():
 		%Candidates.remove_child(child)
 		child.queue_free()
@@ -56,11 +82,24 @@ func _on_card_toggled(pressed: bool, card: PlayerCardInstance, view: PlayerCardV
 	_update_count()
 
 
+func _on_option_toggled(pressed: bool, index: int, button: Button) -> void:
+	if pressed and _selected_options.size() >= _required:
+		button.set_pressed_no_signal(false)
+		return
+	if pressed:
+		_selected_options.append(index)
+	else:
+		_selected_options.erase(index)
+	_update_count()
+
+
 func _update_count() -> void:
-	%Count.text = tr("UI_SELECTED_CARD_COUNT") % [_selected.size(), _required]
-	%Confirm.disabled = _selected.size() != _required
+	var count := _selected.size() + _selected_options.size()
+	%Count.text = tr("UI_SELECTED_CARD_COUNT") % [count, _required]
+	%Confirm.disabled = count < _minimum
+	%Confirm.text = tr("UI_SKIP_SELECTION" if _minimum == 0 and count == 0 else "UI_CONFIRM_CARD_SELECTION")
 
 
 func _on_confirm_pressed() -> void:
 	if visible and not %Confirm.disabled:
-		confirmed.emit(_request_id, _selected.duplicate())
+		confirmed.emit(_request_id, _selected.duplicate(), _selected_options.duplicate())

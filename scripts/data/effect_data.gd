@@ -13,12 +13,20 @@ enum EffectType {
 	SUMMON_ASSISTANT,
 	FORCE_DISCARD_HAND,
 	FORCE_REMOVE_FROM_DISCARD,
+	SACRIFICE_HAND,
+	TOPDECK_KNOWLEDGE,
+	COPY_PLAYED_CARD,
+	CHOOSE_EFFECTS,
+	DRAW_IF_KNOWLEDGE,
+	RITUAL_PER_KNOWLEDGE,
+	DESTROY_KNOWLEDGE,
 }
 
 enum SelectionSource {
 	DEFAULT,
 	HAND,
 	DISCARD,
+	PLAYED,
 }
 
 enum TargetType {
@@ -38,3 +46,17 @@ enum TargetType {
 @export var selection_source: SelectionSource = SelectionSource.DEFAULT
 # SUMMON_ASSISTANT 效果所引用的助手静态定义。
 @export var assistant_data: AssistantData
+# 献祭选牌允许少选或跳过；关闭时需选满可用数量。
+@export var optional_selection: bool = false
+# 达到此数量的留场知识后才抽牌，用于 DRAW_IF_KNOWLEDGE。
+@export_range(1, 999, 1) var knowledge_threshold: int = 3
+# CHOOSE_EFFECTS 可选的效果，amount 为必须选择的不同选项数量。
+@export var choices: Array[Resource] = []
+
+
+func choice_effects() -> Array[EffectData]:
+	var valid: Array[EffectData] = []
+	for option in choices:
+		if option is EffectData and option.effect_type != EffectType.CHOOSE_EFFECTS:
+			valid.append(option)
+	return valid

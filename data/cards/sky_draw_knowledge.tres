@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="PlayerCardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/player_card_data.gd" id="Card"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="Effect"]
+[ext_resource type="Script" path="res://scripts/data/knowledge_trigger_data.gd" id="Trigger"]
+
+[sub_resource type="Resource" id="Knowledge1Effect1"]
+script = ExtResource("Effect")
+effect_type = 14
+amount = 1
+
+[sub_resource type="Resource" id="Knowledge1"]
+script = ExtResource("Trigger")
+event = 0
+effects = Array[ExtResource("Effect")]([SubResource("Knowledge1Effect1")])
+
+[resource]
+script = ExtResource("Card")
+card_id = &"SKY_DRAW_KNOWLEDGE"
+name_key = &"CARD_SKY_DRAW_KNOWLEDGE_NAME"
+faction = 3
+wisdom_cost = 7
+ritual_progress_on_purchase = 5
+is_knowledge = true
+knowledge_triggers = Array[ExtResource("Trigger")]([SubResource("Knowledge1")])

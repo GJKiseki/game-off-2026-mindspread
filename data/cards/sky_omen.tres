@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="PlayerCardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/player_card_data.gd" id="Card"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="Effect"]
+
+[sub_resource type="Resource" id="Play1"]
+script = ExtResource("Effect")
+amount = 1
+
+[sub_resource type="Resource" id="Play2"]
+script = ExtResource("Effect")
+effect_type = 5
+amount = 1
+
+[resource]
+script = ExtResource("Card")
+card_id = &"SKY_OMEN"
+name_key = &"CARD_SKY_OMEN_NAME"
+faction = 3
+wisdom_cost = 1
+ritual_progress_on_purchase = 1
+effects = Array[ExtResource("Effect")]([SubResource("Play1"), SubResource("Play2")])

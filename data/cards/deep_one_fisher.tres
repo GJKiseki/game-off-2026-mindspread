@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="PlayerCardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/player_card_data.gd" id="Card"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="Effect"]
+[ext_resource type="Texture2D" path="res://assets/art/card/player_illustration/深潜者渔夫.jpg" id="Art"]
+
+[sub_resource type="Resource" id="Play1"]
+script = ExtResource("Effect")
+effect_type = 1
+amount = 2
+
+[sub_resource type="Resource" id="Echo1"]
+script = ExtResource("Effect")
+amount = 1
+
+[resource]
+script = ExtResource("Card")
+card_id = &"DEEP_ONE_FISHER"
+name_key = &"CARD_DEEP_ONE_FISHER_NAME"
+faction = 1
+wisdom_cost = 2
+ritual_progress_on_purchase = 1
+effects = Array[ExtResource("Effect")]([SubResource("Play1")])
+echo_effects = Array[ExtResource("Effect")]([SubResource("Echo1")])
+art = ExtResource("Art")
