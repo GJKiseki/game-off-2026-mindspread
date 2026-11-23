@@ -1,9 +1,9 @@
 keys,en,zh_CN
-UI_TITLE,The Unseen Rite,不可见的仪式
-UI_SUBTITLE,The first candle is lit. Finish the rite before the investigators find your door.,第一支蜡烛已经点燃。趁调查员还未找到你的门，完成仪式。
+UI_TITLE,DBG Demo,DBG原型
+UI_SUBTITLE,You win!,游戏胜利！
 UI_START_GAME,Begin Investigation,开始调查
 UI_GAME_PLACEHOLDER_TITLE,Investigation Begins,调查开始
-UI_GAME_PLACEHOLDER_DESC,The game board will take shape here.,游戏主界面将在这里逐步展开。
+UI_GAME_PLACEHOLDER_DESC,The game board will take shape here.,游戏主菜单。
 UI_BACK_TO_MENU,Back to Menu,返回主菜单
 UI_TURN_PHASE_STATUS,Turn %d: %s,第 %d 回合：%s
 UI_PHASE_DRAW,Draw,抽牌阶段
@@ -17,7 +17,7 @@ UI_PLAY_ALL_CARDS,Play All,全部打出
 UI_WISDOM_COUNT,Wisdom: %d,智慧：%d
 UI_STRENGTH_COUNT,Strength: %d,力量：%d
 UI_DECK_SCREEN_TITLE,Deck Cycle Test,卡组循环测试
-UI_GAME_SCREEN_TITLE,Ritual Board,仪式战场
+UI_GAME_SCREEN_TITLE,Test Scene,测试场景
 UI_CARD_BACK,Back,牌背
 UI_DRAW_PILE_COUNT,Draw pile: %d,抽牌堆：%d张
 UI_DISCARD_PILE_COUNT,Discard pile: %d,弃牌堆：%d张
@@ -192,13 +192,13 @@ CARD_FACE_GHOUL,+1 Strength,+1力量
 CARD_FACE_PRIEST,+2 Wisdom,+2智慧
 CARD_FACE_GANGSTER,+2 Strength,+2力量
 CARD_FACE_OCEAN_DRAW,Draw 1 card.,抽1张牌。
-CARD_FACE_OCEAN_FILTER,"Draw 2 cards, then discard 1.",抽2张牌，弃1张牌。
+CARD_FACE_OCEAN_FILTER,"Draw 2 cards, then discard 1.",抽2张牌，\n弃1张牌。
 CARD_FACE_DEEP_ONE_FISHER,+2 Strength. Echo: +1 Wisdom.,+2力量\n回声：+1智力
 CARD_FACE_LIGHTHOUSE_KEEPER,+2 Wisdom.\nEcho: +2 Strength.,+2智慧\n回声：+2力量
 CARD_FACE_CAPTAIN,"Draw 2 cards. Echo: Draw 1 card, then discard 1.",抽2张牌。\n回声：抽1张牌，弃1张牌。
 CARD_FACE_OCEAN_DEEP_DRAW,"Draw 3 cards. Echo: Draw 1 card, then discard 1.",抽3张牌。\n回声：抽1张牌，弃1张牌。
-CARD_FACE_OCEAN_ECHO_KNOWLEDGE,"On your first Echo each turn, +2 Ritual progress.",每回合第1次触发回声时，+2仪式进度
-CARD_FACE_OCEAN_TIDAL_KNOWLEDGE,"Draw 1 card each turn.\nOn your first Echo each turn, +2 Ritual progress.",每回合抽1张牌。\n每回合第1次触发回声时，+2仪式进度
+CARD_FACE_OCEAN_ECHO_KNOWLEDGE,"On your first Echo each turn, +2 Ritual progress.",每回合第1次\n触发回声时，+2仪式进度
+CARD_FACE_OCEAN_TIDAL_KNOWLEDGE,"Draw 1 card each turn.\nOn your first Echo each turn, +2 Ritual progress.",每回合抽1张牌。\n每回合第1次\n触发回声时，+2仪式进度
 CARD_FACE_EARTH_SUPPLY,+1 Wisdom. +1 Strength.,+1智慧\n+1力量
 CARD_FACE_SURGEON,"+1 Wisdom, sacrifice 1 card.",+1智慧\n献祭1张牌。
 CARD_FACE_FLESH_GHOUL,"+2 Strength, sacrifice 1 card.",+2力量\n献祭1张牌。
@@ -206,15 +206,15 @@ CARD_FACE_NIGHTGAUNT,+3 Strength.,+3力量
 CARD_FACE_MI_GO,+2 Strength. Draw 1 card. Sacrifice 1 card,+2力量\n抽1张牌。\n献祭1张牌。
 CARD_FACE_GOAT_TENTACLE,+4 Strength.,+4力量
 CARD_FACE_MI_GO_EXPERIMENT,"On purchase, choose three effects.",获得时，任选三种效果。
-CARD_FACE_BRAIN_IN_JAR,"The first time you defeat\nan investigator each turn,\n+2 Ritual progress.",每回合第1次击败调查员时，+2仪式进度
-CARD_FACE_EARTH_SACRIFICE_KNOWLEDGE,"Sacrifice 1 card each turn.\nOn your first sacrifice each turn, +2 Ritual progress.",每回合献祭1张牌。\n每回合第1次献祭时，+2仪式进度
+CARD_FACE_BRAIN_IN_JAR,"The first time you defeat\nan investigator each turn,\n+2 Ritual progress.",每回合第1次\n击败调查员时，+2仪式进度
+CARD_FACE_EARTH_SACRIFICE_KNOWLEDGE,"Sacrifice 1 card each turn.\nOn your first sacrifice each turn, +2 Ritual progress.",每回合献祭1张牌。\n每回合第1次\n献祭时，+2仪式进度
 CARD_FACE_SKY_OMEN,+1 Wisdom. +1 progress.,+1智慧\n+1进度
-CARD_FACE_SKY_PURCHASE_KNOWLEDGE,"On your first purchase each turn, +1 Ritual progress.",每回合第1次获得卡牌时，+1仪式进度
-CARD_FACE_SKY_STUDY_KNOWLEDGE,"The first time you play Knowledge each turn, draw 1 card.",每回合第1次打出知识时，抽1张牌。
+CARD_FACE_SKY_PURCHASE_KNOWLEDGE,"On your first purchase each turn, +1 Ritual progress.",每回合第1次\n获得卡牌时，+1仪式进度
+CARD_FACE_SKY_STUDY_KNOWLEDGE,"The first time you play Knowledge each turn, draw 1 card.",每回合第1次\n打出知识时，抽1张牌。
 CARD_FACE_SKY_RECALL,+2 Wisdom.\nPut 1 Knowledge from your\ndiscard pile on top of your deck.,+2智慧。\n将1张知识从弃牌区放到卡组顶。
 CARD_FACE_SKY_COPY,Copy the effects of 1 card in play.,复制出牌区的1张卡牌的效果。
 CARD_FACE_SKY_WISDOM,+3 Wisdom.,+3智慧
-CARD_FACE_SKY_DRAW_KNOWLEDGE,"Each turn, if you have at least 3 Knowledge cards, draw 1 card.",每回合如果你拥有3张以上的知识，抽1张牌。
+CARD_FACE_SKY_DRAW_KNOWLEDGE,"Each turn, if you have at least 3 Knowledge cards, draw 1 card.",每回合如果你\n拥有3张以上的知识，抽1张牌。
 CARD_FACE_NECRONOMICON,"Each turn, +2 Wisdom or +3 Ritual progress.",每回合，+2智慧或+3仪式进度
 CARD_FACE_SKY_RITUAL_KNOWLEDGE,"Each turn, +1 progress per Knowledge card you have.",每回合每拥有1张知识，+1进度
 CARD_FACE_MARKET_WITNESS,-1 Investigation progress.,-1调查进度
