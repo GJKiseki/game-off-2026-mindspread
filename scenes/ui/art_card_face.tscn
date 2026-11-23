@@ -191,7 +191,7 @@ mouse_filter = 2
 theme_override_constants/separation = 0
 alignment = 1
 script = ExtResource("6_effect_face")
-effect_font_size = 68
+effect_font_size = 72
 
 [node name="PriceNote" type="Label" parent="Design" unique_id=657231260]
 layout_mode = 0

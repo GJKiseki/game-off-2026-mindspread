@@ -18,7 +18,7 @@ const RESOURCE_NAMES := {
 }
 
 # 所有卡面共用的效果字号（800×1100 设计像素），单卡可在资源上覆盖。
-@export_range(24, 110, 1) var effect_font_size: int = 52:
+@export_range(1, 110, 1) var effect_font_size: int = 52:
 	set(value):
 		effect_font_size = value
 		if is_node_ready():
@@ -99,7 +99,7 @@ func _add_badge(row: HFlowContainer, resource: String, amount: String) -> void:
 	number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	number.add_theme_font_size_override(&"font_size", _display_size)
 	number.add_theme_color_override(&"font_outline_color", Color(0.09, 0.07, 0.07))
-	number.add_theme_constant_override(&"outline_size", 7)
+	number.add_theme_constant_override(&"outline_size", roundi(_display_size * 7.0 / 52.0))
 	emblem.add_child(number)
 
 

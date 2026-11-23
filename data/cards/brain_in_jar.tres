@@ -19,7 +19,6 @@ effects = Array[ExtResource("Effect")]([SubResource("Knowledge1Effect1")])
 script = ExtResource("Card")
 card_type = 4
 face_description_key = &"CARD_FACE_BRAIN_IN_JAR"
-face_effect_font_size = 46
 faction = 2
 is_knowledge = true
 knowledge_triggers = Array[ExtResource("Trigger")]([SubResource("Knowledge1")])
