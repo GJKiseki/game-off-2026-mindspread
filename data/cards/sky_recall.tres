@@ -17,7 +17,6 @@ amount = 1
 script = ExtResource("Card")
 card_type = 1
 face_description_key = &"CARD_FACE_SKY_RECALL"
-face_effect_font_size = 40
 faction = 3
 card_id = &"SKY_RECALL"
 name_key = &"CARD_SKY_RECALL_NAME"

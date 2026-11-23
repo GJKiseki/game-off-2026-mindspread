@@ -17,12 +17,25 @@ const RESOURCE_NAMES := {
 	"investigation": "investigation", "investigation progress": "investigation",
 }
 
+enum EffectIconLayout { AFTER_NUMBER, OVERLAY }
+
 # 所有卡面共用的效果字号（800×1100 设计像素），单卡可在资源上覆盖。
 @export_range(1, 110, 1) var effect_font_size: int = 52:
 	set(value):
 		effect_font_size = value
-		if is_node_ready():
-			render(_description, _ink, _font_override)
+		_refresh_if_ready()
+
+# 资源效果的显示方式：数字后跟图标，或叠放在图标上。
+@export var effect_icon_layout: EffectIconLayout = EffectIconLayout.AFTER_NUMBER:
+	set(value):
+		effect_icon_layout = value
+		_refresh_if_ready()
+
+# 效果区资源图标的边长（800×1100 设计像素），独立于效果文字和数字字号。
+@export_range(1, 200, 1) var effect_icon_size: int = 64:
+	set(value):
+		effect_icon_size = value
+		_refresh_if_ready()
 
 var _description := ""
 var _ink := Color.WHITE
@@ -33,6 +46,11 @@ var _token := RegEx.create_from_string(
 	+ "|(?i:([+−-][0-9]+)[ \t]*(智慧|智力|力量|仪式进度|仪式|调查进度|调查|进度"
 	+ "|wisdom\\b|strength\\b|ritual(?: progress)?\\b|investigation(?: progress)?\\b|progress\\b))"
 )
+
+
+func _refresh_if_ready() -> void:
+	if is_node_ready():
+		render(_description, _ink, _font_override)
 
 
 func render(description: String, ink: Color, font_override: int = 0) -> void:
@@ -84,23 +102,37 @@ func _add_phrase(row: HFlowContainer, phrase: String, ink: Color) -> void:
 
 func _add_badge(row: HFlowContainer, resource: String, amount: String) -> void:
 	var emblem := TextureRect.new()
-	var edge := _display_size * 1.27
-	emblem.custom_minimum_size = Vector2(maxf(edge, amount.length() * _display_size * 0.5), edge)
+	emblem.custom_minimum_size = Vector2.ONE * effect_icon_size
 	emblem.texture = ICONS[resource]
 	emblem.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	emblem.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	emblem.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	emblem.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(emblem)
 	var number := Label.new()
 	number.text = amount
 	number.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	number.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	number.add_theme_font_size_override(&"font_size", _display_size)
+
+	# 数字与图标作为一个整体进入换行容器。
+	if effect_icon_layout == EffectIconLayout.AFTER_NUMBER:
+		var inline_badge := HBoxContainer.new()
+		inline_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		inline_badge.add_theme_constant_override(&"separation", 4)
+		inline_badge.add_child(number)
+		inline_badge.add_child(emblem)
+		number.add_theme_color_override(&"font_color", _ink)
+		row.add_child(inline_badge)
+		return
+
+	var overlay_badge := CenterContainer.new()
+	overlay_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	number.add_theme_color_override(&"font_outline_color", Color(0.09, 0.07, 0.07))
 	number.add_theme_constant_override(&"outline_size", roundi(_display_size * 7.0 / 52.0))
-	emblem.add_child(number)
+	overlay_badge.add_child(emblem)
+	overlay_badge.add_child(number)
+	row.add_child(overlay_badge)
 
 
 func _clear_lines() -> void:

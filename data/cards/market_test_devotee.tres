@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="PlayerCardData" format=3 uid="uid://bbmtd2ox11o8k"]
 
 [ext_resource type="Script" uid="uid://dxsfkapa7mxfl" path="res://scripts/data/player_card_data.gd" id="1_card"]
+[ext_resource type="Script" uid="uid://ccpdgq2sr7fiw" path="res://scripts/data/knowledge_trigger_data.gd" id="2_bu2f6"]
 [ext_resource type="Script" uid="uid://j3d65yo68bsc" path="res://scripts/data/effect_data.gd" id="2_effect"]
 
 [sub_resource type="Resource" id="Effect_devotee_wisdom"]

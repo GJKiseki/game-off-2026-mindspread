@@ -29,7 +29,6 @@ effects = Array[ExtResource("Effect")]([SubResource("Knowledge2Effect1")])
 script = ExtResource("Card")
 card_type = 4
 face_description_key = &"CARD_FACE_EARTH_SACRIFICE_KNOWLEDGE"
-face_effect_font_size = 40
 faction = 2
 is_knowledge = true
 knowledge_triggers = Array[ExtResource("Trigger")]([SubResource("Knowledge1"), SubResource("Knowledge2")])
