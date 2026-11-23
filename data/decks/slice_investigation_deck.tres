@@ -1,10 +1,9 @@
-[gd_resource type="Resource" script_class="InvestigationDeckData" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="InvestigationDeckData" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/investigation_deck_data.gd" id="1_deck"]
 [ext_resource type="Resource" path="res://data/cards/follow_clues.tres" id="2_action"]
 
 [ext_resource type="Script" path="res://scripts/data/investigation_deck_entry_data.gd" id="3_type"]
-[ext_resource type="Resource" path="res://data/decks/investigator_a_assistant_entry.tres" id="4_assistant"]
 
 [ext_resource type="Resource" path="res://data/cards/market_watch.tres" id="5_watch"]
 
@@ -20,4 +19,4 @@ quantity = 2
 
 [resource]
 script = ExtResource("1_deck")
-card_entries = Array[ExtResource("3_type")]([SubResource("FollowCluesEntry"), ExtResource("4_assistant"), SubResource("MarketWatchEntry")])
+card_entries = Array[ExtResource("3_type")]([SubResource("FollowCluesEntry"), SubResource("MarketWatchEntry")])

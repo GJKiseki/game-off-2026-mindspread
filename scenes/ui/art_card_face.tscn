@@ -1,12 +1,13 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene format=3 uid="uid://cfnfooar2ymxa"]
 
-[ext_resource type="Script" path="res://scripts/game/art_card_face.gd" id="1"]
-
-[ext_resource type="Resource" path="res://data/cards/nightgaunt.tres" id="2_preview"]
-
-[ext_resource type="Texture2D" path="res://assets/art/card/icon/wisdom.png" id="3_wisdom"]
-[ext_resource type="Texture2D" path="res://assets/art/card/icon/ritual.png" id="4_ritual"]
-[ext_resource type="Texture2D" path="res://assets/art/card/icon/strength.png" id="5_strength"]
+[ext_resource type="Script" uid="uid://dqjmca08qhlq1" path="res://scripts/game/art_card_face.gd" id="1"]
+[ext_resource type="Resource" uid="uid://ddvpgyptw3tvy" path="res://data/cards/nightgaunt.tres" id="2_preview"]
+[ext_resource type="Texture2D" uid="uid://dtxto6ffokxp1" path="res://assets/art/card/player_illustration/夜魇.jpg" id="3_3l813"]
+[ext_resource type="Texture2D" uid="uid://dawpcqhdw0lsn" path="res://assets/art/card/icon/wisdom.png" id="3_wisdom"]
+[ext_resource type="Texture2D" uid="uid://peluha7ru4q8" path="res://assets/art/card/background/player_card.png" id="4_ch6j8"]
+[ext_resource type="Texture2D" uid="uid://06s2gmlucsmm" path="res://assets/art/card/icon/ritual.png" id="4_ritual"]
+[ext_resource type="Texture2D" uid="uid://dfl5arnev7g42" path="res://assets/art/card/icon/strength.png" id="5_strength"]
+[ext_resource type="Script" uid="uid://bib74468i1tfj" path="res://scripts/game/card_effect_face.gd" id="6_effect_face"]
 
 [sub_resource type="Shader" id="PortraitMask"]
 code = "shader_type canvas_item;
@@ -23,41 +24,42 @@ void fragment() {
 [sub_resource type="ShaderMaterial" id="PortraitMaterial"]
 shader = SubResource("PortraitMask")
 
-[node name="ArtCardFace" type="Control"]
+[node name="ArtCardFace" type="Control" unique_id=460497654]
 custom_minimum_size = Vector2(400, 550)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 800.0
+offset_bottom = 1100.0
 mouse_filter = 2
 script = ExtResource("1")
 preview_card = ExtResource("2_preview")
 
-[node name="Design" type="Control" parent="."]
-layout_mode = 0
-offset_top = 0.0
-offset_left = 0.0
+[node name="Design" type="Control" parent="." unique_id=138613094]
+anchors_preset = 0
 offset_right = 800.0
 offset_bottom = 1100.0
 mouse_filter = 2
 
-[node name="Illustration" type="TextureRect" parent="Design"]
+[node name="Illustration" type="TextureRect" parent="Design" unique_id=368234828]
 layout_mode = 0
 offset_left = 100.0
 offset_top = 185.0
 offset_right = 715.0
 offset_bottom = 655.0
 mouse_filter = 2
+texture = ExtResource("3_3l813")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Frame" type="TextureRect" parent="Design"]
+[node name="Frame" type="TextureRect" parent="Design" unique_id=1309819328]
 layout_mode = 0
-offset_left = 0.0
-offset_top = 0.0
 offset_right = 800.0
 offset_bottom = 1100.0
 mouse_filter = 2
+texture = ExtResource("4_ch6j8")
 expand_mode = 1
-stretch_mode = 0
 
-[node name="InvestigatorPortrait" type="TextureRect" parent="Design"]
+[node name="InvestigatorPortrait" type="TextureRect" parent="Design" unique_id=1904317047]
 visible = false
 material = SubResource("PortraitMaterial")
 layout_mode = 0
@@ -68,78 +70,77 @@ offset_bottom = 772.0
 mouse_filter = 2
 expand_mode = 1
 
-[node name="CostIcon" type="TextureRect" parent="Design"]
+[node name="CostIcon" type="TextureRect" parent="Design" unique_id=934118512]
 layout_mode = 0
-offset_left = 79.0
-offset_top = 63.0
-offset_right = 170.0
-offset_bottom = 138.0
+offset_left = 43.0
+offset_top = 55.0
+offset_right = 206.0
+offset_bottom = 211.0
 mouse_filter = 2
 texture = ExtResource("3_wisdom")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="DefeatIcon" type="TextureRect" parent="Design"]
+[node name="DefeatIcon" type="TextureRect" parent="Design" unique_id=801425398]
 visible = false
 layout_mode = 0
-offset_left = 550.0
-offset_top = 926.0
-offset_right = 612.0
-offset_bottom = 994.0
+offset_left = 654.0
+offset_top = 50.0
+offset_right = 749.0
+offset_bottom = 145.0
 mouse_filter = 2
 texture = ExtResource("5_strength")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="DefeatCost" type="Label" parent="Design"]
+[node name="DefeatCost" type="Label" parent="Design" unique_id=71910671]
 visible = false
 layout_mode = 0
-offset_left = 609.0
-offset_top = 926.0
-offset_right = 665.0
-offset_bottom = 994.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.16, 0.13, 0.14, 1)
-theme_override_font_sizes/font_size = 43
+offset_left = 654.0
+offset_top = 50.0
+offset_right = 749.0
+offset_bottom = 145.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 60
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="RitualIcon" type="TextureRect" parent="Design"]
+[node name="RitualIcon" type="TextureRect" parent="Design" unique_id=185408236]
+self_modulate = Color(1.4, 1.31, 1.05, 1)
 layout_mode = 0
-offset_left = 548.0
-offset_top = 942.0
-offset_right = 615.0
-offset_bottom = 1010.0
+offset_left = 628.0
+offset_top = 944.0
+offset_right = 745.0
+offset_bottom = 1050.0
 mouse_filter = 2
 texture = ExtResource("4_ritual")
 expand_mode = 1
 stretch_mode = 5
-self_modulate = Color(1.4, 1.31, 1.05, 1)
 
-[node name="Name" type="Label" parent="Design"]
+[node name="Name" type="Label" parent="Design" unique_id=1919193894]
 layout_mode = 0
 offset_left = 225.0
 offset_top = 85.0
 offset_right = 690.0
 offset_bottom = 170.0
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.96, 0.92, 0.79, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 2
 theme_override_font_sizes/font_size = 52
+text = "夜魇"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="InvestigationName" type="Label" parent="Design"]
+[node name="InvestigationName" type="Label" parent="Design" unique_id=1179803017]
 visible = false
 layout_mode = 0
 offset_left = 147.0
 offset_top = 50.0
-offset_right = 657.0
+offset_right = 641.0
 offset_bottom = 147.0
-mouse_filter = 2
 theme_override_colors/font_color = Color(0.96, 0.92, 0.79, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/shadow_offset_x = 2
@@ -149,64 +150,72 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Cost" type="Label" parent="Design"]
+[node name="Cost" type="Label" parent="Design" unique_id=209025596]
 layout_mode = 0
-offset_left = 59.0
-offset_top = 120.0
-offset_right = 190.0
-offset_bottom = 199.0
-mouse_filter = 2
+offset_left = 43.0
+offset_top = 55.0
+offset_right = 206.0
+offset_bottom = 211.0
 theme_override_colors/font_color = Color(0.96, 0.92, 0.79, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 2
-theme_override_font_sizes/font_size = 49
+theme_override_font_sizes/font_size = 76
+text = "4"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Kind" type="Label" parent="Design"]
+[node name="Kind" type="Label" parent="Design" unique_id=1369834649]
 layout_mode = 0
 offset_left = 270.0
 offset_top = 626.0
 offset_right = 535.0
 offset_bottom = 692.0
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.96, 0.92, 0.79, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_color = Color(0.19, 0.15, 0.13, 1)
 theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 2
-theme_override_font_sizes/font_size = 25
+theme_override_font_sizes/font_size = 43
+text = "怪物"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="Description" type="Label" parent="Design"]
+[node name="EffectBody" type="VBoxContainer" parent="Design" unique_id=1942335489]
 layout_mode = 0
-offset_left = 135.0
-offset_top = 716.0
-offset_right = 665.0
-offset_bottom = 939.0
+offset_left = 147.0
+offset_top = 711.0
+offset_right = 670.0
+offset_bottom = 973.0
 mouse_filter = 2
-theme_override_colors/font_color = Color(0.96, 0.92, 0.79, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = 2
-theme_override_font_sizes/font_size = 36
+theme_override_constants/separation = 0
+alignment = 1
+script = ExtResource("6_effect_face")
+effect_font_size = 68
+
+[node name="PriceNote" type="Label" parent="Design" unique_id=657231260]
+layout_mode = 0
+offset_left = 120.0
+offset_top = 505.0
+offset_right = 680.0
+offset_bottom = 605.0
+theme_override_colors/font_outline_color = Color(0.1, 0.07, 0.06, 1)
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 37
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="PurchaseRitual" type="Label" parent="Design"]
+[node name="PurchaseRitual" type="Label" parent="Design" unique_id=1508568272]
 layout_mode = 0
-offset_left = 611.0
-offset_top = 942.0
-offset_right = 704.0
-offset_bottom = 1010.0
-mouse_filter = 2
+offset_left = 628.0
+offset_top = 944.0
+offset_right = 745.0
+offset_bottom = 1050.0
 theme_override_colors/font_color = Color(1, 0.85, 0.49, 1)
 theme_override_colors/font_outline_color = Color(0.12, 0.09, 0.05, 1)
 theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 51
+theme_override_font_sizes/font_size = 64
+text = "2"
 horizontal_alignment = 1
 vertical_alignment = 1

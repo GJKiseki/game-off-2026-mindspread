@@ -11,11 +11,19 @@ var _investigation_definition: InvestigationCardData
 var _market_quote: Dictionary = {}
 var _show_price_note: bool = false
 
-const FACTION_KEYS := {
-	PlayerCardData.Faction.NEUTRAL: &"CARD_FACTION_NEUTRAL",
-	PlayerCardData.Faction.OCEAN: &"CARD_FACTION_OCEAN",
-	PlayerCardData.Faction.EARTH: &"CARD_FACTION_EARTH",
-	PlayerCardData.Faction.SKY: &"CARD_FACTION_SKY",
+const TYPE_KEYS := {
+	PlayerCardData.CardType.UNSPECIFIED: &"UI_PLAYER_CARD",
+	PlayerCardData.CardType.CULTIST: &"CARD_TYPE_CULTIST",
+	PlayerCardData.CardType.MONSTER: &"CARD_TYPE_MONSTER",
+	PlayerCardData.CardType.DEEP_ONE: &"CARD_TYPE_DEEP_ONE",
+	PlayerCardData.CardType.KNOWLEDGE: &"UI_KNOWLEDGE_CARD",
+}
+const ICON_TEMPLATES := {
+	&"CARD_EFFECT_GAIN_WISDOM": "«wisdom:+{amount}»",
+	&"CARD_EFFECT_GAIN_STRENGTH": "«strength:+{amount}»",
+	&"CARD_EFFECT_ADD_RITUAL": "«ritual:+{amount}»",
+	&"CARD_EFFECT_ADD_INVESTIGATION": "«investigation:+{amount}»",
+	&"CARD_EFFECT_REDUCE_INVESTIGATION": "«investigation:−{amount}»",
 }
 const DESIGN_SIZE := Vector2(800, 1100)
 
@@ -61,7 +69,7 @@ func _refresh_preview() -> void:
 	var signature: Array = [
 		preview_card.art, preview_card.frame_texture, preview_card.name_key, preview_card.wisdom_cost,
 		preview_card.ritual_progress_on_purchase, preview_card.show_purchase_cost, preview_card.faction,
-		preview_card.is_knowledge, CARD_TEXT.description(preview_card, _text), preview_language,
+		preview_card.card_type, preview_card.face_effect_font_size, _player_description(preview_card), preview_language,
 	]
 	if signature == _preview_signature:
 		return
@@ -89,25 +97,24 @@ func setup(definition: PlayerCardData, market_quote: Dictionary = {}, show_price
 
 func _render_player() -> void:
 	var definition := _player_definition
-	var description: String = CARD_TEXT.description(definition, _text)
+	var description := _player_description(definition)
+	$Design/PriceNote.text = ""
 	if _show_price_note and _market_quote.get("surcharge", 0) > 0:
 		var source_key: StringName = _market_quote["source_name_key"]
 		var source := _text(source_key if source_key != &"" else &"UI_INVESTIGATOR_CARD")
 		var price_note := _text(&"UI_MARKET_PRICE_NOTE") % [source, _market_quote["base"], _market_quote["price"]]
-		description = price_note if description.is_empty() else "%s\n%s" % [price_note, description]
+		$Design/PriceNote.text = price_note
 	var frame: Texture2D = definition.frame_texture if definition.frame_texture != null else PLAYER_FRAME
 	var title := CARD_TEXT.localized_field(definition, definition.name_key, _text)
 	var displayed_cost: int = _market_quote.get("price", definition.wisdom_cost)
-	var kind := _text(FACTION_KEYS[definition.faction])
-	if definition.is_knowledge:
-		kind = _text(&"CARD_KNOWLEDGE_KIND") % [kind, _text(&"UI_KNOWLEDGE_CARD")]
-	_set_face(frame, definition.art, title, description, kind, str(displayed_cost) if definition.show_purchase_cost else "")
+	var kind := _text(TYPE_KEYS[definition.card_type])
+	_set_face(frame, definition.art, title, kind, str(displayed_cost) if definition.show_purchase_cost else "")
 	$Design/Name.show()
 	$Design/InvestigationName.hide()
 	$Design/Kind.add_theme_color_override(&"font_color", Color(0.19, 0.15, 0.13))
 	$Design/Kind.remove_theme_color_override(&"font_shadow_color")
-	$Design/Description.add_theme_color_override(&"font_color", Color(0.96, 0.92, 0.79))
-	$Design/Description.add_theme_font_size_override(&"font_size", 30 if description.length() > 150 else 36)
+	$Design/Frame.flip_h = false
+	$Design/EffectBody.render(description, Color(0.99, 0.97, 0.88), definition.face_effect_font_size)
 	$Design/Cost.modulate = Color(1.0, 0.8, 0.45) if _market_quote.get("surcharge", 0) > 0 else Color.WHITE
 	$Design/CostIcon.visible = definition.show_purchase_cost
 	$Design/PurchaseRitual.text = str(definition.ritual_progress_on_purchase)
@@ -134,23 +141,24 @@ func _render_investigation() -> void:
 		kind = _text(&"UI_INVESTIGATOR_CARD")
 		cost = str(definition.defeat_strength_cost)
 		if definition.investigation_pressure_per_round > 0:
-			lines.append(_text(&"UI_CARD_ROUND_PRESSURE") % definition.investigation_pressure_per_round)
+			lines.append(_face_text(&"UI_CARD_ROUND_PRESSURE") % definition.investigation_pressure_per_round)
 		if definition.market_surcharge_slot > 0 and definition.market_surcharge > 0:
-			lines.append(_text(&"UI_CARD_MARKET_SURCHARGE") % [definition.market_surcharge_slot, definition.market_surcharge])
-		for reward in CARD_TEXT.effect_lines(definition.card_id, definition.defeat_effects, _text):
-			lines.append(_text(&"UI_CARD_DEFEAT_REWARD") % reward)
+			lines.append(_face_text(&"UI_CARD_MARKET_SURCHARGE") % [definition.market_surcharge_slot, definition.market_surcharge])
+		for reward in CARD_TEXT.effect_lines(definition.card_id, definition.defeat_effects, _face_text):
+			lines.append(reward if definition.card_id == &"MARKET_WITNESS" else _face_text(&"UI_CARD_DEFEAT_REWARD") % reward)
 	elif definition is InvestigationActionData:
-		lines = CARD_TEXT.effect_lines(definition.card_id, definition.effects, _text)
+		lines = CARD_TEXT.effect_lines(definition.card_id, definition.effects, _face_text)
 	if lines.is_empty():
 		lines.append(_text(&"UI_CARD_NO_EFFECT"))
-	_set_face(INVESTIGATOR_FRAME, null, title if not title.is_empty() else kind, "\n".join(lines), kind, "")
+	_set_face(INVESTIGATOR_FRAME, null, title if not title.is_empty() else kind, kind, "")
 	$Design/Name.hide()
 	$Design/InvestigationName.text = $Design/Name.text
 	$Design/InvestigationName.show()
 	$Design/Kind.add_theme_color_override(&"font_color", Color(0.96, 0.92, 0.79))
-	$Design/Description.add_theme_color_override(&"font_color", Color(0.15, 0.13, 0.16))
-	$Design/Description.remove_theme_color_override(&"font_shadow_color")
-	$Design/Description.add_theme_font_size_override(&"font_size", 36)
+	$Design/Frame.flip_h = false
+	$Design/PriceNote.text = ""
+	var description := _text(definition.description_key) if definition.description_key != &"" else "\n".join(lines)
+	$Design/EffectBody.render(description, Color(0.15, 0.13, 0.16), definition.face_effect_font_size)
 	$Design/CostIcon.hide()
 	$Design/PurchaseRitual.hide()
 	$Design/RitualIcon.hide()
@@ -169,11 +177,10 @@ func make_card_preview() -> Control:
 	return preview
 
 
-func _set_face(frame: Texture2D, illustration: Texture2D, title: String, description: String, kind: String, cost: String) -> void:
+func _set_face(frame: Texture2D, illustration: Texture2D, title: String, kind: String, cost: String) -> void:
 	$Design/Illustration.texture = illustration
 	$Design/Frame.texture = frame
 	$Design/Name.text = title
-	$Design/Description.text = description
 	$Design/Cost.text = cost
 	$Design/Kind.text = kind
 
@@ -195,3 +202,17 @@ func _text(key: StringName) -> String:
 		if message != &"":
 			return String(message)
 	return String(key)
+
+
+func _player_description(card: PlayerCardData) -> String:
+	if card.face_description_key != &"":
+		return _text(card.face_description_key).replace("\\n", "\n")
+	return CARD_TEXT.description(card, _face_text)
+
+
+func _face_text(key: StringName) -> String:
+	if ICON_TEMPLATES.has(key):
+		return ICON_TEMPLATES[key]
+	var compact := StringName("FACE_" + String(key))
+	var value := _text(compact)
+	return value.replace("\\n", "\n") if value != String(compact) else _text(key)

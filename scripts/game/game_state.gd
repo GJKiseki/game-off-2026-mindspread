@@ -420,7 +420,8 @@ func change_investigation_progress(amount: int) -> bool:
 func defeat_investigator(target: AssistantInstance) -> bool:
 	if is_finished() or has_pending_selection() or current_phase != TurnManager.Phase.PLAYER_ACTION or target == null:
 		return false
-	if target.defeated or target.card_data == null or not investigation.active_investigators.has(target):
+	var is_market_target := target == market.repeatable_investigator
+	if target.defeated or target.card_data == null or (not is_market_target and not investigation.active_investigators.has(target)):
 		return false
 	var cost: int = target.card_data.defeat_strength_cost
 	if cost < 0 or strength < cost:
@@ -428,13 +429,17 @@ func defeat_investigator(target: AssistantInstance) -> bool:
 	# 像购买一样一次付清标价，剩余力量保留；没有部分付款或累积伤害。
 	var strength_before := strength
 	strength -= cost
-	log_event("支付 %d 力量击败「%s」，调查员移出本局并停止留场效果。" % [
-		cost, log_card_name(target.card_data.name_key, target.card_data.card_id)
-	])
+	var target_name := log_card_name(target.card_data.name_key, target.card_data.card_id)
+	log_event("支付 %d 力量击败「%s」。" % [cost, target_name])
 	log_resource_change("力量", strength_before, strength)
 	target.defeated = true
 	# 调查员移出本局。调查弃牌堆只回收行动卡。
-	investigation.active_investigators.erase(target)
+	if is_market_target:
+		market.repeatable_investigator = AssistantInstance.new(InvestigationCardInstance.new(target.card_data))
+		log_event("市场补入新的「%s」。" % target_name)
+	else:
+		investigation.active_investigators.erase(target)
+		log_event("「%s」移出本局并停止留场效果。" % target_name)
 	return true
 
 

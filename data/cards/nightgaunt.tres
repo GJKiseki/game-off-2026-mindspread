@@ -1,8 +1,9 @@
 [gd_resource type="Resource" script_class="PlayerCardData" format=3 uid="uid://ddvpgyptw3tvy"]
 
-[ext_resource type="Script" path="res://scripts/data/player_card_data.gd" id="Card"]
-[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="Effect"]
-[ext_resource type="Texture2D" path="res://assets/art/card/player_illustration/夜魇.jpg" id="Art"]
+[ext_resource type="Script" uid="uid://ccpdgq2sr7fiw" path="res://scripts/data/knowledge_trigger_data.gd" id="3_ou6ac"]
+[ext_resource type="Texture2D" uid="uid://dtxto6ffokxp1" path="res://assets/art/card/player_illustration/夜魇.jpg" id="Art"]
+[ext_resource type="Script" uid="uid://dxsfkapa7mxfl" path="res://scripts/data/player_card_data.gd" id="Card"]
+[ext_resource type="Script" uid="uid://j3d65yo68bsc" path="res://scripts/data/effect_data.gd" id="Effect"]
 
 [sub_resource type="Resource" id="Play1"]
 script = ExtResource("Effect")
@@ -11,9 +12,12 @@ amount = 3
 
 [resource]
 script = ExtResource("Card")
+card_type = 2
+face_description_key = &"CARD_FACE_NIGHTGAUNT"
+face_effect_font_size = null
+faction = 2
 card_id = &"NIGHTGAUNT"
 name_key = &"CARD_ART_NIGHTGAUNT_NAME"
-faction = 2
 wisdom_cost = 4
 ritual_progress_on_purchase = 2
 effects = Array[ExtResource("Effect")]([SubResource("Play1")])

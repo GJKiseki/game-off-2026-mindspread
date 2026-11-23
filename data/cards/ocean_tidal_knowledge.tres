@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="PlayerCardData" format=3]
+[gd_resource type="Resource" script_class="PlayerCardData" format=3 uid="uid://de8uote0qgbxu"]
 
-[ext_resource type="Script" path="res://scripts/data/player_card_data.gd" id="Card"]
-[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="Effect"]
-[ext_resource type="Script" path="res://scripts/data/knowledge_trigger_data.gd" id="Trigger"]
+[ext_resource type="Script" uid="uid://dxsfkapa7mxfl" path="res://scripts/data/player_card_data.gd" id="Card"]
+[ext_resource type="Script" uid="uid://j3d65yo68bsc" path="res://scripts/data/effect_data.gd" id="Effect"]
+[ext_resource type="Script" uid="uid://ccpdgq2sr7fiw" path="res://scripts/data/knowledge_trigger_data.gd" id="Trigger"]
 
 [sub_resource type="Resource" id="Knowledge1Effect1"]
 script = ExtResource("Effect")
@@ -11,7 +11,6 @@ amount = 1
 
 [sub_resource type="Resource" id="Knowledge1"]
 script = ExtResource("Trigger")
-event = 0
 effects = Array[ExtResource("Effect")]([SubResource("Knowledge1Effect1")])
 
 [sub_resource type="Resource" id="Knowledge2Effect1"]
@@ -26,10 +25,13 @@ effects = Array[ExtResource("Effect")]([SubResource("Knowledge2Effect1")])
 
 [resource]
 script = ExtResource("Card")
-card_id = &"OCEAN_TIDAL_KNOWLEDGE"
-name_key = &"CARD_OCEAN_TIDAL_KNOWLEDGE_NAME"
+card_type = 4
+face_description_key = &"CARD_FACE_OCEAN_TIDAL_KNOWLEDGE"
+face_effect_font_size = 46
 faction = 1
-wisdom_cost = 7
-ritual_progress_on_purchase = 4
 is_knowledge = true
 knowledge_triggers = Array[ExtResource("Trigger")]([SubResource("Knowledge1"), SubResource("Knowledge2")])
+card_id = &"OCEAN_TIDAL_KNOWLEDGE"
+name_key = &"CARD_OCEAN_TIDAL_KNOWLEDGE_NAME"
+wisdom_cost = 7
+ritual_progress_on_purchase = 4

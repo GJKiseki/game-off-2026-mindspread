@@ -1,25 +1,28 @@
-[gd_resource type="Resource" script_class="PlayerCardData" format=3]
+[gd_resource type="Resource" script_class="PlayerCardData" format=3 uid="uid://ceyvf48seh2gy"]
 
-[ext_resource type="Script" path="res://scripts/data/player_card_data.gd" id="Card"]
-[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="Effect"]
-[ext_resource type="Texture2D" path="res://assets/art/card/player_illustration/深潜者渔夫.jpg" id="Art"]
+[ext_resource type="Script" uid="uid://ccpdgq2sr7fiw" path="res://scripts/data/knowledge_trigger_data.gd" id="3_ovrve"]
+[ext_resource type="Texture2D" uid="uid://c1ea7b2k16cyf" path="res://assets/art/card/player_illustration/深潜者渔夫.jpg" id="Art"]
+[ext_resource type="Script" uid="uid://dxsfkapa7mxfl" path="res://scripts/data/player_card_data.gd" id="Card"]
+[ext_resource type="Script" uid="uid://j3d65yo68bsc" path="res://scripts/data/effect_data.gd" id="Effect"]
+
+[sub_resource type="Resource" id="Echo1"]
+script = ExtResource("Effect")
+amount = 1
 
 [sub_resource type="Resource" id="Play1"]
 script = ExtResource("Effect")
 effect_type = 1
 amount = 2
 
-[sub_resource type="Resource" id="Echo1"]
-script = ExtResource("Effect")
-amount = 1
-
 [resource]
 script = ExtResource("Card")
+card_type = 3
+face_description_key = &"CARD_FACE_DEEP_ONE_FISHER"
+faction = 1
+echo_effects = Array[ExtResource("Effect")]([SubResource("Echo1")])
 card_id = &"DEEP_ONE_FISHER"
 name_key = &"CARD_DEEP_ONE_FISHER_NAME"
-faction = 1
 wisdom_cost = 2
 ritual_progress_on_purchase = 1
 effects = Array[ExtResource("Effect")]([SubResource("Play1")])
-echo_effects = Array[ExtResource("Effect")]([SubResource("Echo1")])
 art = ExtResource("Art")

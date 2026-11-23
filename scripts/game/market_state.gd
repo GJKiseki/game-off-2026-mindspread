@@ -3,6 +3,7 @@ class_name MarketState
 extends RefCounted
 
 var slots: Array[PlayerCardInstance] = []
+var repeatable_investigator: AssistantInstance
 var repeatable_slots: Array[PlayerCardInstance] = []
 var supply: Array[PlayerCardInstance] = []
 
@@ -11,9 +12,12 @@ func begin(slot_count: int, pool: MarketPoolData) -> void:
 	slots.clear()
 	supply.clear()
 	repeatable_slots.clear()
+	repeatable_investigator = null
 	slots.resize(maxi(slot_count, 0))
 	if pool == null:
 		return
+	if pool.repeatable_investigator != null:
+		repeatable_investigator = AssistantInstance.new(InvestigationCardInstance.new(pool.repeatable_investigator))
 	for definition in pool.repeatable_cards:
 		if definition != null:
 			repeatable_slots.append(PlayerCardInstance.new(definition))
@@ -57,4 +61,4 @@ func replace_offer(index: int) -> void:
 
 
 func make_snapshot() -> Dictionary:
-	return {"slots": slots.duplicate(), "repeatable_slots": repeatable_slots.duplicate(), "supply_count": supply.size()}
+	return {"slots": slots.duplicate(), "repeatable_slots": repeatable_slots.duplicate(), "repeatable_investigator": repeatable_investigator, "supply_count": supply.size()}

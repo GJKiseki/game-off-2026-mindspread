@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="PlayerCardData" format=3]
+[gd_resource type="Resource" script_class="PlayerCardData" format=3 uid="uid://c3ud83i6hx4uk"]
 
-[ext_resource type="Script" path="res://scripts/data/player_card_data.gd" id="Card"]
-[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="Effect"]
+[ext_resource type="Script" uid="uid://ccpdgq2sr7fiw" path="res://scripts/data/knowledge_trigger_data.gd" id="2_tdp1a"]
+[ext_resource type="Script" uid="uid://dxsfkapa7mxfl" path="res://scripts/data/player_card_data.gd" id="Card"]
+[ext_resource type="Script" uid="uid://j3d65yo68bsc" path="res://scripts/data/effect_data.gd" id="Effect"]
 
 [sub_resource type="Resource" id="Play1"]
 script = ExtResource("Effect")
@@ -9,9 +10,10 @@ amount = 2
 
 [resource]
 script = ExtResource("Card")
+card_type = 1
+face_description_key = &"CARD_FACE_PRIEST"
 card_id = &"PRIEST"
 name_key = &"CARD_PRIEST_NAME"
-faction = 0
 wisdom_cost = 3
 ritual_progress_on_purchase = 1
 effects = Array[ExtResource("Effect")]([SubResource("Play1")])

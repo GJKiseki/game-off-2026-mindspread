@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AssistantData" format=3 uid="uid://ce7f62fu4qhs1"]
+
+[ext_resource type="Script" uid="uid://bsd5hv6sb1r02" path="res://scripts/data/assistant_data.gd" id="1"]
+[ext_resource type="Script" uid="uid://j3d65yo68bsc" path="res://scripts/data/effect_data.gd" id="2"]
+[ext_resource type="Texture2D" uid="uid://cfr4ll8knlq7m" path="res://assets/art/card/investigator_illustration/目击者.jpg" id="Art"]
+
+[sub_resource type="Resource" id="Reward"]
+script = ExtResource("2")
+effect_type = 6
+amount = -1
+
+[resource]
+script = ExtResource("1")
+defeat_strength_cost = 2
+defeat_effects = Array[ExtResource("2")]([SubResource("Reward")])
+card_id = &"MARKET_WITNESS"
+name_key = &"CARD_WITNESS_NAME"
+description_key = &"CARD_FACE_MARKET_WITNESS"
+art = ExtResource("Art")

@@ -2,6 +2,15 @@
 class_name PlayerCardData
 extends Resource
 
+enum CardType { UNSPECIFIED, CULTIST, MONSTER, DEEP_ONE, KNOWLEDGE }
+
+# 类型标签显示在卡牌中央。知识留场由 is_knowledge 控制。
+@export var card_type: CardType = CardType.UNSPECIFIED
+# 可选的卡面精简说明 Key，实际结算仍读取效果数组。
+@export var face_description_key: StringName
+# 单张玩家卡的效果字号（设计像素）。0 继承卡面场景的统一字号。
+@export_range(0, 110, 1) var face_effect_font_size: int = 0
+
 enum Faction { NEUTRAL, OCEAN, EARTH, SKY }
 
 # 卡牌所属派系。海洋卡计入回声触发条件。

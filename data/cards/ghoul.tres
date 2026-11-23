@@ -2,7 +2,8 @@
 
 [ext_resource type="Script" uid="uid://dxsfkapa7mxfl" path="res://scripts/data/player_card_data.gd" id="1_card"]
 [ext_resource type="Script" uid="uid://j3d65yo68bsc" path="res://scripts/data/effect_data.gd" id="2_effect"]
-[ext_resource type="Texture2D" path="res://assets/art/card/player_illustration/丘丘人.jpg" id="Art"]
+[ext_resource type="Script" uid="uid://ccpdgq2sr7fiw" path="res://scripts/data/knowledge_trigger_data.gd" id="3_4r3bg"]
+[ext_resource type="Texture2D" uid="uid://d3dpw7lklwtay" path="res://assets/art/card/player_illustration/丘丘人.jpg" id="Art"]
 
 [sub_resource type="Resource" id="Effect_ghoul_strength"]
 script = ExtResource("2_effect")
@@ -11,9 +12,11 @@ amount = 1
 
 [resource]
 script = ExtResource("1_card")
+card_type = 2
+face_description_key = &"CARD_FACE_GHOUL"
+show_purchase_cost = false
 card_id = &"GHOUL"
 name_key = &"CARD_GHOUL_NAME"
 description_key = &"CARD_GHOUL_DESC"
 effects = Array[ExtResource("2_effect")]([SubResource("Effect_ghoul_strength")])
-show_purchase_cost = false
 art = ExtResource("Art")
