@@ -353,22 +353,22 @@ unique_name_in_owner = true
 layout_mode = 2
 horizontal_alignment = 1
 
-[node name="PlayedColumn" type="VBoxContainer" parent="MarginContainer/GameLayout/TableArea" unique_id=2009824456]
+[node name="PlayedColumn" type="Control" parent="MarginContainer/GameLayout/TableArea" unique_id=2009824456]
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 186.0
-offset_top = -417.0
+offset_top = -420.0
 offset_right = -275.0
-offset_bottom = -249.0
-theme_override_constants/separation = 6
+offset_bottom = -247.0
 
 [node name="PlayedScroll" type="ScrollContainer" parent="MarginContainer/GameLayout/TableArea/PlayedColumn" unique_id=2102016210]
-custom_minimum_size = Vector2(0, 139)
-layout_mode = 2
-size_flags_vertical = 3
+unique_name_in_owner = true
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
 vertical_scroll_mode = 0
 
 [node name="PlayedCardsContainer" type="HBoxContainer" parent="MarginContainer/GameLayout/TableArea/PlayedColumn/PlayedScroll" unique_id=1448209516]
@@ -486,7 +486,7 @@ size_flags_horizontal = 3
 theme_override_constants/separation = 14
 alignment = 1
 
-[node name="Footer" type="HBoxContainer" parent="MarginContainer/GameLayout" unique_id=465190727]
+[node name="Footer" type="VBoxContainer" parent="MarginContainer/GameLayout" unique_id=465190727]
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
@@ -494,14 +494,26 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = -220.0
-offset_top = -125.0
+offset_top = -181.0
 offset_bottom = -70.0
 alignment = 2
+theme_override_constants/separation = 8
 
-[node name="AdvanceButton" type="Button" parent="MarginContainer/GameLayout/Footer" unique_id=267027321]
+[node name="PlayAllButton" type="Button" parent="MarginContainer/GameLayout/Footer"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(200, 48)
 layout_mode = 2
+size_flags_horizontal = 8
+disabled = true
+theme_override_styles/normal = SubResource("EndTurnButton")
+theme_override_styles/pressed = SubResource("EndTurnPressed")
+theme_override_styles/hover = SubResource("EndTurnHover")
+
+[node name="AdvanceButton" type="Button" parent="MarginContainer/GameLayout/Footer" unique_id=267027321]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 55)
+layout_mode = 2
+size_flags_horizontal = 8
 theme_override_styles/normal = SubResource("EndTurnButton")
 theme_override_styles/pressed = SubResource("EndTurnPressed")
 theme_override_styles/hover = SubResource("EndTurnHover")

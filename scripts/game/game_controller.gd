@@ -14,10 +14,12 @@ var _game_state: GameState
 var _turn_manager := TurnManager.new()
 var _effect_resolver := EffectResolver.new()
 var _finish_notified: bool = false
+var _playing_all_cards: bool = false
 
 
 func start_game() -> void:
 	_finish_notified = false
+	_playing_all_cards = false
 	_game_state = GameState.new()
 	_game_state.debug_log_enabled = log_gameplay and OS.is_debug_build()
 	_game_state.begin(game_rules_data)
@@ -50,14 +52,43 @@ func advance_phase() -> bool:
 
 
 func play_card(card_instance: PlayerCardInstance) -> bool:
-	if _game_state == null or _game_state.is_finished():
+	if not _play_hand_card(card_instance):
 		return false
-	if _game_state.current_phase != TurnManager.Phase.PLAYER_ACTION:
+	_emit_state()
+	return true
+
+
+func play_all_cards() -> bool:
+	if _playing_all_cards or not _can_play_hand_cards() or _game_state.hand.is_empty():
 		return false
-	if not _game_state.play_card(card_instance):
+	_playing_all_cards = true
+	_continue_playing_all_cards()
+	_emit_state()
+	return true
+
+
+func _continue_playing_all_cards() -> void:
+	if not _playing_all_cards:
+		return
+	# 手牌顺序与界面从左到右一致，抽到的牌会追加到右侧。
+	while _can_play_hand_cards() and not _game_state.hand.is_empty():
+		if not _play_hand_card(_game_state.hand[0]):
+			break
+	_playing_all_cards = _game_state.has_pending_selection()
+
+
+func _can_play_hand_cards() -> bool:
+	return (
+		_game_state != null and not _game_state.is_finished()
+		and _game_state.current_phase == TurnManager.Phase.PLAYER_ACTION
+		and not _game_state.has_pending_selection()
+	)
+
+
+func _play_hand_card(card_instance: PlayerCardInstance) -> bool:
+	if not _can_play_hand_cards() or not _game_state.play_card(card_instance):
 		return false
 	_effect_resolver.resolve_play(card_instance, _game_state)
-	_emit_state()
 	return true
 
 
@@ -96,6 +127,7 @@ func confirm_card_selection(id: int, cards: Array[PlayerCardInstance], options: 
 	if _game_state.current_phase == TurnManager.Phase.INVESTIGATOR_ACTION and not _game_state.has_pending_selection():
 		_game_state.investigation.complete_revealed_action(_game_state)
 	_resolve_automatic_phases()
+	_continue_playing_all_cards()
 	_emit_state()
 	return true
 

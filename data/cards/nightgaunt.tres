@@ -14,7 +14,6 @@ amount = 3
 script = ExtResource("Card")
 card_type = 2
 face_description_key = &"CARD_FACE_NIGHTGAUNT"
-face_effect_font_size = null
 faction = 2
 card_id = &"NIGHTGAUNT"
 name_key = &"CARD_ART_NIGHTGAUNT_NAME"

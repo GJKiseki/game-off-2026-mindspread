@@ -183,16 +183,15 @@ autowrap_mode = 3
 
 [node name="EffectBody" type="VBoxContainer" parent="Design" unique_id=1942335489]
 layout_mode = 0
-offset_left = 147.0
+offset_left = 126.0
 offset_top = 711.0
-offset_right = 670.0
-offset_bottom = 973.0
+offset_right = 681.0
+offset_bottom = 988.0
 mouse_filter = 2
 theme_override_constants/separation = 0
 alignment = 1
 script = ExtResource("6_effect_face")
-effect_font_size = 72
-effect_icon_layout = 1
+effect_font_size = 64
 effect_icon_size = 128
 
 [node name="PriceNote" type="Label" parent="Design" unique_id=657231260]

@@ -49,15 +49,17 @@ var _token := RegEx.create_from_string(
 
 
 func _refresh_if_ready() -> void:
-	if is_node_ready():
+	# 编辑器重载工具脚本时，属性 setter 可能先于卡文缓存恢复。
+	if is_node_ready() and _token != null and typeof(_description) == TYPE_STRING and typeof(_ink) == TYPE_COLOR:
 		render(_description, _ink, _font_override)
 
 
-func render(description: String, ink: Color, font_override: int = 0) -> void:
+func render(description: String, ink: Color, font_override: Variant = 0) -> void:
 	_description = description
 	_ink = ink
-	_font_override = font_override
-	_display_size = font_override if font_override > 0 else effect_font_size
+	# 旧资源可能把未指定的单卡字号保存为 null，视为继承统一字号。
+	_font_override = font_override if font_override is int and font_override > 0 else 0
+	_display_size = _font_override if _font_override > 0 else effect_font_size
 	_clear_lines()
 
 	for line in description.replace("\\n", "\n").split("\n", false):

@@ -7,14 +7,16 @@ const PLAYER_CARD_VIEW_SCENE: PackedScene = preload("res://scenes/ui/player_card
 @export_range(1.0, 3.0, 0.05) var hand_hover_zoom: float = 2.4
 ## 市场卡悬停尺寸倍率，1 为原尺寸，建议 1.25–1.65。
 @export_range(1.0, 3.0, 0.05) var market_hover_zoom: float = 1.45
+## 出牌区卡牌悬停尺寸倍率，1 为原尺寸。
+@export_range(1.0, 3.0, 0.05) var played_hover_zoom: float = 1.75
+## 无限供应区三张卡牌共用的悬停尺寸倍率，1 为原尺寸。
+@export_range(1.0, 3.0, 0.05) var neutral_hover_zoom: float = 1.65
 ## 留场调查员悬停尺寸倍率，1 为原尺寸，建议 1.35–1.75。
 @export_range(1.0, 3.0, 0.05) var investigator_hover_zoom: float = 1.65
 ## 调查行动卡与调查弃牌顶牌的悬停尺寸倍率，建议 1.35–1.75。
 @export_range(1.0, 3.0, 0.05) var action_hover_zoom: float = 1.6
 ## 右侧无限供应卡的静止高度（布局像素），宽度按 8:11 计算。
 @export_range(96.0, 162.0, 1.0) var neutral_card_height: float = 154.0
-## 打出区卡牌的高度（布局像素），宽度按 8:11 计算。
-@export_range(80.0, 135.0, 1.0) var played_card_height: float = 110.0
 
 var _hover_source: Control
 var _hover_face: Control
@@ -27,9 +29,11 @@ var _hover_bottom_aligned: bool
 @onready var draw_pile_back_label: Label = %DrawPileBackLabel
 @onready var draw_pile_count_label: Label = %DrawPileCountLabel
 @onready var played_cards_container: HBoxContainer = %PlayedCardsContainer
+@onready var played_scroll: ScrollContainer = %PlayedScroll
 @onready var discard_pile_back_label: Label = %DiscardPileBackLabel
 @onready var discard_pile_count_label: Label = %DiscardPileCountLabel
 @onready var hand_cards_container: Container = %HandCardsContainer
+@onready var play_all_button: Button = %PlayAllButton
 @onready var advance_button: Button = %AdvanceButton
 @onready var back_button: Button = %BackButton
 @onready var game_controller: GameController = %GameController
@@ -40,6 +44,7 @@ func _ready() -> void:
 	_refresh_static_text()
 	%InvestigationPanel.configure_hover(_bind_card_hover, investigator_hover_zoom, action_hover_zoom)
 	game_controller.state_changed.connect(_on_game_state_changed)
+	play_all_button.pressed.connect(_on_play_all_button_pressed)
 	advance_button.pressed.connect(_on_advance_button_pressed)
 	back_button.pressed.connect(_on_back_button_pressed)
 	%InvestigationPanel.defeat_requested.connect(_on_defeat_investigator_requested)
@@ -47,6 +52,7 @@ func _ready() -> void:
 	%ResultPanel.menu_requested.connect(_on_back_button_pressed)
 	%CardSelectionPanel.confirmed.connect(_on_card_selection_confirmed)
 	%MarketBackdrop.resized.connect(_resize_market_cards)
+	played_scroll.get_parent_control().resized.connect(_resize_played_cards)
 	game_controller.start_game()
 
 
@@ -62,6 +68,7 @@ func _notification(what: int) -> void:
 func _refresh_static_text() -> void:
 	draw_pile_back_label.text = tr("UI_CARD_BACK")
 	discard_pile_back_label.text = tr("UI_CARD_BACK")
+	play_all_button.text = tr("UI_PLAY_ALL_CARDS")
 	advance_button.text = tr("UI_END_TURN")
 	back_button.text = tr("UI_BACK_TO_MENU")
 	%InvestigationTitle.text = tr("UI_INVESTIGATION_PROGRESS")
@@ -88,9 +95,11 @@ func _on_game_state_changed(snapshot: Dictionary, rebuild_cards: bool = true) ->
 	if rebuild_cards:
 		_refresh_card_row(hand_cards_container, snapshot["hand"], can_act)
 		_refresh_card_row(played_cards_container, snapshot["played_cards"], false)
+		_resize_played_cards()
 	_refresh_market(snapshot, rebuild_cards)
 	%ResultPanel.refresh(snapshot)
 	var selection: Dictionary = snapshot["pending_selection"]
+	play_all_button.disabled = not can_act or snapshot["hand"].is_empty() or not selection.is_empty()
 	%CardSelectionPanel.refresh(selection)
 	var blocked: bool = snapshot["is_game_over"] or not selection.is_empty()
 	if blocked:
@@ -109,18 +118,21 @@ func _refresh_card_row(
 	for card_instance in cards:
 		var card_view := PLAYER_CARD_VIEW_SCENE.instantiate() as PlayerCardView
 		var is_hand := container == hand_cards_container
-		var height: float = hand_cards_container.card_height if is_hand else played_card_height
-		card_view.custom_minimum_size = _card_size(height)
+		if is_hand:
+			card_view.custom_minimum_size = _card_size(hand_cards_container.card_height)
 		container.add_child(card_view)
 		card_view.setup(card_instance, can_play)
-		if is_hand:
-			_bind_card_hover(card_view, card_view.make_card_preview, hand_hover_zoom, true)
+		_bind_card_hover(card_view, card_view.make_card_preview, hand_hover_zoom if is_hand else played_hover_zoom, is_hand)
 		if can_play:
 			card_view.selected.connect(_on_card_selected)
 
 
 func _on_card_selected(card_instance: PlayerCardInstance) -> void:
 	game_controller.play_card(card_instance)
+
+
+func _on_play_all_button_pressed() -> void:
+	game_controller.play_all_cards()
 
 
 func _on_advance_button_pressed() -> void:
@@ -139,7 +151,7 @@ func _refresh_market(snapshot: Dictionary, rebuild_cards: bool) -> void:
 	if not rebuild_cards:
 		return
 	var quotes: Array = snapshot["market"]["quotes"]
-	_render_offers(%MarketCards, snapshot["market"]["slots"], quotes, 0, %MarketBackdrop.size.y)
+	_render_offers(%MarketCards, snapshot["market"]["slots"], quotes, 0, %MarketBackdrop.size.y, market_hover_zoom)
 	var repeatable: Array = snapshot["market"]["repeatable_slots"]
 	var witness: AssistantInstance = snapshot["market"]["repeatable_investigator"]
 	%NeutralSupply.visible = not repeatable.is_empty() or witness != null
@@ -153,11 +165,11 @@ func _refresh_market(snapshot: Dictionary, rebuild_cards: bool) -> void:
 		var can_act: bool = not snapshot["is_game_over"] and snapshot["current_phase"] == TurnManager.Phase.PLAYER_ACTION
 		view.setup(witness, snapshot["strength"], can_act)
 		view.defeat_requested.connect(_on_defeat_investigator_requested)
-		_bind_card_hover(view.card_button, view.card_face.make_card_preview, investigator_hover_zoom)
-	_render_offers(%NeutralCards, repeatable, snapshot["market"]["repeatable_quotes"], quotes.size(), neutral_card_height)
+		_bind_card_hover(view.card_button, view.card_face.make_card_preview, neutral_hover_zoom)
+	_render_offers(%NeutralCards, repeatable, snapshot["market"]["repeatable_quotes"], quotes.size(), neutral_card_height, neutral_hover_zoom)
 
 
-func _render_offers(row: BoxContainer, slots: Array, quotes: Array, offset: int, height: float) -> void:
+func _render_offers(row: BoxContainer, slots: Array, quotes: Array, offset: int, height: float, zoom: float) -> void:
 	for child in row.get_children():
 		row.remove_child(child)
 		child.queue_free()
@@ -177,8 +189,23 @@ func _render_offers(row: BoxContainer, slots: Array, quotes: Array, offset: int,
 			view.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		row.add_child(view)
 		view.setup(card, quotes[index]["can_buy"], quotes[index])
-		_bind_card_hover(view, view.make_card_preview, market_hover_zoom)
+		_bind_card_hover(view, view.make_card_preview, zoom)
 		view.selected.connect(_on_market_selected.bind(offset + index))
+
+
+func _resize_played_cards() -> void:
+	var count := played_cards_container.get_child_count()
+	var area_size := played_scroll.get_parent_control().size
+	var height := area_size.y
+	var gap := played_cards_container.get_theme_constant(&"separation")
+	var full_width := _card_size(height).x * count + gap * maxi(count - 1, 0)
+	var needs_scroll := full_width > area_size.x
+	played_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_ALWAYS if needs_scroll else ScrollContainer.SCROLL_MODE_AUTO
+	# 横向牌列超出区域时，为滚动条留高，避免卡牌底部被裁切。
+	if needs_scroll:
+		height = maxf(0.0, height - played_scroll.get_h_scroll_bar().get_combined_minimum_size().y)
+	for card in played_cards_container.get_children():
+		card.custom_minimum_size = _card_size(height)
 
 
 func _resize_market_cards() -> void:
