@@ -218,3 +218,4 @@ CARD_FACE_SKY_DRAW_KNOWLEDGE,"Each turn, if you have at least 3 Knowledge cards,
 CARD_FACE_NECRONOMICON,"Each turn, +2 Wisdom or +3 Ritual progress.",每回合，+2智慧或+3仪式进度
 CARD_FACE_SKY_RITUAL_KNOWLEDGE,"Each turn, +1 progress per Knowledge card you have.",每回合每拥有1张知识，+1进度
 CARD_FACE_MARKET_WITNESS,-1 Investigation progress.,-1调查进度
+UI_KNOWLEDGE_ZONE,Knowledge,知识区

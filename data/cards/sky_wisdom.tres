@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="PlayerCardData" format=3 uid="uid://cyl6safwt8y02"]
 
 [ext_resource type="Script" uid="uid://ccpdgq2sr7fiw" path="res://scripts/data/knowledge_trigger_data.gd" id="2_o1c0a"]
+[ext_resource type="Texture2D" uid="uid://dlj77rrciqowv" path="res://assets/art/card/player_illustration/画家.jpg" id="Art"]
 [ext_resource type="Script" uid="uid://dxsfkapa7mxfl" path="res://scripts/data/player_card_data.gd" id="Card"]
 [ext_resource type="Script" uid="uid://j3d65yo68bsc" path="res://scripts/data/effect_data.gd" id="Effect"]
-[ext_resource type="Texture2D" path="res://assets/art/card/player_illustration/画家.jpg" id="Art"]
 
 [sub_resource type="Resource" id="Play1"]
 script = ExtResource("Effect")

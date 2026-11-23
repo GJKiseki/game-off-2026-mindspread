@@ -2,6 +2,22 @@ extends Control
 
 const ASSISTANT_VIEW := preload("res://scenes/ui/assistant_view.tscn")
 const PLAYER_CARD_VIEW_SCENE: PackedScene = preload("res://scenes/ui/player_card_view.tscn")
+const CARD_ROW_SCROLL = preload("res://scripts/game/card_row_scroll.gd")
+
+enum ResourceDisplay { OVERLAY, ICON_THEN_NUMBER, NUMBER_THEN_ICON }
+
+## 玩家资源的排版方式：叠放、图标在前或数字在前。
+@export var player_resource_display: ResourceDisplay = ResourceDisplay.ICON_THEN_NUMBER:
+	set(value):
+		player_resource_display = value
+		if is_node_ready():
+			_refresh_resource_display()
+## 玩家资源图标的边长（布局像素），不影响数字字号。
+@export_range(16, 80, 1) var player_resource_icon_size: int = 60:
+	set(value):
+		player_resource_icon_size = value
+		if is_node_ready():
+			_refresh_resource_display()
 
 ## 手牌悬停尺寸倍率，1 为原尺寸，建议 2.0–2.6。
 @export_range(1.0, 3.0, 0.05) var hand_hover_zoom: float = 2.4
@@ -29,7 +45,9 @@ var _hover_bottom_aligned: bool
 @onready var draw_pile_back_label: Label = %DrawPileBackLabel
 @onready var draw_pile_count_label: Label = %DrawPileCountLabel
 @onready var played_cards_container: HBoxContainer = %PlayedCardsContainer
-@onready var played_scroll: ScrollContainer = %PlayedScroll
+@onready var played_scroll: CARD_ROW_SCROLL = %PlayedScroll
+@onready var knowledge_cards_container: HBoxContainer = %KnowledgeCardsContainer
+@onready var knowledge_scroll: CARD_ROW_SCROLL = %KnowledgeScroll
 @onready var discard_pile_back_label: Label = %DiscardPileBackLabel
 @onready var discard_pile_count_label: Label = %DiscardPileCountLabel
 @onready var hand_cards_container: Container = %HandCardsContainer
@@ -41,6 +59,7 @@ var _hover_bottom_aligned: bool
 
 func _ready() -> void:
 	set_process(false)
+	_refresh_resource_display()
 	_refresh_static_text()
 	%InvestigationPanel.configure_hover(_bind_card_hover, investigator_hover_zoom, action_hover_zoom)
 	game_controller.state_changed.connect(_on_game_state_changed)
@@ -52,7 +71,10 @@ func _ready() -> void:
 	%ResultPanel.menu_requested.connect(_on_back_button_pressed)
 	%CardSelectionPanel.confirmed.connect(_on_card_selection_confirmed)
 	%MarketBackdrop.resized.connect(_resize_market_cards)
-	played_scroll.get_parent_control().resized.connect(_resize_played_cards)
+	played_scroll.get_parent_control().resized.connect(_resize_played_zone.bind(played_scroll, played_cards_container))
+	knowledge_scroll.get_parent_control().resized.connect(_resize_played_zone.bind(knowledge_scroll, knowledge_cards_container))
+	played_scroll.drag_started.connect(_clear_card_hover)
+	knowledge_scroll.drag_started.connect(_clear_card_hover)
 	game_controller.start_game()
 
 
@@ -89,13 +111,12 @@ func _on_game_state_changed(snapshot: Dictionary, rebuild_cards: bool = true) ->
 	%InvestigationPanel.refresh(investigation, snapshot["strength"], can_act, rebuild_cards)
 	draw_pile_count_label.text = tr("UI_DRAW_PILE_COUNT") % snapshot["draw_pile_count"]
 	discard_pile_count_label.text = tr("UI_DISCARD_PILE_COUNT") % snapshot["discard_pile_count"]
-	wisdom_label.text = tr("UI_WISDOM_COUNT") % snapshot["wisdom"]
-	strength_label.text = tr("UI_STRENGTH_COUNT") % snapshot["strength"]
+	wisdom_label.text = str(snapshot["wisdom"])
+	strength_label.text = str(snapshot["strength"])
 	advance_button.disabled = snapshot["is_game_over"] or snapshot["current_phase"] != TurnManager.Phase.PLAYER_ACTION
 	if rebuild_cards:
 		_refresh_card_row(hand_cards_container, snapshot["hand"], can_act)
-		_refresh_card_row(played_cards_container, snapshot["played_cards"], false)
-		_resize_played_cards()
+		_refresh_played_zones(snapshot["played_cards"])
 	_refresh_market(snapshot, rebuild_cards)
 	%ResultPanel.refresh(snapshot)
 	var selection: Dictionary = snapshot["pending_selection"]
@@ -105,6 +126,25 @@ func _on_game_state_changed(snapshot: Dictionary, rebuild_cards: bool = true) ->
 	if blocked:
 		_clear_card_hover()
 	$MarginContainer.process_mode = Node.PROCESS_MODE_DISABLED if blocked else Node.PROCESS_MODE_INHERIT
+
+
+func _refresh_resource_display() -> void:
+	_layout_resource(%WisdomIcon, wisdom_label, %WisdomResource, %WisdomInline)
+	_layout_resource(%StrengthIcon, strength_label, %StrengthResource, %StrengthInline)
+
+
+func _layout_resource(icon: TextureRect, amount: Label, overlay: CenterContainer, inline_row: HBoxContainer) -> void:
+	var is_overlay := player_resource_display == ResourceDisplay.OVERLAY
+	var container: Control = overlay if is_overlay else inline_row
+	icon.custom_minimum_size = Vector2.ONE * player_resource_icon_size
+	if icon.get_parent() != container:
+		icon.reparent(container, false)
+		amount.reparent(container, false)
+	inline_row.visible = not is_overlay
+	var first: Control = amount if player_resource_display == ResourceDisplay.NUMBER_THEN_ICON else icon
+	container.move_child(first, 0)
+	amount.add_theme_color_override(&"font_outline_color", Color(0.1, 0.08, 0.08))
+	amount.add_theme_constant_override(&"outline_size", 6 if is_overlay else 0)
 
 
 func _refresh_card_row(
@@ -122,6 +162,8 @@ func _refresh_card_row(
 			card_view.custom_minimum_size = _card_size(hand_cards_container.card_height)
 		container.add_child(card_view)
 		card_view.setup(card_instance, can_play)
+		if not is_hand:
+			card_view.mouse_filter = Control.MOUSE_FILTER_PASS
 		_bind_card_hover(card_view, card_view.make_card_preview, hand_hover_zoom if is_hand else played_hover_zoom, is_hand)
 		if can_play:
 			card_view.selected.connect(_on_card_selected)
@@ -193,18 +235,43 @@ func _render_offers(row: BoxContainer, slots: Array, quotes: Array, offset: int,
 		view.selected.connect(_on_market_selected.bind(offset + index))
 
 
-func _resize_played_cards() -> void:
-	var count := played_cards_container.get_child_count()
-	var area_size := played_scroll.get_parent_control().size
+func _refresh_played_zones(cards: Array) -> void:
+	var played: Array[PlayerCardInstance] = []
+	var knowledge: Array[PlayerCardInstance] = []
+	for card: PlayerCardInstance in cards:
+		if card.card_data != null and card.card_data.is_knowledge:
+			knowledge.append(card)
+		else:
+			played.append(card)
+	_refresh_played_zone(played_scroll, played_cards_container, played)
+	_refresh_played_zone(knowledge_scroll, knowledge_cards_container, knowledge)
+	%KnowledgeEmpty.visible = knowledge.is_empty()
+
+
+func _refresh_played_zone(scroll: CARD_ROW_SCROLL, row: HBoxContainer, cards: Array[PlayerCardInstance]) -> void:
+	var displayed: Array[PlayerCardInstance] = []
+	for view: PlayerCardView in row.get_children():
+		displayed.append(view._card_instance)
+	if displayed == cards:
+		return
+	_refresh_card_row(row, cards, false)
+	_resize_played_zone(scroll, row)
+	if cards.any(func(card): return not displayed.has(card)):
+		scroll.reveal_latest()
+
+
+func _resize_played_zone(scroll: CARD_ROW_SCROLL, row: HBoxContainer) -> void:
+	var count := row.get_child_count()
+	var area_size := scroll.get_parent_control().size
 	var height := area_size.y
-	var gap := played_cards_container.get_theme_constant(&"separation")
+	var gap := row.get_theme_constant(&"separation")
 	var full_width := _card_size(height).x * count + gap * maxi(count - 1, 0)
 	var needs_scroll := full_width > area_size.x
-	played_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_ALWAYS if needs_scroll else ScrollContainer.SCROLL_MODE_AUTO
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_ALWAYS if needs_scroll else ScrollContainer.SCROLL_MODE_AUTO
 	# 横向牌列超出区域时，为滚动条留高，避免卡牌底部被裁切。
 	if needs_scroll:
-		height = maxf(0.0, height - played_scroll.get_h_scroll_bar().get_combined_minimum_size().y)
-	for card in played_cards_container.get_children():
+		height = maxf(0.0, height - scroll.get_h_scroll_bar().get_combined_minimum_size().y)
+	for card in row.get_children():
 		card.custom_minimum_size = _card_size(height)
 
 
@@ -244,7 +311,7 @@ func _bind_card_hover(source: Control, make_preview: Callable, zoom: float, bott
 
 func _show_card_hover(source: Control, make_preview: Callable, zoom: float, bottom_aligned: bool) -> void:
 	_clear_card_hover()
-	if zoom <= 1.0 or not source.can_process():
+	if zoom <= 1.0 or not source.can_process() or played_scroll.dragging or knowledge_scroll.dragging:
 		return
 	var preview := make_preview.call() as Control
 	if preview == null:
