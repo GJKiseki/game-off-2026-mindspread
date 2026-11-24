@@ -41,13 +41,12 @@ const DESIGN_SIZE := Vector2(800, 1100)
 		preview_investigator = value
 		if is_node_ready() and Engine.is_editor_hint():
 			_refresh_preview()
-# 编辑器预览的整卡尺寸（像素）；建议 800×1100 原尺寸或 400×550 半尺寸，均需为正数。
+# 单独打开卡面场景时的整卡预览尺寸（像素），如 800×1100 或 400×550；嵌入实例由父场景布局决定。
 @export var preview_size: Vector2 = Vector2(800, 1100):
 	set(value):
 		preview_size = Vector2(maxf(value.x, 1.0), maxf(value.y, 1.0))
-		if is_node_ready() and Engine.is_editor_hint():
-			size = preview_size
-			_layout_face()
+		if is_node_ready():
+			_apply_preview_size()
 
 # 编辑器预览语言：简体中文或英文；仅影响预览，不更改游戏语言设置。
 @export_enum("zh_CN", "en") var preview_language: String = "zh_CN"
@@ -61,10 +60,16 @@ func _ready() -> void:
 	if not resized.is_connected(_layout_face):
 		resized.connect(_layout_face)
 	if Engine.is_editor_hint():
-		size = preview_size
+		# 等编辑器完成场景切换并设置当前场景根节点。
+		_apply_preview_size.call_deferred()
 		_refresh_preview()
 	_layout_face()
 	set_process(Engine.is_editor_hint())
+
+func _apply_preview_size() -> void:
+	# 嵌入的卡面由父场景排版；预览尺寸只应用到当前编辑的独立卡面。
+	if Engine.is_editor_hint() and is_inside_tree() and get_tree().edited_scene_root == self:
+		size = preview_size
 
 func _process(_delta: float) -> void:
 	# Inspector 内修改资源字段也实时更新；只更新内容，不覆盖手工调整的节点位置和大小。

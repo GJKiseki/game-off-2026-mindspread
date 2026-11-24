@@ -8,12 +8,12 @@ var _slots: Array[Control]
 
 func configure_hover(binder: Callable, investigator_zoom: float, action_zoom: float) -> void:
 	_slots.assign([$LeftInvestigatorSlot, $RightInvestigatorSlot])
-	for front in [$Piles/Reveal/Card, $Piles/Discard/Card]:
+	for front in [$Piles/Reveal/Card/ArtCardFace, $Piles/Discard/Card/ArtCardFace]:
 		front.mouse_filter = Control.MOUSE_FILTER_STOP
 		binder.call(front, front.make_card_preview, action_zoom)
 	for index in range(_slots.size()):
 		var button := _slots[index].get_node("Card") as Button
-		var face := button.get_node("ArtCardFace")
+		var face := button.get_node("FaceLayout/ArtCardFace")
 		button.pressed.connect(_on_defeat_pressed.bind(index))
 		binder.call(button, face.make_card_preview, investigator_zoom)
 
@@ -43,7 +43,7 @@ func _refresh_slot(slot: Control, investigator: AssistantInstance, strength: int
 	button.visible = investigator != null
 	button.disabled = not can_act or investigator == null or investigator.defeated or strength < investigator.card_data.defeat_strength_cost
 	if investigator != null:
-		button.get_node("ArtCardFace").setup_investigation(investigator.card_data)
+		button.get_node("FaceLayout/ArtCardFace").setup_investigation(investigator.card_data)
 
 
 func _on_defeat_pressed(index: int) -> void:
@@ -51,7 +51,7 @@ func _on_defeat_pressed(index: int) -> void:
 		defeat_requested.emit(_investigators[index])
 
 
-func _set_front(front: Control, card: InvestigationCardInstance) -> void:
-	front.visible = card != null
+func _set_front(card_layout: Control, card: InvestigationCardInstance) -> void:
+	card_layout.visible = card != null
 	if card != null:
-		front.setup_investigation(card.card_data)
+		card_layout.get_node("ArtCardFace").setup_investigation(card.card_data)
