@@ -41,14 +41,17 @@ func advance_phase() -> bool:
 	_game_state.discard_hand_and_played_cards()
 	_game_state.clear_turn_resources()
 	_game_state.increase_investigation_at_discard()
-	if _game_state.is_finished():
-		_emit_state()
-		return true
+	_game_state.after_selection(_game_state.investigation.resolve_round_end.bind(_effect_resolver))
+	_game_state.after_selection(_start_next_turn)
+	_emit_state()
+	return true
+
+
+func _start_next_turn(state: GameState) -> void:
+	state.market.clear_turn_surcharge()
 	_game_state.turn_number += 1
 	_enter_phase(TurnManager.Phase.DRAW)
 	_resolve_automatic_phases()
-	_emit_state()
-	return true
 
 
 func play_card(card_instance: PlayerCardInstance) -> bool:

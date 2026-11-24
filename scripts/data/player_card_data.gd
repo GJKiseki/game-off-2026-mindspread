@@ -2,7 +2,7 @@
 class_name PlayerCardData
 extends Resource
 
-enum CardType { UNSPECIFIED, CULTIST, MONSTER, DEEP_ONE, KNOWLEDGE }
+enum CardType { UNSPECIFIED, CULTIST, MONSTER, DEEP_ONE, KNOWLEDGE, INVESTIGATOR }
 
 # 类型标签显示在卡牌中央。知识留场由 is_knowledge 控制。
 @export var card_type: CardType = CardType.UNSPECIFIED
@@ -19,6 +19,8 @@ enum Faction { NEUTRAL, OCEAN, EARTH, SKY }
 @export var is_knowledge: bool = false
 # 初始卡等无需标购买费用的卡牌可关闭左上角标价。
 @export var show_purchase_cost: bool = true
+# 勾选后，打出并结算效果的这张牌会从本局移除。
+@export var sacrifice_after_play: bool = false
 # 回声结算时依序执行的效果，每个实体每回合最多一次。
 @export var echo_effects: Array[EffectData] = []
 # 购入时依序执行的效果，完成后结算购买仪式点数。

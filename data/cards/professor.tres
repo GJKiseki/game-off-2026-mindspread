@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="AssistantData" format=3 uid="uid://0gto3607ixfg"]
+
+[ext_resource type="Script" uid="uid://bsd5hv6sb1r02" path="res://scripts/data/assistant_data.gd" id="Card"]
+[ext_resource type="Script" uid="uid://j3d65yo68bsc" path="res://scripts/data/effect_data.gd" id="Effect"]
+
+[sub_resource type="Resource" id="Reward"]
+script = ExtResource("Effect")
+effect_type = 6
+amount = -2
+
+[sub_resource type="Resource" id="Effect1"]
+script = ExtResource("Effect")
+effect_type = 6
+amount = 2
+
+[sub_resource type="Resource" id="Effect2"]
+script = ExtResource("Effect")
+effect_type = 16
+amount = 1
+
+[resource]
+script = ExtResource("Card")
+defeat_strength_cost = 4
+defeat_effects = Array[ExtResource("Effect")]([SubResource("Reward")])
+end_of_turn_effects = Array[ExtResource("Effect")]([SubResource("Effect1"), SubResource("Effect2")])
+card_id = &"PROFESSOR"
+name_key = &"CARD_PROFESSOR_NAME"
+description_key = &"CARD_PROFESSOR_DESCRIPTION"

@@ -6,6 +6,8 @@ var slots: Array[PlayerCardInstance] = []
 var repeatable_investigator: AssistantInstance
 var repeatable_slots: Array[PlayerCardInstance] = []
 var supply: Array[PlayerCardInstance] = []
+var turn_surcharge: int = 0
+var turn_surcharge_name_key: StringName
 
 
 func begin(slot_count: int, pool: MarketPoolData) -> void:
@@ -13,6 +15,7 @@ func begin(slot_count: int, pool: MarketPoolData) -> void:
 	supply.clear()
 	repeatable_slots.clear()
 	repeatable_investigator = null
+	clear_turn_surcharge()
 	slots.resize(maxi(slot_count, 0))
 	if pool == null:
 		return
@@ -62,3 +65,8 @@ func replace_offer(index: int) -> void:
 
 func make_snapshot() -> Dictionary:
 	return {"slots": slots.duplicate(), "repeatable_slots": repeatable_slots.duplicate(), "repeatable_investigator": repeatable_investigator, "supply_count": supply.size()}
+
+
+func clear_turn_surcharge() -> void:
+	turn_surcharge = 0
+	turn_surcharge_name_key = &""

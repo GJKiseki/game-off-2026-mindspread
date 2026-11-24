@@ -170,6 +170,16 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
+[node name="ActionTextBacking" type="ColorRect" parent="Design" unique_id=1713825660]
+visible = false
+layout_mode = 0
+offset_left = 95.0
+offset_top = 620.0
+offset_right = 705.0
+offset_bottom = 1005.0
+mouse_filter = 2
+color = Color(0.025, 0.047, 0.082, 0.88)
+
 [node name="Kind" type="Label" parent="Design" unique_id=1369834649]
 layout_mode = 0
 offset_left = 270.0

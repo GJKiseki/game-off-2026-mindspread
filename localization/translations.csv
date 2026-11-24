@@ -110,15 +110,15 @@ UI_INVESTIGATION_DRAW_COUNT,Investigation deck: %d,调查牌库：%d 张
 UI_INVESTIGATION_DISCARD_COUNT,Investigation discard: %d,调查弃牌堆：%d 张
 CARD_PRIEST_NAME,Priest,祭司
 CARD_GANGSTER_NAME,Gangster,黑帮
-CARD_OCEAN_DRAW_NAME,1,1
-CARD_OCEAN_FILTER_NAME,1,1
+CARD_OCEAN_DRAW_NAME,Star-Spawn Hatchling,星之眷族的幼崽
+CARD_OCEAN_FILTER_NAME,Deep One Priest,深潜者祭司
 CARD_DEEP_ONE_FISHER_NAME,Deep One Fisher,深潜者渔夫
 CARD_LIGHTHOUSE_KEEPER_NAME,Lighthouse Keeper,守塔人
 CARD_CAPTAIN_NAME,Captain,船长
-CARD_OCEAN_DEEP_DRAW_NAME,1,1
-CARD_OCEAN_ECHO_KNOWLEDGE_NAME,1,1
-CARD_OCEAN_TIDAL_KNOWLEDGE_NAME,1,1
-CARD_EARTH_SUPPLY_NAME,1,1
+CARD_OCEAN_DEEP_DRAW_NAME,Dagon,达贡
+CARD_OCEAN_ECHO_KNOWLEDGE_NAME,Zanthu Tablets,赞苏石板
+CARD_OCEAN_TIDAL_KNOWLEDGE_NAME,Cthäat Aquadingen,海族克萨特
+CARD_EARTH_SUPPLY_NAME,Gravedigger,掘墓人
 CARD_SURGEON_NAME,Surgeon,外科医生
 CARD_FLESH_GHOUL_NAME,Ghoul,食尸鬼
 CARD_MI_GO_NAME,Mi-Go,米戈
@@ -126,15 +126,15 @@ CARD_GOAT_TENTACLE_NAME,Black Goat Tentacle,黑山羊的触手
 CARD_MI_GO_EXPERIMENT_NAME,Mi-Go Experiment,米戈的实验体
 CARD_BRAIN_IN_JAR_NAME,Brain in a Jar,缸中之脑
 CARD_EARTH_SACRIFICE_KNOWLEDGE_NAME,Cultes des Goules,尸食教典仪
-CARD_SKY_OMEN_NAME,1,1
-CARD_SKY_PURCHASE_KNOWLEDGE_NAME,1,1
-CARD_SKY_STUDY_KNOWLEDGE_NAME,1,1
-CARD_SKY_RECALL_NAME,1,1
-CARD_SKY_COPY_NAME,1,1
+CARD_SKY_OMEN_NAME,Recluse,潜修者
+CARD_SKY_PURCHASE_KNOWLEDGE_NAME,Nameless Ritual Book,无名祭祀书
+CARD_SKY_STUDY_KNOWLEDGE_NAME,Key of Solomon,所罗门之钥
+CARD_SKY_RECALL_NAME,Musician,音乐家
+CARD_SKY_COPY_NAME,Dimensional Devourer,空间食魔
 CARD_SKY_WISDOM_NAME,Painter,画家
-CARD_SKY_DRAW_KNOWLEDGE_NAME,1,1
+CARD_SKY_DRAW_KNOWLEDGE_NAME,Truth of Magic,魔法真理
 CARD_NECRONOMICON_NAME,Necronomicon,死灵之书
-CARD_SKY_RITUAL_KNOWLEDGE_NAME,1,1
+CARD_SKY_RITUAL_KNOWLEDGE_NAME,The King in Yellow,黄衣之王
 CARD_EFFECT_SACRIFICE,Sacrifice {amount} from hand.,从手牌献祭{amount}张。
 CARD_EFFECT_OPTIONAL_SACRIFICE,You may sacrifice {amount} from hand.,可从手牌献祭{amount}张。
 CARD_EFFECT_TOPDECK,Put {amount} discarded Knowledge on top of your deck.,将弃牌堆的{amount}张知识放到牌库顶。
@@ -211,11 +211,38 @@ CARD_FACE_EARTH_SACRIFICE_KNOWLEDGE,"Sacrifice 1 card each turn.\nOn your first 
 CARD_FACE_SKY_OMEN,+1 Wisdom. +1 progress.,+1智慧\n+1进度
 CARD_FACE_SKY_PURCHASE_KNOWLEDGE,"On your first purchase each turn, +1 Ritual progress.",每回合第1次\n获得卡牌时，+1仪式进度
 CARD_FACE_SKY_STUDY_KNOWLEDGE,"The first time you play Knowledge each turn, draw 1 card.",每回合第1次\n打出知识时，抽1张牌。
-CARD_FACE_SKY_RECALL,+2 Wisdom.\nPut 1 Knowledge from your\ndiscard pile on top of your deck.,+2智慧。\n将1张知识从弃牌区放到卡组顶。
+CARD_FACE_SKY_RECALL,+2 Wisdom.\nPut 1 card from your discard pile on top of your deck.,+2智慧。\n将1张卡牌从弃牌区放到卡组顶。
 CARD_FACE_SKY_COPY,Copy the effects of 1 card in play.,复制出牌区的1张卡牌的效果。
 CARD_FACE_SKY_WISDOM,+3 Wisdom.,+3智慧
 CARD_FACE_SKY_DRAW_KNOWLEDGE,"Each turn, if you have at least 3 Knowledge cards, draw 1 card.",每回合如果你\n拥有3张以上的知识，抽1张牌。
 CARD_FACE_NECRONOMICON,"Each turn, +2 Wisdom or +3 Ritual progress.",每回合，+2智慧或+3仪式进度
 CARD_FACE_SKY_RITUAL_KNOWLEDGE,"Each turn, +1 progress per Knowledge card you have.",每回合每拥有1张知识，+1进度
 CARD_FACE_MARKET_WITNESS,-1 Investigation progress.,-1调查进度
+CARD_PATROL_OFFICER_NAME,Patrol Officer,巡警
+CARD_PATROL_OFFICER_DESCRIPTION,The center market card costs 1 more Wisdom.,中央的卡牌获得费用+1
+CARD_REPORTER_NAME,Reporter,记者
+CARD_REPORTER_DESCRIPTION,Investigate: +3 Investigation progress.,调查：+3调查进度
+CARD_PROFESSOR_NAME,Professor,教授
+CARD_PROFESSOR_DESCRIPTION,Investigate: +2 Investigation progress. The player discards 1 Knowledge card.,调查：+2调查进度。玩家丢弃1张知识。
+CARD_PATROL_SQUAD_NAME,Patrol Squad,巡逻小队
+CARD_PATROL_SQUAD_DESCRIPTION,Market cards beside the center slot cost 1 more Wisdom.,相邻的卡牌获得费用+1
+CARD_AGENT_SQUAD_NAME,Agent Squad,特工小队
+CARD_AGENT_SQUAD_DESCRIPTION,Investigate: Add 1 Exposed Trail to the player's discard pile.,调查：将1张“暴露行踪”加入到玩家的弃牌区中
+CARD_POLICE_CHIEF_NAME,Police Chief,警长
+CARD_POLICE_CHIEF_DESCRIPTION,Investigate: +3 Investigation progress. Add 1 Exposed Trail to the player's deck.,调查：+3调查进度。将1张“暴露行踪”加入到玩家的卡组中。
+CARD_ON_SITE_INVESTIGATION_NAME,On-site Investigation,现场调查
+CARD_ON_SITE_INVESTIGATION_DESCRIPTION,+1 Investigation progress. +2 Investigation progress per investigator in play.,+1调查进度。场上每有1张调查员，+2调查进度
+CARD_TRACK_ANOMALY_NAME,Track the Anomaly,追踪异变
+CARD_TRACK_ANOMALY_DESCRIPTION,"+2 Investigation progress. If Ritual progress exceeds Investigation progress, +2 Investigation progress.",+2调查进度。如果仪式进度高于调查进度，+2调查进度。
+CARD_RAID_NAME,Raid,突袭
+CARD_RAID_DESCRIPTION,"Discard 1 card, plus 1 for each investigator in play.",弃1张牌。场上每有1张调查员，弃1张牌。
+CARD_INVESTIGATOR_RALLY_NAME,Investigator Rally,调查员集结
+CARD_INVESTIGATOR_RALLY_DESCRIPTION,Put 1 investigator into play.,将1张调查员放入场中。
+CARD_CURFEW_NAME,Curfew,宵禁
+CARD_CURFEW_DESCRIPTION,All market cards cost 1 more Wisdom this turn.,本回合内，所有卡牌的获得费用+1。
+CARD_EXPOSED_TRAIL_NAME,Exposed Trail,暴露行踪
+CARD_EXPOSED_TRAIL_DESCRIPTION,+1 Investigation progress. Sacrifice this card after playing it.,+1调查进度。打出后献祭本卡。
+CARD_EFFECT_TOPDECK_DISCARDED_CARD,Put {amount} card(s) from your discard pile on top of your deck.,将弃牌堆的{amount}张卡牌放到牌库顶。
+UI_SELECT_TOPDECK_DISCARDED_CARD,Choose %d card(s) from your discard pile to put on top of your deck.,选择%d张弃牌堆中的卡牌放到牌库顶。
+CARD_MARKET_WITNESS_DESCRIPTION,None,无
 UI_KNOWLEDGE_ZONE,Knowledge,知识区

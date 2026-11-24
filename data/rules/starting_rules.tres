@@ -5,13 +5,15 @@
 [ext_resource type="Resource" path="res://data/decks/starting_ghouls_entry.tres" id="3_ghouls"]
 [ext_resource type="Script" uid="uid://bcr0ggryaaxdn" path="res://scripts/data/player_deck_entry_data.gd" id="4_entry"]
 [ext_resource type="Resource" uid="uid://dl7huwm3xd64g" path="res://data/markets/slice_market_pool.tres" id="7_market"]
+[ext_resource type="Resource" path="res://data/decks/designed_investigation_deck.tres" id="8_investigation"]
 
 [resource]
 script = ExtResource("1_rules")
 initial_player_deck = Array[ExtResource("4_entry")]([ExtResource("2_devotees"), ExtResource("3_ghouls")])
+investigation_deck = ExtResource("8_investigation")
 player_draw_count = 10
 market_slot_count = 5
 market_pool = ExtResource("7_market")
-investigation_limit = 20
+investigation_limit = 60
 investigation_progress_per_round = 1
-ritual_victory_target = 20
+ritual_victory_target = 60

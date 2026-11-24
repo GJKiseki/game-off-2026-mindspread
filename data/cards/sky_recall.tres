@@ -10,7 +10,7 @@ amount = 2
 
 [sub_resource type="Resource" id="Play2"]
 script = ExtResource("Effect")
-effect_type = 11
+effect_type = 17
 amount = 1
 
 [resource]
@@ -20,6 +20,6 @@ face_description_key = &"CARD_FACE_SKY_RECALL"
 faction = 3
 card_id = &"SKY_RECALL"
 name_key = &"CARD_SKY_RECALL_NAME"
-wisdom_cost = 3
+wisdom_cost = 4
 ritual_progress_on_purchase = 2
 effects = Array[ExtResource("Effect")]([SubResource("Play1"), SubResource("Play2")])

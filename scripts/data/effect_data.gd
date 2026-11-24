@@ -20,6 +20,14 @@ enum EffectType {
 	DRAW_IF_KNOWLEDGE,
 	RITUAL_PER_KNOWLEDGE,
 	DESTROY_KNOWLEDGE,
+	TOPDECK_DISCARDED_CARD,
+	INVESTIGATION_PER_INVESTIGATOR,
+	INVESTIGATION_IF_RITUAL_AHEAD,
+	DISCARD_PER_INVESTIGATOR,
+	SUMMON_FROM_INVESTIGATION_DECK,
+	TURN_MARKET_SURCHARGE,
+	ADD_PLAYER_CARD_TO_DISCARD,
+	ADD_PLAYER_CARD_TO_DECK,
 }
 
 enum SelectionSource {
@@ -42,10 +50,14 @@ enum TargetType {
 @export var target_type: TargetType = TargetType.NONE
 # 设置效果数量、伤害或进度变化；具体单位由 effect_type 决定，调查进度可用负数表示减少。
 @export var amount: int = 0
+# 突袭类弃牌效果的基础弃牌张数（最小 0），在每名调查员增加的弃牌数之外另计。
+@export_range(0, 999, 1) var base_discard_count: int = 0
 # 选牌来源。默认由效果类型决定，也可明确指定对应的手牌或弃牌堆。
 @export var selection_source: SelectionSource = SelectionSource.DEFAULT
 # SUMMON_ASSISTANT 效果所引用的助手静态定义。
 @export var assistant_data: AssistantData
+# 向玩家弃牌堆或抽牌堆加入卡牌时使用的定义，amount 为加入张数。
+@export var player_card_data: PlayerCardData
 # 献祭选牌允许少选或跳过；关闭时需选满可用数量。
 @export var optional_selection: bool = false
 # 达到此数量的留场知识后才抽牌，用于 DRAW_IF_KNOWLEDGE。

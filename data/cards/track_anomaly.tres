@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="InvestigationActionData" format=3 uid="uid://cb2oeq6ql8yep"]
+
+[ext_resource type="Script" uid="uid://fxg5xrupfy7t" path="res://scripts/data/investigation_action_data.gd" id="Card"]
+[ext_resource type="Script" uid="uid://j3d65yo68bsc" path="res://scripts/data/effect_data.gd" id="Effect"]
+
+[sub_resource type="Resource" id="Effect1"]
+script = ExtResource("Effect")
+effect_type = 6
+amount = 2
+
+[sub_resource type="Resource" id="Effect2"]
+script = ExtResource("Effect")
+effect_type = 19
+amount = 2
+
+[resource]
+script = ExtResource("Card")
+effects = Array[ExtResource("Effect")]([SubResource("Effect1"), SubResource("Effect2")])
+card_id = &"TRACK_ANOMALY"
+name_key = &"CARD_TRACK_ANOMALY_NAME"
+description_key = &"CARD_TRACK_ANOMALY_DESCRIPTION"

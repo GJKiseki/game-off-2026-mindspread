@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AssistantData" format=3 uid="uid://scyafdip32hh"]
+
+[ext_resource type="Script" uid="uid://bsd5hv6sb1r02" path="res://scripts/data/assistant_data.gd" id="Card"]
+[ext_resource type="Script" uid="uid://j3d65yo68bsc" path="res://scripts/data/effect_data.gd" id="Effect"]
+
+[sub_resource type="Resource" id="Reward"]
+script = ExtResource("Effect")
+effect_type = 6
+amount = -3
+
+[resource]
+script = ExtResource("Card")
+defeat_strength_cost = 5
+market_surcharge_center_offsets = Array[int]([-1, 1])
+market_surcharge = 1
+defeat_effects = Array[ExtResource("Effect")]([SubResource("Reward")])
+card_id = &"PATROL_SQUAD"
+name_key = &"CARD_PATROL_SQUAD_NAME"
+description_key = &"CARD_PATROL_SQUAD_DESCRIPTION"

@@ -85,6 +85,8 @@ static func _effect_key(effect: EffectData) -> StringName:
 			return &"CARD_EFFECT_OPTIONAL_SACRIFICE" if effect.optional_selection else &"CARD_EFFECT_SACRIFICE"
 		EffectData.EffectType.TOPDECK_KNOWLEDGE:
 			return &"CARD_EFFECT_TOPDECK"
+		EffectData.EffectType.TOPDECK_DISCARDED_CARD:
+			return &"CARD_EFFECT_TOPDECK_DISCARDED_CARD"
 		EffectData.EffectType.COPY_PLAYED_CARD:
 			return &"CARD_EFFECT_COPY"
 		EffectData.EffectType.CHOOSE_EFFECTS:

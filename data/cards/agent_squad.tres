@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="AssistantData" format=3 uid="uid://dqpd7q2dnyjl4"]
+
+[ext_resource type="Script" uid="uid://bsd5hv6sb1r02" path="res://scripts/data/assistant_data.gd" id="Card"]
+[ext_resource type="Script" uid="uid://j3d65yo68bsc" path="res://scripts/data/effect_data.gd" id="Effect"]
+[ext_resource type="Resource" uid="uid://cceiy1lolngv" path="res://data/cards/exposed_trail.tres" id="ExposedTrail"]
+
+[sub_resource type="Resource" id="Reward"]
+script = ExtResource("Effect")
+effect_type = 6
+amount = -4
+
+[sub_resource type="Resource" id="Effect1"]
+script = ExtResource("Effect")
+effect_type = 23
+amount = 1
+player_card_data = ExtResource("ExposedTrail")
+
+[resource]
+script = ExtResource("Card")
+defeat_strength_cost = 6
+defeat_effects = Array[ExtResource("Effect")]([SubResource("Reward")])
+end_of_turn_effects = Array[ExtResource("Effect")]([SubResource("Effect1")])
+card_id = &"AGENT_SQUAD"
+name_key = &"CARD_AGENT_SQUAD_NAME"
+description_key = &"CARD_AGENT_SQUAD_DESCRIPTION"

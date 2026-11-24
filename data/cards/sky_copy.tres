@@ -11,7 +11,7 @@ amount = 1
 
 [resource]
 script = ExtResource("Card")
-card_type = 1
+card_type = 2
 face_description_key = &"CARD_FACE_SKY_COPY"
 faction = 3
 card_id = &"SKY_COPY"

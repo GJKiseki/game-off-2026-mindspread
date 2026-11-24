@@ -51,13 +51,33 @@ func resolve_effect(effect: EffectData, game_state: GameState) -> bool:
 		EffectData.EffectType.FORCE_DISCARD_HAND, EffectData.EffectType.FORCE_REMOVE_FROM_DISCARD, \
 		EffectData.EffectType.SACRIFICE_HAND, EffectData.EffectType.TOPDECK_KNOWLEDGE, \
 		EffectData.EffectType.COPY_PLAYED_CARD, EffectData.EffectType.CHOOSE_EFFECTS, \
-		EffectData.EffectType.DESTROY_KNOWLEDGE:
+		EffectData.EffectType.DESTROY_KNOWLEDGE, EffectData.EffectType.TOPDECK_DISCARDED_CARD:
 			return game_state.request_card_selection(effect)
 		EffectData.EffectType.DRAW_IF_KNOWLEDGE:
 			if game_state.knowledge_cards().size() >= effect.knowledge_threshold:
 				game_state.draw_cards(effect.amount)
 		EffectData.EffectType.RITUAL_PER_KNOWLEDGE:
 			return game_state.add_ritual_progress(effect.amount * game_state.knowledge_cards().size())
+		EffectData.EffectType.INVESTIGATION_PER_INVESTIGATOR:
+			return game_state.change_investigation_progress(effect.amount * game_state.investigation.active_investigators.size())
+		EffectData.EffectType.INVESTIGATION_IF_RITUAL_AHEAD:
+			if game_state.ritual_progress > game_state.investigation_progress:
+				return game_state.change_investigation_progress(effect.amount)
+		EffectData.EffectType.DISCARD_PER_INVESTIGATOR:
+			var discard := EffectData.new()
+			discard.effect_type = EffectData.EffectType.FORCE_DISCARD_HAND
+			discard.amount = effect.base_discard_count + effect.amount * game_state.investigation.active_investigators.size()
+			return game_state.request_card_selection(discard)
+		EffectData.EffectType.SUMMON_FROM_INVESTIGATION_DECK:
+			game_state.investigation.summon_from_deck(effect.amount, game_state)
+		EffectData.EffectType.TURN_MARKET_SURCHARGE:
+			game_state.market.turn_surcharge += maxi(effect.amount, 0)
+			var revealed := game_state.investigation.latest_revealed_card
+			if game_state.current_phase == TurnManager.Phase.INVESTIGATOR_ACTION and revealed != null:
+				game_state.market.turn_surcharge_name_key = revealed.card_data.name_key
+			game_state.log_event("本回合市场购买费用额外 +%d 智慧。" % effect.amount)
+		EffectData.EffectType.ADD_PLAYER_CARD_TO_DISCARD, EffectData.EffectType.ADD_PLAYER_CARD_TO_DECK:
+			return game_state.add_player_cards(effect.player_card_data, effect.amount, effect.effect_type == EffectData.EffectType.ADD_PLAYER_CARD_TO_DECK)
 		_:
 			push_warning("当前效果结算器尚不支持效果类型：%s，已中断该卡后续效果。" % effect.effect_type)
 			return false
@@ -68,10 +88,17 @@ func resolve_play(card: PlayerCardInstance, state: GameState) -> void:
 	resolve_card(card, state)
 	if card.card_data == null:
 		return
+	if card.card_data.sacrifice_after_play:
+		state.after_selection(_sacrifice_played_card.bind(card))
 	if card.card_data.is_knowledge:
 		state.after_selection(resolve_knowledge_event.bind(KnowledgeTriggerData.Event.FIRST_KNOWLEDGE))
 	if card.card_data.faction == PlayerCardData.Faction.OCEAN and state.ocean_plays_this_turn >= 2:
 		state.after_selection(_resolve_echo)
+
+
+func _sacrifice_played_card(state: GameState, card: PlayerCardInstance) -> void:
+	state.sacrifice_played_card(card)
+	resolve_knowledge_event(state, KnowledgeTriggerData.Event.FIRST_SACRIFICE)
 
 
 func _resolve_echo(state: GameState) -> void:

@@ -204,16 +204,19 @@ func buy_market_card(index: int, expected_card: PlayerCardInstance, resolver: Ef
 
 
 func get_market_quote(index: int) -> Dictionary:
-	var surcharge: int = 0
+	var slot_surcharge: int = 0
 	var source_name_key: StringName = &""
 	for investigator in investigation.active_investigators:
 		var source: AssistantData = investigator.card_data
-		if investigator.defeated or source == null or source.market_surcharge_slot != index + 1 or index >= market.slots.size():
+		if investigator.defeated or source == null or not source.surcharges_slot(index, market.slots.size()):
 			continue
 		# 同槽来源不叠加。相同金额保留先入场的来源。
-		if source.market_surcharge > surcharge:
-			surcharge = source.market_surcharge
+		if source.market_surcharge > slot_surcharge:
+			slot_surcharge = source.market_surcharge
 			source_name_key = source.name_key
+	var surcharge := slot_surcharge + market.turn_surcharge
+	if slot_surcharge == 0:
+		source_name_key = market.turn_surcharge_name_key
 	var offer := market.get_offer(index)
 	var definition: PlayerCardData = offer.card_data if offer != null else null
 	var base: int = definition.wisdom_cost if definition != null else 0
@@ -224,7 +227,36 @@ func get_market_quote(index: int) -> Dictionary:
 		and current_phase == TurnManager.Phase.PLAYER_ACTION and wisdom >= price
 		and _can_pay_purchase_effects(definition)
 	)
-	return {"base": base, "price": price, "surcharge": surcharge, "source_name_key": source_name_key, "can_buy": can_buy}
+	var source_keys: Array[StringName] = []
+	if source_name_key != &"":
+		source_keys.append(source_name_key)
+	if slot_surcharge > 0 and market.turn_surcharge_name_key != &"":
+		source_keys.append(market.turn_surcharge_name_key)
+	return {"base": base, "price": price, "surcharge": surcharge, "source_name_key": source_name_key, "source_name_keys": source_keys, "can_buy": can_buy}
+
+
+func add_player_cards(definition: PlayerCardData, amount: int, into_deck: bool) -> bool:
+	if definition == null:
+		push_warning("加入玩家卡牌的效果缺少卡牌定义。")
+		return false
+	if amount <= 0:
+		return true
+	for _index in range(amount):
+		var copy := PlayerCardInstance.new(definition)
+		if into_deck:
+			draw_pile.insert(randi_range(0, draw_pile.size()), copy)
+		else:
+			discard_pile.append(copy)
+	log_event("将 %d 张「%s」加入玩家%s。" % [
+		amount, log_card_name(definition.name_key, definition.card_id), "抽牌堆" if into_deck else "弃牌堆"
+	])
+	return true
+
+
+func sacrifice_played_card(card: PlayerCardInstance) -> void:
+	played_cards.erase(card)
+	removed_cards.append(card)
+	log_event("献祭「%s」并将其移出本局。" % log_card_name(card.card_data.name_key, card.card_data.card_id))
 
 
 func _can_pay_purchase_effects(definition: PlayerCardData) -> bool:
@@ -271,7 +303,7 @@ func request_card_selection(effect: EffectData) -> bool:
 	var candidates: Array[PlayerCardInstance]
 	var options: Array[EffectData] = []
 	match kind:
-		EffectData.EffectType.FORCE_REMOVE_FROM_DISCARD, EffectData.EffectType.TOPDECK_KNOWLEDGE:
+		EffectData.EffectType.FORCE_REMOVE_FROM_DISCARD, EffectData.EffectType.TOPDECK_KNOWLEDGE, EffectData.EffectType.TOPDECK_DISCARDED_CARD:
 			source = EffectData.SelectionSource.DISCARD
 			candidates.assign(discard_pile)
 			if kind == EffectData.EffectType.TOPDECK_KNOWLEDGE:
@@ -279,7 +311,7 @@ func request_card_selection(effect: EffectData) -> bool:
 		EffectData.EffectType.COPY_PLAYED_CARD, EffectData.EffectType.DESTROY_KNOWLEDGE:
 			source = EffectData.SelectionSource.PLAYED
 			candidates = knowledge_cards() if kind == EffectData.EffectType.DESTROY_KNOWLEDGE else played_cards.filter(
-				func(card): return not EffectResolver.copyable_effects(card).is_empty()
+				func(card): return card.card_data != null and not card.card_data.is_knowledge and not EffectResolver.copyable_effects(card).is_empty()
 			)
 		EffectData.EffectType.CHOOSE_EFFECTS:
 			source = EffectData.SelectionSource.DEFAULT
@@ -375,7 +407,7 @@ func _apply_selected_card(kind: EffectData.EffectType, card: PlayerCardInstance)
 		EffectData.EffectType.SACRIFICE_HAND:
 			hand.erase(card)
 			removed_cards.append(card)
-		EffectData.EffectType.TOPDECK_KNOWLEDGE:
+		EffectData.EffectType.TOPDECK_KNOWLEDGE, EffectData.EffectType.TOPDECK_DISCARDED_CARD:
 			discard_pile.erase(card)
 			draw_pile.append(card)
 		EffectData.EffectType.DESTROY_KNOWLEDGE:

@@ -63,18 +63,53 @@ func reveal_and_resolve(game_state: GameState, resolver: EffectResolver) -> void
 		resolve_pending_action(card, game_state, resolver)
 	elif card.card_data is AssistantData:
 		pending_cards.erase(card)
-		active_investigators.append(AssistantInstance.new(card))
-		var definition := card.card_data as AssistantData
-		game_state.log_event("调查牌库翻开「%s」并使其留场，击败费用 %d 力量。" % [card_name, definition.defeat_strength_cost])
-		if definition.investigation_pressure_per_round > 0:
-			game_state.log_event("「%s」留场效果：回合末调查 +%d。" % [card_name, definition.investigation_pressure_per_round])
-		if definition.market_surcharge_slot > 0 and definition.market_surcharge_slot <= game_state.market.slots.size() and definition.market_surcharge > 0:
-			game_state.log_event("「%s」留场效果：市场第 %d 槽加价来源（+%d 智慧）。" % [
-				card_name, definition.market_surcharge_slot, definition.market_surcharge
-			])
+		_put_in_play(card, game_state)
 	else:
 		pending_cards.erase(card)
 		push_warning("调查卡 %s 的类型不受支持。" % card.card_data.card_id)
+
+
+func summon_from_deck(amount: int, game_state: GameState) -> void:
+	if amount <= 0:
+		return
+	var summoned := 0
+	# 从牌库顶开始找到调查员，保留被跳过的行动卡原有顺序。
+	for index in range(draw_pile.size() - 1, -1, -1):
+		if draw_pile[index].card_data is AssistantData:
+			_put_in_play(draw_pile.pop_at(index), game_state)
+			summoned += 1
+			if summoned == amount:
+				return
+	game_state.log_event("调查员集结：牌库仅剩 %d/%d 张可入场的调查员。" % [summoned, amount])
+
+
+func _put_in_play(card: InvestigationCardInstance, game_state: GameState) -> void:
+	active_investigators.append(AssistantInstance.new(card))
+	var definition := card.card_data as AssistantData
+	var card_name := game_state.log_card_name(definition.name_key, definition.card_id)
+	game_state.log_event("调查牌库的「%s」入场，击败费用 %d 力量。" % [card_name, definition.defeat_strength_cost])
+	if definition.investigation_pressure_per_round > 0:
+		game_state.log_event("「%s」留场效果：回合末调查 +%d。" % [card_name, definition.investigation_pressure_per_round])
+	for index in range(game_state.market.slots.size()):
+		if definition.market_surcharge > 0 and definition.surcharges_slot(index, game_state.market.slots.size()):
+			game_state.log_event("「%s」留场效果：市场第 %d 槽加价来源（+%d 智慧）。" % [
+				card_name, index + 1, definition.market_surcharge
+			])
+
+
+func resolve_round_end(game_state: GameState, resolver: EffectResolver, from_index: int = 0) -> void:
+	for index in range(from_index, active_investigators.size()):
+		var investigator := active_investigators[index]
+		var definition := investigator.card_data
+		if investigator.defeated or definition.end_of_turn_effects.is_empty():
+			continue
+		game_state.log_event("结算「%s」的调查效果。" % game_state.log_card_name(definition.name_key, definition.card_id))
+		resolver.resolve_effects(definition.end_of_turn_effects, game_state)
+		if game_state.is_finished():
+			return
+		if game_state.has_pending_selection():
+			game_state.queue_resolution(resolve_round_end.bind(resolver, index + 1))
+			return
 
 
 func resolve_pending_action(card: InvestigationCardInstance, game_state: GameState, resolver: EffectResolver) -> bool:

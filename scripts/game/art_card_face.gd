@@ -5,6 +5,7 @@ extends Control
 const CARD_TEXT = preload("res://scripts/game/player_card_text.gd")
 const PLAYER_FRAME = preload("res://assets/art/card/background/player_card.png")
 const INVESTIGATOR_FRAME = preload("res://assets/art/card/background/investigator_card.png")
+const INVESTIGATOR_BACK = preload("res://assets/art/card/background/investigator_card_back.png")
 
 var _player_definition: PlayerCardData
 var _investigation_definition: InvestigationCardData
@@ -17,6 +18,7 @@ const TYPE_KEYS := {
 	PlayerCardData.CardType.MONSTER: &"CARD_TYPE_MONSTER",
 	PlayerCardData.CardType.DEEP_ONE: &"CARD_TYPE_DEEP_ONE",
 	PlayerCardData.CardType.KNOWLEDGE: &"UI_KNOWLEDGE_CARD",
+	PlayerCardData.CardType.INVESTIGATOR: &"UI_INVESTIGATOR_CARD",
 }
 const ICON_TEMPLATES := {
 	&"CARD_EFFECT_GAIN_WISDOM": "«wisdom:+{amount}»",
@@ -102,19 +104,27 @@ func _render_player() -> void:
 	if _show_price_note and _market_quote.get("surcharge", 0) > 0:
 		var source_key: StringName = _market_quote["source_name_key"]
 		var source := _text(source_key if source_key != &"" else &"UI_INVESTIGATOR_CARD")
+		var names := PackedStringArray()
+		for key in _market_quote.get("source_name_keys", []):
+			names.append(_text(key))
+		if not names.is_empty():
+			source = " + ".join(names)
 		var price_note := _text(&"UI_MARKET_PRICE_NOTE") % [source, _market_quote["base"], _market_quote["price"]]
 		$Design/PriceNote.text = price_note
 	var frame: Texture2D = definition.frame_texture if definition.frame_texture != null else PLAYER_FRAME
 	var title := CARD_TEXT.localized_field(definition, definition.name_key, _text)
 	var displayed_cost: int = _market_quote.get("price", definition.wisdom_cost)
 	var kind := _text(TYPE_KEYS[definition.card_type])
+	var investigator := definition.card_type == PlayerCardData.CardType.INVESTIGATOR
 	_set_face(frame, definition.art, title, kind, str(displayed_cost) if definition.show_purchase_cost else "")
-	$Design/Name.show()
-	$Design/InvestigationName.hide()
-	$Design/Kind.add_theme_color_override(&"font_color", Color(0.19, 0.15, 0.13))
+	$Design/Name.visible = not investigator
+	$Design/InvestigationName.text = title
+	$Design/InvestigationName.visible = investigator
+	$Design/ActionTextBacking.hide()
+	$Design/Kind.add_theme_color_override(&"font_color", Color(0.96, 0.92, 0.79) if investigator else Color(0.19, 0.15, 0.13))
 	$Design/Kind.remove_theme_color_override(&"font_shadow_color")
 	$Design/Frame.flip_h = false
-	$Design/EffectBody.render(description, Color(0.99, 0.97, 0.88), definition.face_effect_font_size)
+	$Design/EffectBody.render(description, Color(0.15, 0.13, 0.16) if investigator else Color(0.99, 0.97, 0.88), definition.face_effect_font_size)
 	$Design/Cost.modulate = Color(1.0, 0.8, 0.45) if _market_quote.get("surcharge", 0) > 0 else Color.WHITE
 	$Design/CostIcon.visible = definition.show_purchase_cost
 	$Design/PurchaseRitual.text = str(definition.ritual_progress_on_purchase)
@@ -140,6 +150,7 @@ func _render_investigation() -> void:
 	var cost := ""
 	var defeat_progress := 0
 	var lines := PackedStringArray()
+	var is_action := definition is InvestigationActionData
 	if definition is AssistantData:
 		kind = _text(&"UI_INVESTIGATOR_CARD")
 		cost = str(definition.defeat_strength_cost)
@@ -157,19 +168,20 @@ func _render_investigation() -> void:
 				other_rewards.append(effect)
 		for reward in CARD_TEXT.effect_lines(definition.card_id, other_rewards, _face_text):
 			lines.append(_face_text(&"UI_CARD_DEFEAT_REWARD") % reward)
-	elif definition is InvestigationActionData:
+	elif is_action and definition.description_key == &"":
 		lines = CARD_TEXT.effect_lines(definition.card_id, definition.effects, _face_text)
 	if lines.is_empty() and defeat_progress == 0:
 		lines.append(_text(&"UI_CARD_NO_EFFECT"))
-	_set_face(INVESTIGATOR_FRAME, null, title if not title.is_empty() else kind, kind, "")
+	_set_face(INVESTIGATOR_BACK if is_action else INVESTIGATOR_FRAME, null, title if not title.is_empty() else kind, kind, "")
 	$Design/Name.hide()
 	$Design/InvestigationName.text = $Design/Name.text
 	$Design/InvestigationName.show()
+	$Design/ActionTextBacking.visible = is_action
 	$Design/Kind.add_theme_color_override(&"font_color", Color(0.96, 0.92, 0.79))
 	$Design/Frame.flip_h = false
 	$Design/PriceNote.text = ""
-	var description := _text(definition.description_key) if definition.description_key != &"" else "\n".join(lines)
-	$Design/EffectBody.render(description, Color(0.15, 0.13, 0.16), definition.face_effect_font_size)
+	var description := _text(definition.description_key).replace("\\n", "\n") if definition.description_key != &"" else "\n".join(lines)
+	$Design/EffectBody.render(description, Color(0.99, 0.97, 0.88) if is_action else Color(0.15, 0.13, 0.16), definition.face_effect_font_size)
 	$Design/CostIcon.hide()
 	$Design/PurchaseRitual.hide()
 	$Design/RitualIcon.hide()
@@ -180,7 +192,7 @@ func _render_investigation() -> void:
 	$Design/DefeatProgress.visible = defeat_progress < 0
 	$Design/DefeatProgressIcon.visible = $Design/DefeatProgress.visible
 	$Design/InvestigatorPortrait.texture = definition.art
-	$Design/InvestigatorPortrait.visible = definition.art != null
+	$Design/InvestigatorPortrait.visible = not is_action and definition.art != null
 
 
 func make_card_preview() -> Control:

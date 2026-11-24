@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="InvestigationActionData" format=3 uid="uid://b3o005ainra7x"]
+
+[ext_resource type="Script" uid="uid://fxg5xrupfy7t" path="res://scripts/data/investigation_action_data.gd" id="Card"]
+[ext_resource type="Script" uid="uid://j3d65yo68bsc" path="res://scripts/data/effect_data.gd" id="Effect"]
+
+[sub_resource type="Resource" id="Effect1"]
+script = ExtResource("Effect")
+effect_type = 20
+amount = 1
+base_discard_count = 1
+
+[resource]
+script = ExtResource("Card")
+effects = Array[ExtResource("Effect")]([SubResource("Effect1")])
+card_id = &"RAID"
+name_key = &"CARD_RAID_NAME"
+description_key = &"CARD_RAID_DESCRIPTION"

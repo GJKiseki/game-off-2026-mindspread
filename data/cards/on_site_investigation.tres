@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="InvestigationActionData" format=3 uid="uid://de5qbdu3jio1o"]
+
+[ext_resource type="Script" uid="uid://fxg5xrupfy7t" path="res://scripts/data/investigation_action_data.gd" id="Card"]
+[ext_resource type="Script" uid="uid://j3d65yo68bsc" path="res://scripts/data/effect_data.gd" id="Effect"]
+
+[sub_resource type="Resource" id="Effect1"]
+script = ExtResource("Effect")
+effect_type = 6
+amount = 1
+
+[sub_resource type="Resource" id="Effect2"]
+script = ExtResource("Effect")
+effect_type = 18
+amount = 2
+
+[resource]
+script = ExtResource("Card")
+effects = Array[ExtResource("Effect")]([SubResource("Effect1"), SubResource("Effect2")])
+card_id = &"ON_SITE_INVESTIGATION"
+name_key = &"CARD_ON_SITE_INVESTIGATION_NAME"
+description_key = &"CARD_ON_SITE_INVESTIGATION_DESCRIPTION"
