@@ -106,6 +106,8 @@ script = ExtResource("1_screen")
 player_resource_icon_size = 80
 market_hover_zoom = 1.6
 draw_flight_duration = 0.5
+draw_sound_volume_db = -10.0
+play_sound_volume_db = -5.0
 purchase_flight_duration = 0.6
 
 [node name="GameController" type="Node" parent="." unique_id=1359032567]
