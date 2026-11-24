@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://06s2gmlucsmm" path="res://assets/art/card/icon/ritual.png" id="4_ritual"]
 [ext_resource type="Texture2D" uid="uid://dfl5arnev7g42" path="res://assets/art/card/icon/strength.png" id="5_strength"]
 [ext_resource type="Script" uid="uid://bib74468i1tfj" path="res://scripts/game/card_effect_face.gd" id="6_effect_face"]
+[ext_resource type="Texture2D" uid="uid://dfjim5nkfqfik" path="res://assets/art/card/icon/investigation.png" id="investigation_icon"]
 
 [sub_resource type="Shader" id="PortraitMask"]
 code = "shader_type canvas_item;
@@ -84,10 +85,10 @@ stretch_mode = 5
 [node name="DefeatIcon" type="TextureRect" parent="Design" unique_id=801425398]
 visible = false
 layout_mode = 0
-offset_left = 654.0
-offset_top = 50.0
-offset_right = 749.0
-offset_bottom = 145.0
+offset_left = -17.0
+offset_top = 33.0
+offset_right = 169.2857
+offset_bottom = 209.0
 mouse_filter = 2
 texture = ExtResource("5_strength")
 expand_mode = 1
@@ -96,23 +97,25 @@ stretch_mode = 5
 [node name="DefeatCost" type="Label" parent="Design" unique_id=71910671]
 visible = false
 layout_mode = 0
-offset_left = 654.0
-offset_top = 50.0
-offset_right = 749.0
-offset_bottom = 145.0
+offset_left = 12.0
+offset_top = 11.0
+offset_right = 135.0
+offset_bottom = 248.0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_constants/outline_size = 7
-theme_override_font_sizes/font_size = 60
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 30
+theme_override_font_sizes/font_size = 88
+text = "1
+"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="RitualIcon" type="TextureRect" parent="Design" unique_id=185408236]
-self_modulate = Color(1.4, 1.31, 1.05, 1)
 layout_mode = 0
 offset_left = 628.0
 offset_top = 944.0
-offset_right = 745.0
-offset_bottom = 1050.0
+offset_right = 748.31134
+offset_bottom = 1053.0
 mouse_filter = 2
 texture = ExtResource("4_ritual")
 expand_mode = 1
@@ -152,15 +155,16 @@ autowrap_mode = 3
 
 [node name="Cost" type="Label" parent="Design" unique_id=209025596]
 layout_mode = 0
-offset_left = 43.0
+offset_left = 38.0
 offset_top = 55.0
-offset_right = 206.0
+offset_right = 201.0
 offset_bottom = 211.0
-theme_override_colors/font_color = Color(0.96, 0.92, 0.79, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 2
-theme_override_font_sizes/font_size = 76
+theme_override_constants/outline_size = 30
+theme_override_font_sizes/font_size = 88
 text = "4"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -191,8 +195,8 @@ mouse_filter = 2
 theme_override_constants/separation = 0
 alignment = 1
 script = ExtResource("6_effect_face")
-effect_font_size = 64
-effect_icon_size = 128
+effect_font_size = 55
+effect_icon_size = 110
 
 [node name="PriceNote" type="Label" parent="Design" unique_id=657231260]
 layout_mode = 0
@@ -209,14 +213,40 @@ autowrap_mode = 3
 
 [node name="PurchaseRitual" type="Label" parent="Design" unique_id=1508568272]
 layout_mode = 0
-offset_left = 628.0
-offset_top = 944.0
-offset_right = 745.0
-offset_bottom = 1050.0
-theme_override_colors/font_color = Color(1, 0.85, 0.49, 1)
-theme_override_colors/font_outline_color = Color(0.12, 0.09, 0.05, 1)
-theme_override_constants/outline_size = 5
+offset_left = 625.0
+offset_top = 943.0
+offset_right = 742.0
+offset_bottom = 1049.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 20
 theme_override_font_sizes/font_size = 64
 text = "2"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DefeatProgressIcon" type="TextureRect" parent="Design" unique_id=365839073]
+visible = false
+layout_mode = 0
+offset_left = 596.0
+offset_top = 911.0
+offset_right = 770.39624
+offset_bottom = 1069.0
+mouse_filter = 2
+texture = ExtResource("investigation_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DefeatProgress" type="Label" parent="Design" unique_id=539057640]
+visible = false
+layout_mode = 0
+offset_left = 620.0
+offset_top = 930.0
+offset_right = 737.0
+offset_bottom = 1036.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 25
+theme_override_font_sizes/font_size = 80
+text = "-1"
 horizontal_alignment = 1
 vertical_alignment = 1

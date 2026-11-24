@@ -123,6 +123,8 @@ func _render_player() -> void:
 	$Design/InvestigatorPortrait.hide()
 	$Design/DefeatIcon.hide()
 	$Design/DefeatCost.hide()
+	$Design/DefeatProgressIcon.hide()
+	$Design/DefeatProgress.hide()
 
 
 func setup_investigation(definition: InvestigationCardData) -> void:
@@ -136,6 +138,7 @@ func _render_investigation() -> void:
 	var kind := _text(&"UI_ACTION_CARD")
 	var title := CARD_TEXT.localized_field(definition, definition.name_key, _text)
 	var cost := ""
+	var defeat_progress := 0
 	var lines := PackedStringArray()
 	if definition is AssistantData:
 		kind = _text(&"UI_INVESTIGATOR_CARD")
@@ -144,11 +147,19 @@ func _render_investigation() -> void:
 			lines.append(_face_text(&"UI_CARD_ROUND_PRESSURE") % definition.investigation_pressure_per_round)
 		if definition.market_surcharge_slot > 0 and definition.market_surcharge > 0:
 			lines.append(_face_text(&"UI_CARD_MARKET_SURCHARGE") % [definition.market_surcharge_slot, definition.market_surcharge])
-		for reward in CARD_TEXT.effect_lines(definition.card_id, definition.defeat_effects, _face_text):
-			lines.append(reward if definition.card_id == &"MARKET_WITNESS" else _face_text(&"UI_CARD_DEFEAT_REWARD") % reward)
+		var other_rewards: Array[EffectData] = []
+		for effect in definition.defeat_effects:
+			if effect == null:
+				continue
+			if effect.effect_type == EffectData.EffectType.ADD_INVESTIGATION_PROGRESS and effect.amount < 0:
+				defeat_progress += effect.amount
+			else:
+				other_rewards.append(effect)
+		for reward in CARD_TEXT.effect_lines(definition.card_id, other_rewards, _face_text):
+			lines.append(_face_text(&"UI_CARD_DEFEAT_REWARD") % reward)
 	elif definition is InvestigationActionData:
 		lines = CARD_TEXT.effect_lines(definition.card_id, definition.effects, _face_text)
-	if lines.is_empty():
+	if lines.is_empty() and defeat_progress == 0:
 		lines.append(_text(&"UI_CARD_NO_EFFECT"))
 	_set_face(INVESTIGATOR_FRAME, null, title if not title.is_empty() else kind, kind, "")
 	$Design/Name.hide()
@@ -165,6 +176,9 @@ func _render_investigation() -> void:
 	$Design/DefeatCost.text = cost
 	$Design/DefeatCost.visible = not cost.is_empty()
 	$Design/DefeatIcon.visible = not cost.is_empty()
+	$Design/DefeatProgress.text = str(defeat_progress)
+	$Design/DefeatProgress.visible = defeat_progress < 0
+	$Design/DefeatProgressIcon.visible = $Design/DefeatProgress.visible
 	$Design/InvestigatorPortrait.texture = definition.art
 	$Design/InvestigatorPortrait.visible = definition.art != null
 

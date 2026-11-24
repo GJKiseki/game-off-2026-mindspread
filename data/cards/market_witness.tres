@@ -15,5 +15,4 @@ defeat_strength_cost = 2
 defeat_effects = Array[ExtResource("2")]([SubResource("Reward")])
 card_id = &"MARKET_WITNESS"
 name_key = &"CARD_WITNESS_NAME"
-description_key = &"CARD_FACE_MARKET_WITNESS"
 art = ExtResource("Art")
