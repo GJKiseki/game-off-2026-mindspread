@@ -10,6 +10,8 @@
 [ext_resource type="AudioStream" uid="uid://cwm8ngsd6jf7c" path="res://assets/sfx/card_draw.wav" id="draw_sound"]
 [ext_resource type="Script" uid="uid://bo6ny05ebwl7d" path="res://scripts/game/hand_fan.gd" id="hand_fan"]
 [ext_resource type="Texture2D" uid="uid://dfjim5nkfqfik" path="res://assets/art/card/icon/investigation.png" id="investigation"]
+[ext_resource type="Texture2D" uid="uid://4vn4hqvq7jch" path="res://assets/art/card/background/investigator_card_back.png" id="investigation_back"]
+[ext_resource type="PackedScene" uid="uid://cfnfooar2ymxa" path="res://scenes/ui/art_card_face.tscn" id="investigation_face"]
 [ext_resource type="PackedScene" path="res://scenes/ui/language_button.tscn" id="language"]
 [ext_resource type="Texture2D" uid="uid://cswpaknforhn3" path="res://assets/art/card/background/player_card_back.png" id="player_back"]
 [ext_resource type="AudioStream" uid="uid://bxfowopyly8t4" path="res://assets/sfx/card_play.wav" id="play_sound"]
@@ -51,6 +53,20 @@ corner_radius_top_left = 5
 corner_radius_top_right = 5
 corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="InvestigationEmpty"]
+bg_color = Color(0.145, 0.13, 0.145, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.34, 0.28, 0.24, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxEmpty" id="InvestigationCardButton"]
 
 [sub_resource type="StyleBoxFlat" id="EndTurnButton"]
 bg_color = Color(0.27, 0.21, 0.17, 1)
@@ -104,7 +120,9 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_screen")
 player_resource_icon_size = 80
+hand_hover_zoom = 2.0
 market_hover_zoom = 1.6
+neutral_hover_zoom = 2.2
 draw_flight_duration = 0.5
 draw_sound_volume_db = -10.0
 play_sound_volume_db = -5.0
@@ -149,7 +167,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 174.0
 offset_top = 302.0
-offset_right = -265.0
+offset_right = -268.0
 offset_bottom = -423.0
 grow_horizontal = 2
 grow_vertical = 2
@@ -293,7 +311,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(156, 42)
 layout_mode = 2
 
-[node name="Investigators" type="HBoxContainer" parent="MarginContainer/GameLayout" unique_id=38755511]
+[node name="Investigators" type="Control" parent="MarginContainer/GameLayout" unique_id=38755511]
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
@@ -301,10 +319,266 @@ offset_left = 185.0
 offset_top = 54.0
 offset_bottom = 295.0
 grow_horizontal = 2
-theme_override_constants/separation = 40
+mouse_filter = 2
 
 [node name="InvestigationPanel" parent="MarginContainer/GameLayout/Investigators" unique_id=1353464318 instance=ExtResource("4_panel")]
 unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Piles" type="Control" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel" unique_id=1669150892]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Reveal" type="Control" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles" unique_id=552736326]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -191.5
+offset_top = 29.0
+offset_right = -44.5
+offset_bottom = 231.0
+mouse_filter = 2
+
+[node name="Count" type="Label" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/Reveal" unique_id=1572291029]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = -80.0
+offset_top = -26.0
+offset_right = 80.0
+offset_bottom = -3.0
+grow_horizontal = 2
+text = "UI_ACTION_REVEAL"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Empty" type="Panel" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/Reveal" unique_id=2059006062]
+clip_contents = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("InvestigationEmpty")
+
+[node name="Label" type="Label" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/Reveal/Empty" unique_id=1792667891]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "UI_NO_ACTION_REVEAL"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Card" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/Reveal" unique_id=685823965 instance=ExtResource("investigation_face")]
+visible = false
+custom_minimum_size = Vector2(0, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 653.0
+offset_bottom = 898.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Draw" type="Control" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles" unique_id=408580412]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -148.0
+offset_top = 25.0
+offset_right = -84.0
+offset_bottom = 113.0
+mouse_filter = 2
+
+[node name="Count" type="Label" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/Draw" unique_id=61648607]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = -80.0
+offset_top = -26.0
+offset_right = 80.0
+offset_bottom = -3.0
+grow_horizontal = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Empty" type="Panel" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/Draw" unique_id=1169454162]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("InvestigationEmpty")
+
+[node name="Card" type="TextureRect" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/Draw" unique_id=2046828251]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("investigation_back")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Discard" type="Control" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles" unique_id=961281511]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -148.0
+offset_top = 143.0
+offset_right = -84.0
+offset_bottom = 231.0
+mouse_filter = 2
+
+[node name="Count" type="Label" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/Discard" unique_id=1528028721]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = -80.0
+offset_top = -26.0
+offset_right = 80.0
+offset_bottom = -3.0
+grow_horizontal = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Empty" type="Panel" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/Discard" unique_id=120581484]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("InvestigationEmpty")
+
+[node name="Card" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/Discard" unique_id=1865252542 instance=ExtResource("investigation_face")]
+visible = false
+custom_minimum_size = Vector2(0, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 736.0
+offset_bottom = 1012.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="LeftInvestigatorSlot" type="Control" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel" unique_id=1172348101]
+layout_mode = 1
+anchor_left = 0.22
+anchor_right = 0.22
+offset_left = -152.9
+offset_top = 20.0
+offset_right = -5.899994
+offset_bottom = 222.0
+mouse_filter = 2
+
+[node name="Empty" type="Panel" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/LeftInvestigatorSlot" unique_id=662673948]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("InvestigationEmpty")
+
+[node name="Card" type="Button" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/LeftInvestigatorSlot" unique_id=139265660]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/normal = SubResource("InvestigationCardButton")
+theme_override_styles/pressed = SubResource("InvestigationCardButton")
+theme_override_styles/hover = SubResource("InvestigationCardButton")
+theme_override_styles/disabled = SubResource("InvestigationCardButton")
+theme_override_styles/focus = SubResource("InvestigationCardButton")
+disabled = true
+
+[node name="ArtCardFace" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/LeftInvestigatorSlot/Card" unique_id=4916603 instance=ExtResource("investigation_face")]
+custom_minimum_size = Vector2(0, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 653.0
+offset_bottom = 898.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="RightInvestigatorSlot" type="Control" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel" unique_id=1118061558]
+layout_mode = 1
+anchor_left = 0.64
+anchor_right = 0.64
+offset_left = 15.200073
+offset_top = 20.0
+offset_right = 162.20007
+offset_bottom = 222.0
+mouse_filter = 2
+
+[node name="Empty" type="Panel" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/RightInvestigatorSlot" unique_id=1477296528]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("InvestigationEmpty")
+
+[node name="Card" type="Button" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/RightInvestigatorSlot" unique_id=1869098024]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/normal = SubResource("InvestigationCardButton")
+theme_override_styles/pressed = SubResource("InvestigationCardButton")
+theme_override_styles/hover = SubResource("InvestigationCardButton")
+theme_override_styles/disabled = SubResource("InvestigationCardButton")
+theme_override_styles/focus = SubResource("InvestigationCardButton")
+disabled = true
+
+[node name="ArtCardFace" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/RightInvestigatorSlot/Card" unique_id=1522932892 instance=ExtResource("investigation_face")]
+custom_minimum_size = Vector2(0, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 653.0
+offset_bottom = 898.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="TableArea" type="Control" parent="MarginContainer/GameLayout" unique_id=454349523]
 layout_mode = 1
@@ -549,7 +823,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 186.0
 offset_top = 302.0
-offset_right = -275.0
+offset_right = -256.0
 offset_bottom = -423.0
 grow_horizontal = 2
 grow_vertical = 2
@@ -681,6 +955,10 @@ layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = -19.0
+offset_top = -1.0
+offset_right = -19.0
+offset_bottom = -1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2

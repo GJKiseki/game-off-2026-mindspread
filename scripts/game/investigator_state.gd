@@ -9,9 +9,14 @@ var discard_pile: Array[InvestigationCardInstance] = []
 var pending_cards: Array[InvestigationCardInstance] = []
 var active_investigators: Array[AssistantInstance] = []
 var latest_revealed_card: InvestigationCardInstance
+var _full_slot_mode: GameRulesData.FullInvestigatorSlotMode
 
 
-func begin(deck: InvestigationDeckData) -> void:
+func begin(
+	deck: InvestigationDeckData,
+	full_slot_mode: GameRulesData.FullInvestigatorSlotMode = GameRulesData.FullInvestigatorSlotMode.BOTTOM_AND_CONTINUE,
+) -> void:
+	_full_slot_mode = full_slot_mode
 	draw_pile.clear()
 	discard_pile.clear()
 	pending_cards.clear()
@@ -25,21 +30,18 @@ func begin(deck: InvestigationDeckData) -> void:
 			continue
 		for _copy_index in range(maxi(entry.quantity, 0)):
 			draw_pile.append(InvestigationCardInstance.new(entry.card_data))
+	draw_pile.shuffle()
 
 
 func draw_one(game_state: GameState = null) -> InvestigationCardInstance:
 	latest_revealed_card = null
 	if draw_pile.is_empty():
-		_recycle_actions(game_state)
-	else:
-		draw_pile.shuffle()
+		_recycle_discard(game_state)
 	if draw_pile.is_empty():
+		if game_state != null:
+			game_state.log_event("调查牌库与弃牌堆都没有可翻的牌。")
 		return null
 	latest_revealed_card = _take_eligible_card(game_state)
-	if latest_revealed_card == null and not discard_pile.is_empty():
-		# 满场且牌库只剩调查员时，将已经结算的行动卡洗回牌库顶。
-		_recycle_actions(game_state)
-		latest_revealed_card = _take_eligible_card(game_state)
 	if latest_revealed_card == null:
 		return null
 	latest_revealed_card.resolution_started = false
@@ -49,14 +51,23 @@ func draw_one(game_state: GameState = null) -> InvestigationCardInstance:
 
 func _take_eligible_card(game_state: GameState) -> InvestigationCardInstance:
 	var full := active_investigators.size() >= SLOT_COUNT
-	# 最多检查当前牌库一轮，避免满场且全是调查员时循环抽到同一批牌。
+	# 放底并继续时最多检查一圈，避免满场且牌库只有调查员时重复翻同一批牌。
 	for _checked in range(draw_pile.size()):
 		var card: InvestigationCardInstance = draw_pile.pop_back()
 		if not full or not card.card_data is AssistantData:
 			return card
-		draw_pile.push_front(card)
+		var discard := _full_slot_mode == GameRulesData.FullInvestigatorSlotMode.DISCARD_AND_STOP
+		if discard:
+			discard_pile.append(card)
+		else:
+			draw_pile.push_front(card)
 		if game_state != null:
-			game_state.log_event("调查员槽位已满，「%s」放回调查牌库底。" % game_state.log_card_name(card.card_data.name_key, card.card_data.card_id))
+			var card_name := game_state.log_card_name(card.card_data.name_key, card.card_data.card_id)
+			game_state.log_event("调查员槽位已满，「%s」%s。" % [card_name, "进入调查弃牌堆" if discard else "放回调查牌库底"])
+		if _full_slot_mode != GameRulesData.FullInvestigatorSlotMode.BOTTOM_AND_CONTINUE:
+			return null
+	if game_state != null:
+		game_state.log_event("调查牌库没有行动卡，结束本回合调查翻牌。")
 	return null
 
 
@@ -73,7 +84,6 @@ func reveal_and_resolve(game_state: GameState, resolver: EffectResolver) -> void
 		return
 	var card: InvestigationCardInstance = draw_one(game_state)
 	if card == null:
-		game_state.log_event("调查牌库没有可翻的牌。")
 		return
 	var card_name := game_state.log_card_name(card.card_data.name_key, card.card_data.card_id)
 	if card.card_data is InvestigationActionData:
@@ -94,6 +104,8 @@ func summon_from_deck(amount: int, game_state: GameState) -> void:
 	if space <= 0:
 		game_state.log_event("调查员集结：调查员槽位已满。")
 		return
+	if draw_pile.is_empty():
+		_recycle_discard(game_state)
 	var summoned := 0
 	# 从牌库顶开始找到调查员，保留被跳过的行动卡原有顺序。
 	for index in range(draw_pile.size() - 1, -1, -1):
@@ -194,11 +206,11 @@ func make_snapshot() -> Dictionary:
 	}
 
 
-func _recycle_actions(game_state: GameState) -> void:
+func _recycle_discard(game_state: GameState) -> void:
 	if discard_pile.is_empty():
 		return
 	if game_state != null:
-		game_state.log_event("洗回调查弃牌堆的 %d 张行动卡。" % discard_pile.size())
-	discard_pile.shuffle()
+		game_state.log_event("洗回调查弃牌堆的 %d 张牌。" % discard_pile.size())
 	draw_pile.append_array(discard_pile)
 	discard_pile.clear()
+	draw_pile.shuffle()

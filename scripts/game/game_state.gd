@@ -76,7 +76,10 @@ func begin(new_rules_data: GameRulesData = null) -> void:
 	_selection.clear()
 	_resolution_queue.clear()
 	_investigator_draw_turn = -1
-	investigation.begin(rules_data.investigation_deck if rules_data != null else null)
+	if rules_data != null:
+		investigation.begin(rules_data.investigation_deck, rules_data.full_investigator_slot_mode)
+	else:
+		investigation.begin(null)
 	market.begin(rules_data.market_slot_count if rules_data != null else 0, rules_data.market_pool if rules_data != null else null)
 	if rules_data != null:
 		wisdom = rules_data.initial_wisdom
@@ -473,13 +476,13 @@ func defeat_investigator(target: AssistantInstance) -> bool:
 	log_event("支付 %d 力量击败「%s」。" % [cost, target_name])
 	log_resource_change("力量", strength_before, strength)
 	target.defeated = true
-	# 调查员移出本局。调查弃牌堆只回收行动卡。
 	if is_market_target:
 		market.repeatable_investigator = AssistantInstance.new(InvestigationCardInstance.new(target.card_data))
 		log_event("市场补入新的「%s」。" % target_name)
 	else:
 		investigation.active_investigators.erase(target)
-		log_event("「%s」移出本局并停止留场效果。" % target_name)
+		investigation.discard_pile.append(target.source_card)
+		log_event("「%s」进入调查弃牌堆并停止留场效果。" % target_name)
 	return true
 
 

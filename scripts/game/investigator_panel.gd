@@ -2,18 +2,20 @@ extends Control
 
 signal defeat_requested(assistant: AssistantInstance)
 
-const ASSISTANT_VIEW = preload("res://scenes/ui/assistant_view.tscn")
-
-var _bind_hover: Callable
-var _investigator_zoom: float
+var _investigators: Array[AssistantInstance] = [null, null]
+var _slots: Array[Control]
 
 
 func configure_hover(binder: Callable, investigator_zoom: float, action_zoom: float) -> void:
-	_bind_hover = binder
-	_investigator_zoom = investigator_zoom
+	_slots.assign([$LeftInvestigatorSlot, $RightInvestigatorSlot])
 	for front in [$Piles/Reveal/Card, $Piles/Discard/Card]:
 		front.mouse_filter = Control.MOUSE_FILTER_STOP
 		binder.call(front, front.make_card_preview, action_zoom)
+	for index in range(_slots.size()):
+		var button := _slots[index].get_node("Card") as Button
+		var face := button.get_node("ArtCardFace")
+		button.pressed.connect(_on_defeat_pressed.bind(index))
+		binder.call(button, face.make_card_preview, investigator_zoom)
 
 
 func refresh(snapshot: Dictionary, strength: int, can_act: bool, rebuild_cards: bool = true) -> void:
@@ -24,30 +26,29 @@ func refresh(snapshot: Dictionary, strength: int, can_act: bool, rebuild_cards: 
 		return
 
 	$Piles/Draw/Card.visible = snapshot["draw_pile_count"] > 0
+	$Piles/Draw/Empty.visible = not $Piles/Draw/Card.visible
 	var revealed: InvestigationCardInstance = snapshot["latest_card"]
 	_set_front($Piles/Reveal/Card, revealed if revealed != null and revealed.card_data is InvestigationActionData else null)
 	$Piles/Reveal/Empty.visible = not $Piles/Reveal/Card.visible
 	_set_front($Piles/Discard/Card, snapshot["discard_top"])
-	var slots: Array = snapshot["investigator_slots"]
-	_refresh_slot($LeftInvestigatorSlot, slots[0], strength, can_act)
-	_refresh_slot($RightInvestigatorSlot, slots[1], strength, can_act)
+	$Piles/Discard/Empty.visible = not $Piles/Discard/Card.visible
+	_investigators.assign(snapshot["investigator_slots"])
+	for index in range(_slots.size()):
+		_refresh_slot(_slots[index], _investigators[index], strength, can_act)
 
 
-func _refresh_slot(slot: CenterContainer, investigator: AssistantInstance, strength: int, can_act: bool) -> void:
-	var empty := slot.get_node("Empty") as Panel
-	for child in slot.get_children():
-		if child != empty:
-			slot.remove_child(child)
-			child.queue_free()
-	empty.visible = investigator == null
-	if investigator == null:
-		return
-	var view = ASSISTANT_VIEW.instantiate()
-	slot.add_child(view)
-	view.setup(investigator, strength, can_act)
-	view.defeat_requested.connect(defeat_requested.emit)
-	if _bind_hover.is_valid():
-		_bind_hover.call(view.card_button, view.card_face.make_card_preview, _investigator_zoom)
+func _refresh_slot(slot: Control, investigator: AssistantInstance, strength: int, can_act: bool) -> void:
+	var button := slot.get_node("Card") as Button
+	slot.get_node("Empty").visible = investigator == null
+	button.visible = investigator != null
+	button.disabled = not can_act or investigator == null or investigator.defeated or strength < investigator.card_data.defeat_strength_cost
+	if investigator != null:
+		button.get_node("ArtCardFace").setup_investigation(investigator.card_data)
+
+
+func _on_defeat_pressed(index: int) -> void:
+	if _investigators[index] != null:
+		defeat_requested.emit(_investigators[index])
 
 
 func _set_front(front: Control, card: InvestigationCardInstance) -> void:
