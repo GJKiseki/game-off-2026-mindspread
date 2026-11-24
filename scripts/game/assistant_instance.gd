@@ -5,6 +5,7 @@ extends RefCounted
 var card_data: AssistantData
 var source_card: InvestigationCardInstance
 var defeated: bool = false
+var slot_index: int = -1
 
 
 

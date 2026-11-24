@@ -2,6 +2,8 @@
 class_name InvestigatorState
 extends RefCounted
 
+const SLOT_COUNT := 2
+
 var draw_pile: Array[InvestigationCardInstance] = []
 var discard_pile: Array[InvestigationCardInstance] = []
 var pending_cards: Array[InvestigationCardInstance] = []
@@ -23,21 +25,39 @@ func begin(deck: InvestigationDeckData) -> void:
 			continue
 		for _copy_index in range(maxi(entry.quantity, 0)):
 			draw_pile.append(InvestigationCardInstance.new(entry.card_data))
-	draw_pile.shuffle()
 
 
-func draw_one() -> InvestigationCardInstance:
+func draw_one(game_state: GameState = null) -> InvestigationCardInstance:
 	latest_revealed_card = null
 	if draw_pile.is_empty():
-		if discard_pile.is_empty():
-			return null
-		_reshuffle_actions()
+		_recycle_actions(game_state)
+	else:
+		draw_pile.shuffle()
 	if draw_pile.is_empty():
 		return null
-	latest_revealed_card = draw_pile.pop_back()
+	latest_revealed_card = _take_eligible_card(game_state)
+	if latest_revealed_card == null and not discard_pile.is_empty():
+		# 满场且牌库只剩调查员时，将已经结算的行动卡洗回牌库顶。
+		_recycle_actions(game_state)
+		latest_revealed_card = _take_eligible_card(game_state)
+	if latest_revealed_card == null:
+		return null
 	latest_revealed_card.resolution_started = false
 	pending_cards.append(latest_revealed_card)
 	return latest_revealed_card
+
+
+func _take_eligible_card(game_state: GameState) -> InvestigationCardInstance:
+	var full := active_investigators.size() >= SLOT_COUNT
+	# 最多检查当前牌库一轮，避免满场且全是调查员时循环抽到同一批牌。
+	for _checked in range(draw_pile.size()):
+		var card: InvestigationCardInstance = draw_pile.pop_back()
+		if not full or not card.card_data is AssistantData:
+			return card
+		draw_pile.push_front(card)
+		if game_state != null:
+			game_state.log_event("调查员槽位已满，「%s」放回调查牌库底。" % game_state.log_card_name(card.card_data.name_key, card.card_data.card_id))
+	return null
 
 
 func discard_pending_card(card_instance: InvestigationCardInstance) -> bool:
@@ -51,9 +71,7 @@ func discard_pending_card(card_instance: InvestigationCardInstance) -> bool:
 func reveal_and_resolve(game_state: GameState, resolver: EffectResolver) -> void:
 	if game_state == null or game_state.is_finished():
 		return
-	if draw_pile.is_empty() and not discard_pile.is_empty():
-		game_state.log_event("洗回调查弃牌堆的 %d 张行动卡。" % discard_pile.size())
-	var card: InvestigationCardInstance = draw_one()
+	var card: InvestigationCardInstance = draw_one(game_state)
 	if card == null:
 		game_state.log_event("调查牌库没有可翻的牌。")
 		return
@@ -63,7 +81,7 @@ func reveal_and_resolve(game_state: GameState, resolver: EffectResolver) -> void
 		resolve_pending_action(card, game_state, resolver)
 	elif card.card_data is AssistantData:
 		pending_cards.erase(card)
-		_put_in_play(card, game_state)
+		place_investigator(card, game_state)
 	else:
 		pending_cards.erase(card)
 		push_warning("调查卡 %s 的类型不受支持。" % card.card_data.card_id)
@@ -72,22 +90,33 @@ func reveal_and_resolve(game_state: GameState, resolver: EffectResolver) -> void
 func summon_from_deck(amount: int, game_state: GameState) -> void:
 	if amount <= 0:
 		return
+	var space := mini(amount, SLOT_COUNT - active_investigators.size())
+	if space <= 0:
+		game_state.log_event("调查员集结：调查员槽位已满。")
+		return
 	var summoned := 0
 	# 从牌库顶开始找到调查员，保留被跳过的行动卡原有顺序。
 	for index in range(draw_pile.size() - 1, -1, -1):
 		if draw_pile[index].card_data is AssistantData:
-			_put_in_play(draw_pile.pop_at(index), game_state)
+			place_investigator(draw_pile.pop_at(index), game_state)
 			summoned += 1
-			if summoned == amount:
+			if summoned == space:
 				return
 	game_state.log_event("调查员集结：牌库仅剩 %d/%d 张可入场的调查员。" % [summoned, amount])
 
 
-func _put_in_play(card: InvestigationCardInstance, game_state: GameState) -> void:
-	active_investigators.append(AssistantInstance.new(card))
+func place_investigator(card: InvestigationCardInstance, game_state: GameState) -> AssistantInstance:
+	if card == null or not card.card_data is AssistantData or active_investigators.size() >= SLOT_COUNT:
+		return null
+	var slots := _get_slots()
+	var investigator := AssistantInstance.new(card)
+	investigator.slot_index = slots.find(null)
+	active_investigators.append(investigator)
 	var definition := card.card_data as AssistantData
 	var card_name := game_state.log_card_name(definition.name_key, definition.card_id)
-	game_state.log_event("调查牌库的「%s」入场，击败费用 %d 力量。" % [card_name, definition.defeat_strength_cost])
+	game_state.log_event("调查牌库的「%s」进入%s槽位，击败费用 %d 力量。" % [
+		card_name, "左" if investigator.slot_index == 0 else "右", definition.defeat_strength_cost
+	])
 	if definition.investigation_pressure_per_round > 0:
 		game_state.log_event("「%s」留场效果：回合末调查 +%d。" % [card_name, definition.investigation_pressure_per_round])
 	for index in range(game_state.market.slots.size()):
@@ -95,6 +124,15 @@ func _put_in_play(card: InvestigationCardInstance, game_state: GameState) -> voi
 			game_state.log_event("「%s」留场效果：市场第 %d 槽加价来源（+%d 智慧）。" % [
 				card_name, index + 1, definition.market_surcharge
 			])
+	return investigator
+
+
+func _get_slots() -> Array[AssistantInstance]:
+	var slots: Array[AssistantInstance] = []
+	slots.resize(SLOT_COUNT)
+	for investigator in active_investigators:
+		slots[investigator.slot_index] = investigator
+	return slots
 
 
 func resolve_round_end(game_state: GameState, resolver: EffectResolver, from_index: int = 0) -> void:
@@ -152,10 +190,15 @@ func make_snapshot() -> Dictionary:
 		"pending_count": pending_cards.size(),
 		"discard_top": discard_pile.back() if not discard_pile.is_empty() else null,
 		"active_investigators": active_investigators.duplicate(),
+		"investigator_slots": _get_slots(),
 	}
 
 
-func _reshuffle_actions() -> void:
+func _recycle_actions(game_state: GameState) -> void:
+	if discard_pile.is_empty():
+		return
+	if game_state != null:
+		game_state.log_event("洗回调查弃牌堆的 %d 张行动卡。" % discard_pile.size())
+	discard_pile.shuffle()
 	draw_pile.append_array(discard_pile)
 	discard_pile.clear()
-	draw_pile.shuffle()

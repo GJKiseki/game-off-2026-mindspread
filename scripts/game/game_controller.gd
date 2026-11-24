@@ -4,6 +4,7 @@ extends Node
 
 signal state_changed(snapshot: Dictionary)
 signal game_finished(result: GameState.Result)
+signal cards_drawn(cards: Array[PlayerCardInstance])
 
 # 指定此场景使用的静态规则与初始牌组 Resource。
 @export var game_rules_data: GameRulesData
@@ -21,6 +22,7 @@ func start_game() -> void:
 	_finish_notified = false
 	_playing_all_cards = false
 	_game_state = GameState.new()
+	_game_state.cards_drawn.connect(cards_drawn.emit)
 	_game_state.debug_log_enabled = log_gameplay and OS.is_debug_build()
 	_game_state.begin(game_rules_data)
 	_game_state.log_event("开始新局。初始智慧 %d，力量 %d，玩家牌库 %d 张，调查牌库 %d 张。" % [

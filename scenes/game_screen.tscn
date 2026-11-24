@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/result_panel.tscn" id="5_result"]
 [ext_resource type="PackedScene" path="res://scenes/ui/card_selection_panel.tscn" id="6_selection"]
 [ext_resource type="Script" uid="uid://cfcahkraar7ep" path="res://scripts/game/card_row_scroll.gd" id="card_row_scroll"]
+[ext_resource type="AudioStream" uid="uid://cwm8ngsd6jf7c" path="res://assets/sfx/card_draw.wav" id="draw_sound"]
 [ext_resource type="Script" uid="uid://bo6ny05ebwl7d" path="res://scripts/game/hand_fan.gd" id="hand_fan"]
 [ext_resource type="Texture2D" uid="uid://dfjim5nkfqfik" path="res://assets/art/card/icon/investigation.png" id="investigation"]
 [ext_resource type="PackedScene" path="res://scenes/ui/language_button.tscn" id="language"]
@@ -103,6 +104,7 @@ grow_vertical = 2
 script = ExtResource("1_screen")
 player_resource_icon_size = 80
 market_hover_zoom = 1.6
+draw_flight_duration = 0.5
 
 [node name="GameController" type="Node" parent="." unique_id=1359032567]
 unique_name_in_owner = true
@@ -323,6 +325,7 @@ theme_override_constants/separation = 6
 alignment = 1
 
 [node name="DrawPileBack" type="TextureRect" parent="MarginContainer/GameLayout/TableArea/DrawPileColumn" unique_id=877384472]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(104, 142)
 layout_mode = 2
 texture = ExtResource("player_back")
@@ -363,6 +366,8 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 text = "UI_KNOWLEDGE_ZONE"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -373,6 +378,8 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 vertical_scroll_mode = 0
 script = ExtResource("card_row_scroll")
 
@@ -639,6 +646,15 @@ size_flags_horizontal = 8
 theme_override_styles/normal = SubResource("EndTurnButton")
 theme_override_styles/pressed = SubResource("EndTurnPressed")
 theme_override_styles/hover = SubResource("EndTurnHover")
+
+[node name="DrawFlightLayer" type="Node2D" parent="." unique_id=1109603164]
+unique_name_in_owner = true
+z_index = 1
+
+[node name="DrawSound" type="AudioStreamPlayer" parent="." unique_id=549774446]
+unique_name_in_owner = true
+stream = ExtResource("draw_sound")
+max_polyphony = 4
 
 [node name="HoverCanvas" type="CanvasLayer" parent="." unique_id=1765221251]
 layer = 8

@@ -2,6 +2,8 @@
 class_name GameState
 extends RefCounted
 
+signal cards_drawn(cards: Array[PlayerCardInstance])
+
 enum Result {
 	NONE,
 	VICTORY,
@@ -96,18 +98,21 @@ func draw_cards(requested_count: int) -> int:
 	if is_finished() or has_pending_selection() or requested_count <= 0:
 		return 0
 
-	var drawn_count: int = 0
-	while drawn_count < requested_count:
+	var drawn: Array[PlayerCardInstance] = []
+	while drawn.size() < requested_count:
 		if draw_pile.is_empty():
 			if discard_pile.is_empty():
 				break
 			_reshuffle_discard_into_draw_pile()
-		hand.append(draw_pile.pop_back())
-		drawn_count += 1
+		var card: PlayerCardInstance = draw_pile.pop_back()
+		hand.append(card)
+		drawn.append(card)
 	log_event("玩家抽牌 %d/%d 张，手牌 %d 张，抽牌堆剩余 %d 张。" % [
-		drawn_count, requested_count, hand.size(), draw_pile.size()
+		drawn.size(), requested_count, hand.size(), draw_pile.size()
 	])
-	return drawn_count
+	if not drawn.is_empty():
+		cards_drawn.emit(drawn)
+	return drawn.size()
 
 
 func play_card(card_instance: PlayerCardInstance) -> bool:
