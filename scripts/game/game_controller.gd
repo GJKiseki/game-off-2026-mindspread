@@ -5,6 +5,8 @@ extends Node
 signal state_changed(snapshot: Dictionary)
 signal game_finished(result: GameState.Result)
 signal cards_drawn(cards: Array[PlayerCardInstance])
+signal card_played(card: PlayerCardInstance)
+signal market_card_bought(index: int, card: PlayerCardInstance)
 
 # 指定此场景使用的静态规则与初始牌组 Resource。
 @export var game_rules_data: GameRulesData
@@ -93,6 +95,7 @@ func _can_play_hand_cards() -> bool:
 func _play_hand_card(card_instance: PlayerCardInstance) -> bool:
 	if not _can_play_hand_cards() or not _game_state.play_card(card_instance):
 		return false
+	card_played.emit(card_instance)
 	_effect_resolver.resolve_play(card_instance, _game_state)
 	return true
 
@@ -122,6 +125,7 @@ func get_snapshot() -> Dictionary:
 func buy_market_card(index: int, expected_card: PlayerCardInstance) -> bool:
 	if _game_state == null or not _game_state.buy_market_card(index, expected_card, _effect_resolver):
 		return false
+	market_card_bought.emit(index, expected_card)
 	_emit_state()
 	return true
 

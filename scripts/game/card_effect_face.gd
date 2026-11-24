@@ -19,7 +19,7 @@ const RESOURCE_NAMES := {
 
 enum EffectIconLayout { AFTER_NUMBER, OVERLAY }
 
-# 所有卡面共用的效果字号（800×1100 设计像素），单卡可在资源上覆盖。
+# 当前效果区的字号（800×1100 设计像素），单卡可在资源上覆盖。
 @export_range(1, 110, 1) var effect_font_size: int = 52:
 	set(value):
 		effect_font_size = value

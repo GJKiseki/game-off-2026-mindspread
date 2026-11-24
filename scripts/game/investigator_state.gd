@@ -120,7 +120,7 @@ func place_investigator(card: InvestigationCardInstance, game_state: GameState) 
 	if definition.investigation_pressure_per_round > 0:
 		game_state.log_event("「%s」留场效果：回合末调查 +%d。" % [card_name, definition.investigation_pressure_per_round])
 	for index in range(game_state.market.slots.size()):
-		if definition.market_surcharge > 0 and definition.surcharges_slot(index, game_state.market.slots.size()):
+		if definition.market_surcharge > 0 and definition.surcharges_slot(index, game_state.market.slots.size(), investigator.slot_index):
 			game_state.log_event("「%s」留场效果：市场第 %d 槽加价来源（+%d 智慧）。" % [
 				card_name, index + 1, definition.market_surcharge
 			])

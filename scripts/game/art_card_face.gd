@@ -35,6 +35,12 @@ const DESIGN_SIZE := Vector2(800, 1100)
 		preview_card = value
 		if is_node_ready() and Engine.is_editor_hint():
 			_refresh_preview()
+# 编辑器专用：指定调查员资源可预览独立效果区，清空后恢复玩家卡预览。
+@export var preview_investigator: AssistantData:
+	set(value):
+		preview_investigator = value
+		if is_node_ready() and Engine.is_editor_hint():
+			_refresh_preview()
 # 编辑器预览的整卡尺寸（像素）；建议 800×1100 原尺寸或 400×550 半尺寸，均需为正数。
 @export var preview_size: Vector2 = Vector2(800, 1100):
 	set(value):
@@ -66,6 +72,19 @@ func _process(_delta: float) -> void:
 		_refresh_preview()
 
 func _refresh_preview() -> void:
+	if preview_investigator != null:
+		var definition := preview_investigator
+		var signature: Array = [
+			definition, definition.art, definition.name_key, definition.description_key,
+			definition.face_effect_font_size, definition.defeat_strength_cost, preview_language,
+			definition.investigation_pressure_per_round, definition.market_surcharge_slot, definition.market_surcharge,
+			definition.defeat_effects.map(func(effect): return [effect.effect_type, effect.amount] if effect != null else []),
+			$Design/InvestigatorEffectBody.offset_right - $Design/InvestigatorEffectBody.offset_left,
+		]
+		if signature != _preview_signature:
+			_preview_signature = signature
+			setup_investigation(definition)
+		return
 	if preview_card == null:
 		return
 	var signature: Array = [
@@ -124,7 +143,7 @@ func _render_player() -> void:
 	$Design/Kind.add_theme_color_override(&"font_color", Color(0.96, 0.92, 0.79) if investigator else Color(0.19, 0.15, 0.13))
 	$Design/Kind.remove_theme_color_override(&"font_shadow_color")
 	$Design/Frame.flip_h = false
-	$Design/EffectBody.render(description, Color(0.15, 0.13, 0.16) if investigator else Color(0.99, 0.97, 0.88), definition.face_effect_font_size)
+	_render_effect_body(description, investigator, definition.face_effect_font_size)
 	$Design/Cost.modulate = Color(1.0, 0.8, 0.45) if _market_quote.get("surcharge", 0) > 0 else Color.WHITE
 	$Design/CostIcon.visible = definition.show_purchase_cost
 	$Design/PurchaseRitual.text = str(definition.ritual_progress_on_purchase)
@@ -181,7 +200,7 @@ func _render_investigation() -> void:
 	$Design/Frame.flip_h = false
 	$Design/PriceNote.text = ""
 	var description := _text(definition.description_key).replace("\\n", "\n") if definition.description_key != &"" else "\n".join(lines)
-	$Design/EffectBody.render(description, Color(0.99, 0.97, 0.88) if is_action else Color(0.15, 0.13, 0.16), definition.face_effect_font_size)
+	_render_effect_body(description, not is_action, definition.face_effect_font_size)
 	$Design/CostIcon.hide()
 	$Design/PurchaseRitual.hide()
 	$Design/RitualIcon.hide()
@@ -193,6 +212,14 @@ func _render_investigation() -> void:
 	$Design/DefeatProgressIcon.visible = $Design/DefeatProgress.visible
 	$Design/InvestigatorPortrait.texture = definition.art
 	$Design/InvestigatorPortrait.visible = not is_action and definition.art != null
+
+
+func _render_effect_body(description: String, investigator: bool, font_size: Variant) -> void:
+	$Design/EffectBody.visible = not investigator
+	$Design/InvestigatorEffectBody.visible = investigator
+	var body = $Design/InvestigatorEffectBody if investigator else $Design/EffectBody
+	var ink := Color(0.15, 0.13, 0.16) if investigator else Color(0.99, 0.97, 0.88)
+	body.render(description, ink, font_size)
 
 
 func make_card_preview() -> Control:

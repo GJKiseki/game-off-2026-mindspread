@@ -209,19 +209,27 @@ func buy_market_card(index: int, expected_card: PlayerCardInstance, resolver: Ef
 
 
 func get_market_quote(index: int) -> Dictionary:
-	var slot_surcharge: int = 0
-	var source_name_key: StringName = &""
+	var highest_surcharge := 0
+	var highest_source: StringName = &""
+	var stacked_surcharge := 0
+	var source_keys: Array[StringName] = []
 	for investigator in investigation.active_investigators:
 		var source: AssistantData = investigator.card_data
-		if investigator.defeated or source == null or not source.surcharges_slot(index, market.slots.size()):
+		if investigator.defeated or source == null or not source.surcharges_slot(index, market.slots.size(), investigator.slot_index):
 			continue
-		# 同槽来源不叠加。相同金额保留先入场的来源。
-		if source.market_surcharge > slot_surcharge:
-			slot_surcharge = source.market_surcharge
-			source_name_key = source.name_key
-	var surcharge := slot_surcharge + market.turn_surcharge
-	if slot_surcharge == 0:
-		source_name_key = market.turn_surcharge_name_key
+		if source.market_surcharge_stacks and source.market_surcharge > 0:
+			stacked_surcharge += source.market_surcharge
+			if source.name_key != &"":
+				source_keys.append(source.name_key)
+		elif source.market_surcharge > highest_surcharge:
+			highest_surcharge = source.market_surcharge
+			highest_source = source.name_key
+	if highest_source != &"":
+		source_keys.push_front(highest_source)
+	if market.turn_surcharge > 0 and market.turn_surcharge_name_key != &"":
+		source_keys.append(market.turn_surcharge_name_key)
+	var source_name_key: StringName = source_keys[0] if not source_keys.is_empty() else &""
+	var surcharge := highest_surcharge + stacked_surcharge + market.turn_surcharge
 	var offer := market.get_offer(index)
 	var definition: PlayerCardData = offer.card_data if offer != null else null
 	var base: int = definition.wisdom_cost if definition != null else 0
@@ -232,11 +240,6 @@ func get_market_quote(index: int) -> Dictionary:
 		and current_phase == TurnManager.Phase.PLAYER_ACTION and wisdom >= price
 		and _can_pay_purchase_effects(definition)
 	)
-	var source_keys: Array[StringName] = []
-	if source_name_key != &"":
-		source_keys.append(source_name_key)
-	if slot_surcharge > 0 and market.turn_surcharge_name_key != &"":
-		source_keys.append(market.turn_surcharge_name_key)
 	return {"base": base, "price": price, "surcharge": surcharge, "source_name_key": source_name_key, "source_name_keys": source_keys, "can_buy": can_buy}
 
 

@@ -2,6 +2,7 @@ extends Control
 
 const ASSISTANT_VIEW := preload("res://scenes/ui/assistant_view.tscn")
 const PLAYER_CARD_VIEW_SCENE: PackedScene = preload("res://scenes/ui/player_card_view.tscn")
+const ART_CARD_FACE_SCENE: PackedScene = preload("res://scenes/ui/art_card_face.tscn")
 const CARD_ROW_SCROLL = preload("res://scripts/game/card_row_scroll.gd")
 
 enum ResourceDisplay { OVERLAY, ICON_THEN_NUMBER, NUMBER_THEN_ICON }
@@ -44,6 +45,22 @@ enum ResourceDisplay { OVERLAY, ICON_THEN_NUMBER, NUMBER_THEN_ICON }
 ## 抽牌音效增益（分贝），数值越低越轻；同时多张起飞时音量会叠加。
 @export_range(-40.0, 0.0, 1.0) var draw_sound_volume_db: float = -14.0
 
+@export_group("出牌反馈")
+## 单张牌从手牌飞到出牌区或知识区所用的秒数，数值越小越快。
+@export_range(0.08, 0.60, 0.01) var play_flight_duration: float = 0.20
+## 卡牌落位音效的增益（分贝），数值越低越轻。
+@export_range(-40.0, 0.0, 1.0) var play_sound_volume_db: float = -14.0
+
+@export_group("购牌动画")
+## 购入卡牌从市场飞到弃牌堆所用的秒数，数值越小越快。
+@export_range(0.10, 0.90, 0.01) var purchase_flight_duration: float = 0.42
+## 轨迹中点比直线路径抬高的布局像素数，数值越大弧线越高。
+@export_range(0.0, 420.0, 1.0) var purchase_arc_height: float = 235.0
+## 购入卡牌飞行期间累计旋转的角度（度），方向随飞行方向变化。
+@export_range(0.0, 180.0, 1.0) var purchase_rotation_degrees: float = 34.0
+## 飞抵弃牌堆时的卡牌尺寸倍率，1 表示保持原大小。
+@export_range(0.10, 1.0, 0.01) var purchase_end_scale: float = 0.30
+
 var _hover_source: Control
 var _hover_face: Control
 var _hover_zoom: float
@@ -52,6 +69,11 @@ var _pending_draws: Array[PlayerCardInstance] = []
 var _cards_in_flight: Dictionary[PlayerCardInstance, int] = {}
 var _draw_tweens: Dictionary[Node2D, Tween] = {}
 var _hand_views: Dictionary[PlayerCardInstance, PlayerCardView] = {}
+var _played_views: Dictionary[PlayerCardInstance, PlayerCardView] = {}
+var _pending_plays: Dictionary[PlayerCardInstance, Dictionary] = {}
+var _play_flights: Dictionary[PlayerCardInstance, Dictionary] = {}
+var _offer_views: Dictionary[int, PlayerCardView] = {}
+var _purchase_flights: Dictionary[Control, Tween] = {}
 
 @onready var phase_label: Label = %PhaseLabel
 @onready var wisdom_label: Label = %WisdomLabel
@@ -60,12 +82,15 @@ var _hand_views: Dictionary[PlayerCardInstance, PlayerCardView] = {}
 @onready var draw_pile_back: TextureRect = %DrawPileBack
 @onready var draw_flight_layer: Node2D = %DrawFlightLayer
 @onready var draw_sound: AudioStreamPlayer = %DrawSound
+@onready var play_flight_layer: Control = %PlayFlightLayer
+@onready var play_sound: AudioStreamPlayer = %PlaySound
 @onready var draw_pile_count_label: Label = %DrawPileCountLabel
 @onready var played_cards_container: HBoxContainer = %PlayedCardsContainer
 @onready var played_scroll: CARD_ROW_SCROLL = %PlayedScroll
 @onready var knowledge_cards_container: HBoxContainer = %KnowledgeCardsContainer
 @onready var knowledge_scroll: CARD_ROW_SCROLL = %KnowledgeScroll
 @onready var discard_pile_back_label: Label = %DiscardPileBackLabel
+@onready var discard_pile_back: TextureRect = %DiscardPileBack
 @onready var discard_pile_count_label: Label = %DiscardPileCountLabel
 @onready var hand_cards_container: Container = %HandCardsContainer
 @onready var play_all_button: Button = %PlayAllButton
@@ -81,7 +106,10 @@ func _ready() -> void:
 	%InvestigationPanel.configure_hover(_bind_card_hover, investigator_hover_zoom, action_hover_zoom)
 	game_controller.state_changed.connect(_on_game_state_changed)
 	game_controller.cards_drawn.connect(_on_cards_drawn)
+	game_controller.card_played.connect(_on_card_played)
+	game_controller.market_card_bought.connect(_on_market_card_bought)
 	draw_sound.volume_db = draw_sound_volume_db
+	play_sound.volume_db = play_sound_volume_db
 	play_all_button.pressed.connect(_on_play_all_button_pressed)
 	advance_button.pressed.connect(_on_advance_button_pressed)
 	back_button.pressed.connect(_on_back_button_pressed)
@@ -186,7 +214,8 @@ func _refresh_card_row(
 			_hand_views[card_instance] = card_view
 			_set_hand_card_in_flight(card_view, _cards_in_flight.has(card_instance))
 		else:
-			card_view.mouse_filter = Control.MOUSE_FILTER_PASS
+			_played_views[card_instance] = card_view
+			_set_played_card_in_flight(card_view, _pending_plays.has(card_instance) or _play_flights.has(card_instance))
 		_bind_card_hover(card_view, card_view.make_card_preview, hand_hover_zoom if is_hand else played_hover_zoom, is_hand)
 		if can_play:
 			card_view.selected.connect(_on_card_selected)
@@ -210,9 +239,7 @@ func _start_draw_flights() -> void:
 		draw_flight_layer.add_child(flight)
 		flight.hide()
 		for _copy in range(3):
-			var sprite := Sprite2D.new()
-			sprite.texture = draw_pile_back.texture
-			flight.add_child(sprite)
+			_create_flight_face(flight, cards[index])
 		var tween := create_tween()
 		_draw_tweens[flight] = tween
 		if index > 0 and stagger > 0.0:
@@ -233,23 +260,19 @@ func _update_draw_flight(progress: float, flight: Node2D, card: PlayerCardInstan
 	var target: Control = _hand_views.get(card, hand_cards_container)
 	var target_transform := to_layer * target.get_global_transform_with_canvas()
 	var end := target_transform * (target.size * 0.5)
+	var start_size := _card_size(draw_pile_back.size.y)
 	var final_size := _card_size(hand_cards_container.card_height)
-	var texture_size := draw_pile_back.texture.get_size()
-	var start_scale := minf(draw_pile_back.size.x / texture_size.x, draw_pile_back.size.y / texture_size.y)
-	var end_scale := final_size.y / texture_size.y
 	# 前两张取稍早的轨迹位置，构成逐步消散的残影，最后一张是飞行中的主体。
 	for index in range(flight.get_child_count()):
-		var sprite := flight.get_child(index) as Sprite2D
+		var face := flight.get_child(index) as Control
 		var lag := flight.get_child_count() - 1 - index
 		var sample := progress - lag * 0.13
 		var travel := ease(clampf(sample, 0.0, 1.0), 0.65)
-		sprite.position = start.lerp(end, travel)
-		sprite.rotation = lerpf(0.0, target_transform.get_rotation(), travel)
-		sprite.scale = Vector2.ONE * lerpf(start_scale, end_scale, travel)
+		_position_flight_face(face, start.lerp(end, travel), start_size.lerp(final_size, travel), lerpf(0.0, target_transform.get_rotation(), travel))
 		if lag == 0:
-			sprite.modulate.a = lerpf(draw_start_opacity, 1.0, progress)
+			face.modulate.a = lerpf(draw_start_opacity, 1.0, progress)
 		else:
-			sprite.modulate.a = smoothstep(0.0, 0.12, sample) * (1.0 - progress) * 0.55 / lag
+			face.modulate.a = smoothstep(0.0, 0.12, sample) * (1.0 - progress) * 0.55 / lag
 
 
 func _finish_draw_flight(flight: Node2D, card: PlayerCardInstance) -> void:
@@ -267,6 +290,119 @@ func _set_hand_card_in_flight(view: PlayerCardView, in_flight: bool) -> void:
 	view.modulate.a = 0.0 if in_flight else 1.0
 	view.mouse_filter = Control.MOUSE_FILTER_IGNORE if in_flight else Control.MOUSE_FILTER_STOP
 	view.focus_mode = Control.FOCUS_NONE if in_flight else Control.FOCUS_ALL
+
+
+func _on_card_played(card: PlayerCardInstance) -> void:
+	# 出牌后的状态刷新会重建手牌，先记录手牌原来的位置和角度。
+	var source: Control = _hand_views.get(card, hand_cards_container)
+	var to_layer := play_flight_layer.get_global_transform_with_canvas().affine_inverse()
+	var transform := to_layer * source.get_global_transform_with_canvas()
+	if _pending_plays.is_empty():
+		_start_play_flights.call_deferred()
+	_pending_plays[card] = {
+		"center": transform * (source.size * 0.5),
+		"size": _card_size(hand_cards_container.card_height),
+		"rotation": transform.get_rotation(),
+	}
+
+
+func _start_play_flights() -> void:
+	var plays := _pending_plays
+	_pending_plays = {}
+	var stagger := minf(0.045, play_flight_duration * 2.0 / maxi(plays.size() - 1, 1))
+	var delay := 0.0
+	for card: PlayerCardInstance in plays:
+		if _play_flights.has(card):
+			# 快速结束回合后可能再次抽到并打出同一个实体。
+			_play_flights[card]["tween"].kill()
+			_play_flights[card]["face"].queue_free()
+		var face := _create_flight_face(play_flight_layer, card)
+		face.hide()
+		var tween := create_tween()
+		_play_flights[card] = {"tween": tween, "face": face}
+		if delay > 0.0:
+			tween.tween_interval(delay)
+		tween.tween_callback(face.show)
+		tween.tween_method(_update_play_flight.bind(face, card, plays[card]), 0.0, 1.0, play_flight_duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tween.tween_callback(_finish_play_flight.bind(face, card))
+		delay += stagger
+
+
+func _update_play_flight(progress: float, face: Control, card: PlayerCardInstance, origin: Dictionary) -> void:
+	var zone := knowledge_scroll if card.card_data.is_knowledge else played_scroll
+	var to_layer := play_flight_layer.get_global_transform_with_canvas().affine_inverse()
+	var zone_bounds := to_layer * zone.get_global_rect()
+	var destination := zone_bounds.get_center()
+	var destination_size := _card_size(zone_bounds.size.y)
+	if _played_views.has(card):
+		var view := _played_views[card]
+		destination_size = view.size
+		destination = to_layer * view.get_global_transform_with_canvas() * (view.size * 0.5)
+		# 连续打出多张牌时，先飞到可见范围，避免飞到滚动区外。
+		var half_width := minf(view.size.x, zone_bounds.size.x) * 0.5
+		destination.x = clampf(destination.x, zone_bounds.position.x + half_width, zone_bounds.end.x - half_width)
+	var start_center: Vector2 = origin["center"]
+	var start_size: Vector2 = origin["size"]
+	_position_flight_face(face, start_center.lerp(destination, progress), start_size.lerp(destination_size, progress), lerpf(origin["rotation"], 0.0, progress))
+
+
+func _create_flight_face(layer: Node, card: PlayerCardInstance, quote: Dictionary = {}) -> Control:
+	var face := ART_CARD_FACE_SCENE.instantiate() as Control
+	face.custom_minimum_size = Vector2.ZERO
+	layer.add_child(face)
+	face.setup(card.card_data, quote)
+	return face
+
+
+func _position_flight_face(face: Control, center: Vector2, dimensions: Vector2, angle: float) -> void:
+	face.size = dimensions
+	face.pivot_offset = face.size * 0.5
+	face.position = center - face.pivot_offset
+	face.rotation = angle
+
+
+func _on_market_card_bought(index: int, card: PlayerCardInstance) -> void:
+	var source := _offer_views.get(index) as PlayerCardView
+	if source == null or source._card_instance != card:
+		return
+	_clear_card_hover()
+	var to_layer := play_flight_layer.get_global_transform_with_canvas().affine_inverse()
+	var start := to_layer * source.get_global_transform_with_canvas() * (source.size * 0.5)
+	var face := _create_flight_face(play_flight_layer, card, source._market_quote)
+	_update_purchase_flight(0.0, face, start, source.size)
+	var tween := create_tween()
+	_purchase_flights[face] = tween
+	tween.tween_method(_update_purchase_flight.bind(face, start, source.size), 0.0, 1.0, purchase_flight_duration)
+	tween.tween_callback(_finish_purchase_flight.bind(face))
+
+
+func _update_purchase_flight(progress: float, face: Control, start: Vector2, start_size: Vector2) -> void:
+	var to_layer := play_flight_layer.get_global_transform_with_canvas().affine_inverse()
+	var destination := to_layer * discard_pile_back.get_global_transform_with_canvas() * (discard_pile_back.size * 0.5)
+	var center := start.lerp(destination, progress)
+	center.y -= sin(progress * PI) * purchase_arc_height
+	var direction := -1.0 if destination.x < start.x else 1.0
+	var angle := deg_to_rad(purchase_rotation_degrees) * direction * progress
+	_position_flight_face(face, center, start_size * lerpf(1.0, purchase_end_scale, progress), angle)
+	face.modulate.a = 1.0 - progress
+
+
+func _finish_purchase_flight(face: Control) -> void:
+	_purchase_flights.erase(face)
+	face.queue_free()
+
+
+func _finish_play_flight(face: Control, card: PlayerCardInstance) -> void:
+	_play_flights.erase(card)
+	face.queue_free()
+	if _played_views.has(card):
+		_set_played_card_in_flight(_played_views[card], false)
+	play_sound.play()
+
+
+func _set_played_card_in_flight(view: PlayerCardView, in_flight: bool) -> void:
+	view.modulate.a = 0.0 if in_flight else 1.0
+	view.mouse_filter = Control.MOUSE_FILTER_IGNORE if in_flight else Control.MOUSE_FILTER_PASS
 
 
 func _on_card_selected(card_instance: PlayerCardInstance) -> void:
@@ -292,6 +428,7 @@ func _on_defeat_investigator_requested(assistant: AssistantInstance) -> void:
 func _refresh_market(snapshot: Dictionary, rebuild_cards: bool) -> void:
 	if not rebuild_cards:
 		return
+	_offer_views.clear()
 	var quotes: Array = snapshot["market"]["quotes"]
 	_render_offers(%MarketCards, snapshot["market"]["slots"], quotes, 0, %MarketBackdrop.size.y, market_hover_zoom)
 	var repeatable: Array = snapshot["market"]["repeatable_slots"]
@@ -331,6 +468,7 @@ func _render_offers(row: BoxContainer, slots: Array, quotes: Array, offset: int,
 			view.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		row.add_child(view)
 		view.setup(card, quotes[index]["can_buy"], quotes[index])
+		_offer_views[offset + index] = view
 		_bind_card_hover(view, view.make_card_preview, zoom)
 		view.selected.connect(_on_market_selected.bind(offset + index))
 
@@ -354,6 +492,8 @@ func _refresh_played_zone(scroll: CARD_ROW_SCROLL, row: HBoxContainer, cards: Ar
 		displayed.append(view._card_instance)
 	if displayed == cards:
 		return
+	for card: PlayerCardInstance in displayed:
+		_played_views.erase(card)
 	_refresh_card_row(row, cards, false)
 	_resize_played_zone(scroll, row)
 	if cards.any(func(card): return not displayed.has(card)):
@@ -392,6 +532,16 @@ func _on_restart_requested() -> void:
 		flight.queue_free()
 	_draw_tweens.clear()
 	draw_sound.stop()
+	_pending_plays.clear()
+	for flight in _play_flights.values():
+		flight["tween"].kill()
+	_play_flights.clear()
+	for tween in _purchase_flights.values():
+		tween.kill()
+	_purchase_flights.clear()
+	for face in play_flight_layer.get_children():
+		face.queue_free()
+	play_sound.stop()
 	game_controller.start_game()
 
 

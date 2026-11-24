@@ -225,7 +225,7 @@ CARD_REPORTER_DESCRIPTION,Investigate: +3 Investigation progress.,调查：+3调
 CARD_PROFESSOR_NAME,Professor,教授
 CARD_PROFESSOR_DESCRIPTION,Investigate: +2 Investigation progress. The player discards 1 Knowledge card.,调查：+2调查进度。玩家丢弃1张知识。
 CARD_PATROL_SQUAD_NAME,Patrol Squad,巡逻小队
-CARD_PATROL_SQUAD_DESCRIPTION,Market cards beside the center slot cost 1 more Wisdom.,相邻的卡牌获得费用+1
+CARD_PATROL_SQUAD_DESCRIPTION,Adjacent market cards cost 1 more Wisdom.,相邻的卡牌获得费用+1
 CARD_AGENT_SQUAD_NAME,Agent Squad,特工小队
 CARD_AGENT_SQUAD_DESCRIPTION,Investigate: Add 1 Exposed Trail to the player's discard pile.,调查：将1张“暴露行踪”加入到玩家的弃牌区中
 CARD_POLICE_CHIEF_NAME,Police Chief,警长

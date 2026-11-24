@@ -14,6 +14,7 @@ script = ExtResource("Card")
 defeat_strength_cost = 3
 market_surcharge_center_offsets = Array[int]([0])
 market_surcharge = 1
+market_surcharge_stacks = true
 defeat_effects = Array[ExtResource("Effect")]([SubResource("Reward")])
 card_id = &"PATROL_OFFICER"
 name_key = &"CARD_PATROL_OFFICER_NAME"

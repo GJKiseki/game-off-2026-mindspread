@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://dfjim5nkfqfik" path="res://assets/art/card/icon/investigation.png" id="investigation"]
 [ext_resource type="PackedScene" path="res://scenes/ui/language_button.tscn" id="language"]
 [ext_resource type="Texture2D" uid="uid://cswpaknforhn3" path="res://assets/art/card/background/player_card_back.png" id="player_back"]
+[ext_resource type="AudioStream" uid="uid://bxfowopyly8t4" path="res://assets/sfx/card_play.wav" id="play_sound"]
 [ext_resource type="Texture2D" uid="uid://06s2gmlucsmm" path="res://assets/art/card/icon/ritual.png" id="ritual"]
 [ext_resource type="Texture2D" uid="uid://dfl5arnev7g42" path="res://assets/art/card/icon/strength.png" id="strength"]
 [ext_resource type="Texture2D" uid="uid://dawpcqhdw0lsn" path="res://assets/art/card/icon/wisdom.png" id="wisdom"]
@@ -105,6 +106,7 @@ script = ExtResource("1_screen")
 player_resource_icon_size = 80
 market_hover_zoom = 1.6
 draw_flight_duration = 0.5
+purchase_flight_duration = 0.6
 
 [node name="GameController" type="Node" parent="." unique_id=1359032567]
 unique_name_in_owner = true
@@ -513,6 +515,7 @@ theme_override_constants/separation = 6
 alignment = 1
 
 [node name="DiscardPileBack" type="TextureRect" parent="MarginContainer/GameLayout/TableArea/DiscardPileColumn" unique_id=346360079]
+unique_name_in_owner = true
 custom_minimum_size = Vector2(104, 142)
 layout_mode = 2
 texture = ExtResource("player_back")
@@ -654,6 +657,17 @@ z_index = 1
 [node name="DrawSound" type="AudioStreamPlayer" parent="." unique_id=549774446]
 unique_name_in_owner = true
 stream = ExtResource("draw_sound")
+max_polyphony = 4
+
+[node name="PlayFlightLayer" type="Control" parent="." unique_id=752583723]
+unique_name_in_owner = true
+z_index = 2
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="PlaySound" type="AudioStreamPlayer" parent="." unique_id=571575581]
+unique_name_in_owner = true
+stream = ExtResource("play_sound")
 max_polyphony = 4
 
 [node name="HoverCanvas" type="CanvasLayer" parent="." unique_id=1765221251]
