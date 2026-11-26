@@ -1,11 +1,9 @@
-[gd_resource type="Resource" script_class="InvestigationDeckData" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="InvestigationDeckData" format=3 uid="uid://dxlu63nuq8may"]
 
-[ext_resource type="Script" path="res://scripts/data/investigation_deck_data.gd" id="1_deck"]
+[ext_resource type="Script" uid="uid://cgy5rgdpmw3kj" path="res://scripts/data/investigation_deck_data.gd" id="1_deck"]
 [ext_resource type="Resource" path="res://data/decks/investigator_a_test_entry.tres" id="2_entry"]
-
-[ext_resource type="Script" path="res://scripts/data/investigation_deck_entry_data.gd" id="3_type"]
+[ext_resource type="Script" uid="uid://7rpfs5h5df75" path="res://scripts/data/investigation_deck_entry_data.gd" id="3_type"]
 [ext_resource type="Resource" path="res://data/decks/investigator_a_assistant_entry.tres" id="4_assistant"]
-
 [ext_resource type="Resource" path="res://data/cards/market_watch.tres" id="5_watch"]
 
 [sub_resource type="Resource" id="MarketWatchEntry"]

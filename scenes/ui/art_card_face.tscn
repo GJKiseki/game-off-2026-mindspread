@@ -34,13 +34,17 @@ offset_bottom = 1100.0
 mouse_filter = 2
 script = ExtResource("1")
 preview_card = ExtResource("2_preview")
+player_title_glyph_spacing = 12
+investigation_title_glyph_spacing = 12
 
-[node name="SmallIllustration" type="TextureRect" parent="."]
+[node name="SmallIllustration" type="TextureRect" parent="." unique_id=1275207684]
 visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
@@ -135,13 +139,13 @@ stretch_mode = 5
 layout_mode = 0
 offset_left = 225.0
 offset_top = 85.0
-offset_right = 690.0
+offset_right = 630.0
 offset_bottom = 170.0
 theme_override_colors/font_color = Color(0.96, 0.92, 0.79, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 2
-theme_override_font_sizes/font_size = 52
+theme_override_font_sizes/font_size = 60
 text = "夜魇"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -158,7 +162,7 @@ theme_override_colors/font_color = Color(0.96, 0.92, 0.79, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 2
-theme_override_font_sizes/font_size = 52
+theme_override_font_sizes/font_size = 60
 text = "夜魇"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -220,6 +224,7 @@ effect_font_size = 55
 effect_icon_size = 110
 
 [node name="InvestigatorEffectBody" type="VBoxContainer" parent="Design" unique_id=444167236]
+visible = false
 layout_mode = 0
 offset_left = 156.0
 offset_top = 711.0

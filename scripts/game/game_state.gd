@@ -3,6 +3,7 @@ class_name GameState
 extends RefCounted
 
 signal cards_drawn(cards: Array[PlayerCardInstance])
+signal card_sacrificed(card: PlayerCardInstance, from_discard: bool)
 
 enum Result {
 	NONE,
@@ -34,6 +35,7 @@ var investigation := InvestigatorState.new()
 var market := MarketState.new()
 var _investigator_draw_turn: int = -1
 var last_purchase: Dictionary = {}
+var _purchase_card_in_resolution: PlayerCardInstance
 var debug_log_enabled: bool = false
 
 
@@ -66,6 +68,7 @@ func begin(new_rules_data: GameRulesData = null) -> void:
 	investigation_progress = 0
 	last_investigation_breakdown.clear()
 	last_purchase.clear()
+	_purchase_card_in_resolution = null
 	draw_pile.clear()
 	hand.clear()
 	played_cards.clear()
@@ -207,8 +210,14 @@ func buy_market_card(index: int, expected_card: PlayerCardInstance, resolver: Ef
 			log_event("市场第 %d 槽补入「%s」。" % [index + 1, log_card_name(next_card.card_data.name_key, next_card.card_data.card_id)])
 	if resolver == null:
 		resolver = _selection_resolver
+	_purchase_card_in_resolution = expected_card
 	resolver.resolve_purchase(definition, self)
+	after_selection(_clear_purchase_card)
 	return true
+
+
+func _clear_purchase_card(_state: GameState) -> void:
+	_purchase_card_in_resolution = null
 
 
 func get_market_quote(index: int) -> Dictionary:
@@ -275,7 +284,7 @@ func _can_pay_purchase_effects(definition: PlayerCardData) -> bool:
 	for effect in definition.purchase_effects:
 		if effect != null and effect.effect_type == EffectData.EffectType.SACRIFICE_HAND and not effect.optional_selection:
 			required_sacrifices += maxi(effect.amount, 0)
-	return hand.size() >= required_sacrifices
+	return hand.size() + discard_pile.size() >= required_sacrifices
 
 
 func _market_snapshot() -> Dictionary:
@@ -312,6 +321,7 @@ func request_card_selection(effect: EffectData) -> bool:
 	var source := EffectData.SelectionSource.HAND
 	var kind := effect.effect_type
 	var candidates: Array[PlayerCardInstance]
+	var discard_candidates: Array[PlayerCardInstance] = []
 	var options: Array[EffectData] = []
 	match kind:
 		EffectData.EffectType.FORCE_REMOVE_FROM_DISCARD, EffectData.EffectType.TOPDECK_KNOWLEDGE, EffectData.EffectType.TOPDECK_DISCARDED_CARD:
@@ -327,9 +337,17 @@ func request_card_selection(effect: EffectData) -> bool:
 		EffectData.EffectType.CHOOSE_EFFECTS:
 			source = EffectData.SelectionSource.DEFAULT
 			options = effect.choice_effects()
+		EffectData.EffectType.SACRIFICE_HAND:
+			source = EffectData.SelectionSource.HAND_AND_DISCARD
+			candidates.assign(hand)
+			discard_candidates.assign(discard_pile)
+			# 必须用购买前已有的牌支付献祭；本次买到的牌不能替自己支付。
+			discard_candidates.erase(_purchase_card_in_resolution)
+			candidates.append_array(discard_candidates)
 		_:
 			candidates.assign(hand)
-	if effect.selection_source != EffectData.SelectionSource.DEFAULT and effect.selection_source != source:
+	var legacy_sacrifice := kind == EffectData.EffectType.SACRIFICE_HAND and effect.selection_source == EffectData.SelectionSource.HAND
+	if effect.selection_source != EffectData.SelectionSource.DEFAULT and effect.selection_source != source and not legacy_sacrifice:
 		push_warning("选牌效果的来源区域与效果类型不匹配。")
 		return false
 	var required := mini(effect.amount, candidates.size() + options.size())
@@ -339,7 +357,8 @@ func request_card_selection(effect: EffectData) -> bool:
 	_selection_id += 1
 	_selection = {
 		"id": _selection_id, "source": source, "kind": kind, "required": required,
-		"minimum": 0 if kind == EffectData.EffectType.SACRIFICE_HAND and effect.optional_selection else required, "candidates": candidates, "options": options,
+		"minimum": 0 if kind == EffectData.EffectType.SACRIFICE_HAND and effect.optional_selection else required,
+		"candidates": candidates, "discard_candidates": discard_candidates, "options": options,
 	}
 	return true
 
@@ -416,8 +435,13 @@ func _apply_selected_card(kind: EffectData.EffectType, card: PlayerCardInstance)
 			discard_pile.erase(card)
 			removed_cards.append(card)
 		EffectData.EffectType.SACRIFICE_HAND:
-			hand.erase(card)
+			var from_discard := not hand.has(card)
+			if from_discard:
+				discard_pile.erase(card)
+			else:
+				hand.erase(card)
 			removed_cards.append(card)
+			card_sacrificed.emit(card, from_discard)
 		EffectData.EffectType.TOPDECK_KNOWLEDGE, EffectData.EffectType.TOPDECK_DISCARDED_CARD:
 			discard_pile.erase(card)
 			draw_pile.append(card)
@@ -493,6 +517,7 @@ func finish(final_result: Result) -> bool:
 	log_event("对局结束：%s。仪式 %d，调查 %d。" % ["仪式胜利" if result == Result.VICTORY else "调查失败", ritual_progress, investigation_progress])
 	_selection.clear()
 	_resolution_queue.clear()
+	_purchase_card_in_resolution = null
 	return true
 
 
@@ -521,6 +546,7 @@ func make_snapshot() -> Dictionary:
 		"played_cards": played_cards.duplicate(),
 		"discard_pile_count": discard_pile.size(),
 		"removed_card_count": removed_cards.size(),
+		"removed_cards": removed_cards.duplicate(),
 		"pending_selection": _selection.duplicate(true),
 	}
 

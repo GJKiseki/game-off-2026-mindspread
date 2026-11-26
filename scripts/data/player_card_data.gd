@@ -10,6 +10,8 @@ enum CardType { UNSPECIFIED, CULTIST, MONSTER, DEEP_ONE, KNOWLEDGE, INVESTIGATOR
 @export var face_description_key: StringName
 # 单张玩家卡的效果字号（设计像素）。0 继承卡面场景的统一字号。
 @export_range(0, 110, 1) var face_effect_font_size: int = 0
+## 单卡标题字间距（卡面设计像素）。−17 继承场景设置，−16 到 32 覆盖，0 使用原字体。
+@export_range(-17, 32, 1) var title_glyph_spacing: int = -17
 
 enum Faction { NEUTRAL, OCEAN, EARTH, SKY }
 

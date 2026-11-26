@@ -35,6 +35,7 @@ enum SelectionSource {
 	HAND,
 	DISCARD,
 	PLAYED,
+	HAND_AND_DISCARD,
 }
 
 enum TargetType {

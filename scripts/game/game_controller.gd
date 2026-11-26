@@ -5,6 +5,7 @@ extends Node
 signal state_changed(snapshot: Dictionary)
 signal game_finished(result: GameState.Result)
 signal cards_drawn(cards: Array[PlayerCardInstance])
+signal card_sacrificed(card: PlayerCardInstance, from_discard: bool)
 signal card_played(card: PlayerCardInstance)
 signal market_card_bought(index: int, card: PlayerCardInstance)
 
@@ -25,6 +26,7 @@ func start_game() -> void:
 	_playing_all_cards = false
 	_game_state = GameState.new()
 	_game_state.cards_drawn.connect(cards_drawn.emit)
+	_game_state.card_sacrificed.connect(card_sacrificed.emit)
 	_game_state.debug_log_enabled = log_gameplay and OS.is_debug_build()
 	_game_state.begin(game_rules_data)
 	_game_state.log_event("开始新局。初始智慧 %d，力量 %d，玩家牌库 %d 张，调查牌库 %d 张。" % [

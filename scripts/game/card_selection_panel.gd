@@ -39,7 +39,17 @@ func refresh(request: Dictionary) -> void:
 		_required = request["required"]
 		_minimum = request["minimum"]
 		%CandidateScroll.scroll_horizontal = 0
+		var show_sources: bool = request["source"] == EffectData.SelectionSource.HAND_AND_DISCARD
+		var previous_source: StringName = &""
 		for card in request["candidates"]:
+			if show_sources:
+				var group := &"UI_SELECT_SOURCE_DISCARD" if request["discard_candidates"].has(card) else &"UI_SELECT_SOURCE_HAND"
+				if group != previous_source:
+					var heading := Label.new()
+					heading.text = group
+					heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+					%Candidates.add_child(heading)
+					previous_source = group
 			var view := PLAYER_CARD_VIEW.instantiate() as PlayerCardView
 			%Candidates.add_child(view)
 			view.setup(card, true)

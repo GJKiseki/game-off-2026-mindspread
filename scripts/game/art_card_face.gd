@@ -28,6 +28,7 @@ const ICON_TEMPLATES := {
 	&"CARD_EFFECT_REDUCE_INVESTIGATION": "«investigation:−{amount}»",
 }
 const DESIGN_SIZE := Vector2(800, 1100)
+const TITLE_FONT_OVERRIDE := &"_card_title_spacing_override"
 
 # 编辑器预览所用的卡牌定义；仅影响场景预览，游戏内由 setup 传入真实卡牌。
 @export var preview_card: PlayerCardData:
@@ -51,6 +52,20 @@ const DESIGN_SIZE := Vector2(800, 1100)
 # 编辑器预览语言：简体中文或英文；仅影响预览，不更改游戏语言设置。
 @export_enum("zh_CN", "en") var preview_language: String = "zh_CN"
 
+@export_group("标题字间距")
+## 玩家卡牌标题的额外字间距（卡面设计像素）。0 沿用原字体，正值加宽，负值收紧。
+@export_range(-16, 32, 1) var player_title_glyph_spacing: int = 0:
+	set(value):
+		player_title_glyph_spacing = value
+		if is_node_ready():
+			_refresh_title_spacing()
+## 调查员、行动卡和暴露行踪的标题字间距（卡面设计像素）。0 沿用原字体，正值加宽，负值收紧。
+@export_range(-16, 32, 1) var investigation_title_glyph_spacing: int = 0:
+	set(value):
+		investigation_title_glyph_spacing = value
+		if is_node_ready():
+			_refresh_title_spacing()
+
 var _translation: Translation
 var _translation_language: String = ""
 
@@ -59,12 +74,50 @@ var _preview_signature: Array = [] # 仅缓存内容，保留手动布局
 func _ready() -> void:
 	if not resized.is_connected(_layout_face):
 		resized.connect(_layout_face)
+	_refresh_title_spacing()
 	if Engine.is_editor_hint():
 		# 等编辑器完成场景切换并设置当前场景根节点。
 		_apply_preview_size.call_deferred()
 		_refresh_preview()
 	_layout_face()
 	set_process(Engine.is_editor_hint())
+
+func _refresh_title_spacing() -> void:
+	var player_spacing := player_title_glyph_spacing
+	var investigation_spacing := investigation_title_glyph_spacing
+	if _player_definition != null and _player_definition.title_glyph_spacing >= -16:
+		if _player_definition.card_type == PlayerCardData.CardType.INVESTIGATOR:
+			investigation_spacing = _player_definition.title_glyph_spacing
+		else:
+			player_spacing = _player_definition.title_glyph_spacing
+	elif _investigation_definition != null and _investigation_definition.title_glyph_spacing >= -16:
+		investigation_spacing = _investigation_definition.title_glyph_spacing
+	_apply_title_spacing($Design/Name, player_spacing)
+	_apply_title_spacing($Design/InvestigationName, investigation_spacing)
+
+
+func _apply_title_spacing(label: Label, spacing: int) -> void:
+	var font := label.get_theme_font(&"font")
+	var had_override := label.has_theme_font_override(&"font")
+	# 从标签现有字体恢复原设置，避免工具脚本重新加载时依赖已丢失的缓存。
+	if font is FontVariation and font.has_meta(TITLE_FONT_OVERRIDE) and had_override:
+		if spacing != 0 and font.spacing_glyph == spacing:
+			return
+		had_override = font.get_meta(TITLE_FONT_OVERRIDE)
+		font = font.base_font
+	elif spacing == 0:
+		return
+	if spacing == 0:
+		if had_override:
+			label.add_theme_font_override(&"font", font)
+		else:
+			label.remove_theme_font_override(&"font")
+		return
+	var variation := FontVariation.new()
+	variation.base_font = font
+	variation.set_meta(TITLE_FONT_OVERRIDE, had_override)
+	variation.spacing_glyph = spacing
+	label.add_theme_font_override(&"font", variation)
 
 func _apply_preview_size() -> void:
 	# 嵌入的卡面由父场景排版；预览尺寸只应用到当前编辑的独立卡面。
@@ -81,7 +134,7 @@ func _refresh_preview() -> void:
 		var definition := preview_investigator
 		var signature: Array = [
 			definition, definition.art, definition.name_key, definition.description_key,
-			definition.face_effect_font_size, definition.defeat_strength_cost, preview_language,
+			definition.face_effect_font_size, definition.title_glyph_spacing, definition.defeat_strength_cost, preview_language,
 			definition.investigation_pressure_per_round, definition.market_surcharge_slot, definition.market_surcharge,
 			definition.defeat_effects.map(func(effect): return [effect.effect_type, effect.amount] if effect != null else []),
 			$Design/InvestigatorEffectBody.offset_right - $Design/InvestigatorEffectBody.offset_left,
@@ -95,7 +148,7 @@ func _refresh_preview() -> void:
 	var signature: Array = [
 		preview_card.art, preview_card.frame_texture, preview_card.name_key, preview_card.wisdom_cost,
 		preview_card.ritual_progress_on_purchase, preview_card.show_purchase_cost, preview_card.faction,
-		preview_card.card_type, preview_card.face_effect_font_size, _player_description(preview_card), preview_language,
+		preview_card.card_type, preview_card.face_effect_font_size, preview_card.title_glyph_spacing, _player_description(preview_card), preview_language,
 	]
 	if signature == _preview_signature:
 		return
@@ -119,6 +172,8 @@ func setup(definition: PlayerCardData, market_quote: Dictionary = {}, show_price
 	_market_quote = market_quote
 	_show_price_note = show_price_note
 	_render_player()
+	if is_node_ready():
+		_refresh_title_spacing()
 
 
 func _render_player() -> void:
@@ -165,6 +220,8 @@ func setup_investigation(definition: InvestigationCardData) -> void:
 	_player_definition = null
 	_investigation_definition = definition
 	_render_investigation()
+	if is_node_ready():
+		_refresh_title_spacing()
 
 
 func _render_investigation() -> void:
@@ -235,15 +292,28 @@ func make_card_preview() -> Control:
 	return preview
 
 
-func keyword_help_key() -> StringName:
+func keyword_help_text() -> String:
 	if _player_definition == null:
-		return &""
-	if not _player_definition.echo_effects.is_empty():
-		return &"UI_CARD_KEYWORD_ECHO"
+		return ""
+	var has_echo := not _player_definition.echo_effects.is_empty()
+	var has_sacrifice := _player_definition.sacrifice_after_play or _has_sacrifice(_player_definition.effects) or _has_sacrifice(_player_definition.purchase_effects)
 	for trigger in _player_definition.knowledge_triggers:
-		if trigger != null and trigger.event == KnowledgeTriggerData.Event.FIRST_ECHO:
-			return &"UI_CARD_KEYWORD_ECHO"
-	return &""
+		if trigger != null:
+			has_echo = has_echo or trigger.event == KnowledgeTriggerData.Event.FIRST_ECHO
+			has_sacrifice = has_sacrifice or trigger.event == KnowledgeTriggerData.Event.FIRST_SACRIFICE or _has_sacrifice(trigger.effects)
+	var entries := PackedStringArray()
+	if has_echo:
+		entries.append(_text(&"UI_CARD_KEYWORD_ECHO"))
+	if has_sacrifice:
+		entries.append(_text(&"UI_CARD_KEYWORD_SACRIFICE"))
+	return "\n\n".join(entries)
+
+
+func _has_sacrifice(effects: Array[EffectData]) -> bool:
+	for effect in effects:
+		if effect != null and effect.effect_type == EffectData.EffectType.SACRIFICE_HAND:
+			return true
+	return false
 
 
 func set_illustration_only() -> void:

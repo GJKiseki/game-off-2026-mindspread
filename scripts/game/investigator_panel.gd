@@ -51,6 +51,21 @@ func _on_defeat_pressed(index: int) -> void:
 		defeat_requested.emit(_investigators[index])
 
 
+func reveal_origin() -> Control:
+	return $Piles/Draw
+
+
+func reveal_destination(card: InvestigationCardInstance) -> Control:
+	if card == null:
+		return null
+	if card.card_data is InvestigationActionData:
+		return $Piles/Reveal/Card
+	for index in range(_investigators.size()):
+		if _investigators[index] != null and _investigators[index].source_card == card:
+			return _slots[index].get_node("Card")
+	return null
+
+
 func _set_front(card_layout: Control, card: InvestigationCardInstance) -> void:
 	card_layout.visible = card != null
 	if card != null:

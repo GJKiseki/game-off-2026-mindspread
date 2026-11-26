@@ -37,8 +37,8 @@ func _make_custom_tooltip(for_text: String) -> Object:
 	var preview := make_card_preview()
 	if preview == null:
 		return null
-	var keyword: StringName = preview.keyword_help_key()
-	if keyword == &"":
+	var help_text: String = preview.keyword_help_text()
+	if help_text.is_empty():
 		return preview
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -46,7 +46,7 @@ func _make_custom_tooltip(for_text: String) -> Object:
 	row.add_child(preview)
 	var help := KEYWORD_HELP.instantiate() as PanelContainer
 	help.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	help.get_node("Text").text = keyword
+	help.get_node("Text").text = help_text
 	row.add_child(help)
 	return row
 

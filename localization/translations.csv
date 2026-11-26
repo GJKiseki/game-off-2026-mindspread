@@ -105,7 +105,12 @@ UI_INVESTIGATION_PROGRESS,Investigation,调查进度
 UI_RITUAL_PROGRESS,Ritual,仪式进度
 UI_MARKET_SUPPLY,Market (supply: %d),市场（剩余供应：%d）
 UI_ACTION_REVEAL,Revealed Action,本回合行动卡
+UI_CULTIST_DECK_COUNT,Cultist deck: %d,教徒牌库：%d 张
+UI_REMOVED_DECK_COUNT,Removed cards: %d,永久删除：%d 张
+UI_REMOVED_DECK_TITLE,Permanently removed cards,永久删除的卡牌
+UI_REMOVED_DECK_CLOSE,Close,关闭
 UI_CARD_KEYWORD_ECHO,"Echo: When you play two or more Deep Ones in the same turn, trigger Echo effects.",回声：当你在同一回合打出两张及以上深潜者时，触发回声效果。
+UI_CARD_KEYWORD_SACRIFICE,Sacrifice: You can permanently remove cards from your hand or discard pile.,牺牲：你可以从手牌或弃牌堆中永久删除卡牌。
 UI_NO_ACTION_REVEAL,No action revealed,本回合无行动卡
 UI_INVESTIGATION_DRAW_COUNT,Investigation deck: %d,调查牌库：%d 张
 UI_INVESTIGATION_DISCARD_COUNT,Investigation discard: %d,调查弃牌堆：%d 张
@@ -136,8 +141,8 @@ CARD_SKY_WISDOM_NAME,Painter,画家
 CARD_SKY_DRAW_KNOWLEDGE_NAME,Truth of Magic,魔法真理
 CARD_NECRONOMICON_NAME,Necronomicon,死灵之书
 CARD_SKY_RITUAL_KNOWLEDGE_NAME,The King in Yellow,黄衣之王
-CARD_EFFECT_SACRIFICE,Sacrifice {amount} from hand.,从手牌献祭{amount}张。
-CARD_EFFECT_OPTIONAL_SACRIFICE,You may sacrifice {amount} from hand.,可从手牌献祭{amount}张。
+CARD_EFFECT_SACRIFICE,Sacrifice {amount} from your hand or discard pile.,从手牌或弃牌堆献祭{amount}张。
+CARD_EFFECT_OPTIONAL_SACRIFICE,You may sacrifice {amount} from your hand or discard pile.,可从手牌或弃牌堆献祭{amount}张。
 CARD_EFFECT_TOPDECK,Put {amount} discarded Knowledge on top of your deck.,将弃牌堆的{amount}张知识放到牌库顶。
 CARD_EFFECT_COPY,Copy the effects of {amount} card(s) in play.,复制出牌区{amount}张卡的效果。
 CARD_EFFECT_CHOOSE,Choose {amount}: {options},任选{amount}项：{options}
@@ -154,8 +159,10 @@ CARD_TIMING_FIRST_DEFEAT,First investigator defeated each turn: %s,每回合首�
 CARD_TIMING_FIRST_SACRIFICE,First sacrifice each turn: %s,每回合首次献祭：%s
 UI_KNOWLEDGE_CARD,Knowledge,知识
 UI_NEUTRAL_SUPPLY,Always Available,无限供应
-UI_SELECT_SACRIFICE,Choose %d card(s) in your hand to sacrifice permanently.,选择%d张手牌献祭并永久移出对局。
-UI_SELECT_OPTIONAL_SACRIFICE,You may sacrifice up to %d card(s) from your hand permanently.,可献祭至多%d张手牌并永久移出，也可跳过。
+UI_SELECT_SACRIFICE,Choose %d card(s) from your hand or discard pile to sacrifice.,从手牌或弃牌堆选择%d张牌献祭并永久移出对局。
+UI_SELECT_OPTIONAL_SACRIFICE,You may sacrifice up to %d card(s) from your hand or discard pile.,可从手牌或弃牌堆献祭至多%d张牌，也可跳过。
+UI_SELECT_SOURCE_HAND,Hand,手牌
+UI_SELECT_SOURCE_DISCARD,Discard pile,弃牌堆
 UI_SELECT_TOPDECK,Choose %d Knowledge card(s) to put on top of your deck.,选择%d张弃牌堆中的知识放到牌库顶。
 UI_SELECT_COPY,Choose %d card(s) in play to copy.,选择出牌区的%d张卡牌复制其效果。
 UI_SELECT_OPTIONS,Choose %d different effects.,选择%d种不同的效果。

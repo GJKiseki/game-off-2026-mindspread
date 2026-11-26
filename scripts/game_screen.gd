@@ -67,6 +67,22 @@ enum ResourceDisplay { OVERLAY, ICON_THEN_NUMBER, NUMBER_THEN_ICON }
 ## 飞抵弃牌堆时的卡牌尺寸倍率，1 表示保持原大小。
 @export_range(0.10, 1.0, 0.01) var purchase_end_scale: float = 0.30
 
+@export_group("牌堆动画")
+## 教徒牌库翻牌并补入市场的时长（秒）。
+@export_range(0.10, 0.90, 0.01) var market_reveal_duration: float = 0.35
+## 市场补牌轨迹中点向下偏离直线的距离（布局像素）。
+@export_range(0.0, 240.0, 1.0) var market_reveal_arc: float = 75.0
+## 被献祭的牌沿直线飞向永久删除区的时长（秒）。
+@export_range(0.10, 0.90, 0.01) var sacrifice_flight_duration: float = 0.32
+
+@export_group("调查翻牌展示")
+## 调查牌在画面中央停留的秒数，0 表示飞到中央后立即离开。
+@export_range(0.0, 8.0, 0.1) var investigation_reveal_hold: float = 2.0
+## 调查牌从牌组飞到中央或从中央飞向槽位的单段时长（秒）。
+@export_range(0.10, 0.90, 0.01) var investigation_reveal_travel: float = 0.32
+## 调查牌入槽时轨迹中点向下偏离直线的距离（布局像素）。
+@export_range(0.0, 240.0, 1.0) var investigation_reveal_arc: float = 95.0
+
 var _hover_source: Control
 var _hover_face: Control
 var _hover_zoom: float
@@ -83,6 +99,13 @@ var _pending_plays: Dictionary[PlayerCardInstance, Dictionary] = {}
 var _play_flights: Dictionary[PlayerCardInstance, Dictionary] = {}
 var _offer_views: Dictionary[int, PlayerCardView] = {}
 var _purchase_flights: Dictionary[Control, Tween] = {}
+var _market_slots_seen: Array = []
+var _market_reveals: Dictionary[PlayerCardInstance, bool] = {}
+var _removed_cards: Array[PlayerCardInstance] = []
+var _investigation_presented_turn := 0
+var _investigation_sequence: Tween
+var _investigation_face: Control
+var _investigation_destination: Control
 
 @onready var phase_label: Label = %PhaseLabel
 @onready var wisdom_label: Label = %WisdomLabel
@@ -115,6 +138,7 @@ func _ready() -> void:
 	%InvestigationPanel.configure_hover(_bind_card_hover, investigator_hover_zoom, action_hover_zoom)
 	game_controller.state_changed.connect(_on_game_state_changed)
 	game_controller.cards_drawn.connect(_on_cards_drawn)
+	game_controller.card_sacrificed.connect(_on_card_sacrificed)
 	game_controller.card_played.connect(_on_card_played)
 	game_controller.market_card_bought.connect(_on_market_card_bought)
 	draw_sound.volume_db = draw_sound_volume_db
@@ -126,6 +150,8 @@ func _ready() -> void:
 	%ResultPanel.restart_requested.connect(_on_restart_requested)
 	%ResultPanel.menu_requested.connect(_on_back_button_pressed)
 	%CardSelectionPanel.confirmed.connect(_on_card_selection_confirmed)
+	%RemovedPile.get_node("Inspect").pressed.connect(_show_removed_pile)
+	%RemovedPileViewer.get_node("Body/Close").pressed.connect(%RemovedPileViewer.hide)
 	%MarketBackdrop.resized.connect(_resize_market_cards)
 	played_scroll.get_parent_control().resized.connect(_resize_played_zone.bind(played_scroll, played_cards_container))
 	knowledge_scroll.get_parent_control().resized.connect(_resize_played_zone.bind(knowledge_scroll, knowledge_cards_container))
@@ -137,6 +163,8 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
 		_refresh_static_text()
+		if is_instance_valid(_hover_face):
+			_refresh_hover_keyword_help()
 		# 语言变化只重新渲染当前快照，保留卡牌节点、焦点和选牌进度。
 		var snapshot := game_controller.get_snapshot()
 		if not snapshot.is_empty():
@@ -154,17 +182,22 @@ func _refresh_static_text() -> void:
 
 
 func _on_game_state_changed(snapshot: Dictionary, rebuild_cards: bool = true) -> void:
-	var phase_name: String = tr(game_controller.get_phase_name_key(snapshot["current_phase"]))
-	phase_label.text = tr("UI_TURN_PHASE_STATUS") % [snapshot["turn_number"], phase_name]
-	if snapshot["result"] == GameState.Result.VICTORY:
-		phase_label.text = tr("UI_VICTORY")
-	elif snapshot["result"] == GameState.Result.DEFEAT:
-		phase_label.text = tr("UI_DEFEAT")
 	_update_progress(%InvestigationProgress, %InvestigationValue, snapshot["investigation_progress"], snapshot["investigation_limit"])
 	_update_progress(%RitualProgress, %RitualValue, snapshot["ritual_progress"], snapshot["ritual_victory_target"])
 	var investigation: Dictionary = snapshot["investigation"]
 	var can_act: bool = not snapshot["is_game_over"] and snapshot["current_phase"] == TurnManager.Phase.PLAYER_ACTION
 	%InvestigationPanel.refresh(investigation, snapshot["strength"], can_act, rebuild_cards)
+	_present_investigation_reveal(snapshot["turn_number"], investigation)
+	var presenting: bool = %InvestigationRevealLayer.visible
+	var phase: int = TurnManager.Phase.INVESTIGATOR_ACTION if presenting else snapshot["current_phase"]
+	var phase_name: String = tr(game_controller.get_phase_name_key(phase))
+	phase_label.text = tr("UI_TURN_PHASE_STATUS") % [snapshot["turn_number"], phase_name]
+	if not presenting and snapshot["result"] == GameState.Result.VICTORY:
+		phase_label.text = tr("UI_VICTORY")
+	elif not presenting and snapshot["result"] == GameState.Result.DEFEAT:
+		phase_label.text = tr("UI_DEFEAT")
+	if is_instance_valid(_investigation_destination):
+		_investigation_destination.modulate.a = 0.0
 	draw_pile_count_label.text = tr("UI_DRAW_PILE_COUNT") % snapshot["draw_pile_count"]
 	discard_pile_count_label.text = tr("UI_DISCARD_PILE_COUNT") % snapshot["discard_pile_count"]
 	wisdom_label.text = str(snapshot["wisdom"])
@@ -175,14 +208,83 @@ func _on_game_state_changed(snapshot: Dictionary, rebuild_cards: bool = true) ->
 		_refresh_card_row(hand_cards_container, snapshot["hand"], can_act)
 		_refresh_played_zones(snapshot["played_cards"])
 	_refresh_market(snapshot, rebuild_cards)
-	%ResultPanel.refresh(snapshot)
-	var selection: Dictionary = snapshot["pending_selection"]
-	play_all_button.disabled = not can_act or snapshot["hand"].is_empty() or not selection.is_empty()
+	_refresh_extra_piles(snapshot)
+	if not presenting:
+		%ResultPanel.refresh(snapshot)
+	var selection: Dictionary = {} if presenting else snapshot["pending_selection"]
+	play_all_button.disabled = presenting or not can_act or snapshot["hand"].is_empty() or not selection.is_empty()
+	advance_button.disabled = advance_button.disabled or presenting
 	%CardSelectionPanel.refresh(selection)
-	var blocked: bool = snapshot["is_game_over"] or not selection.is_empty()
+	var blocked: bool = presenting or snapshot["is_game_over"] or not selection.is_empty()
 	if blocked:
 		_clear_card_hover()
 	$MarginContainer.process_mode = Node.PROCESS_MODE_DISABLED if blocked else Node.PROCESS_MODE_INHERIT
+
+
+func _present_investigation_reveal(turn: int, investigation: Dictionary) -> void:
+	# latest_card 只记录本次正常结算的调查牌，满槽时跳过的调查员不会出现在这里。
+	var card: InvestigationCardInstance = investigation["latest_card"]
+	if turn == _investigation_presented_turn or card == null:
+		return
+	_cancel_investigation_reveal()
+	_investigation_presented_turn = turn
+	var layer: Control = %InvestigationRevealLayer
+	var panel := %InvestigationPanel
+	_investigation_destination = panel.reveal_destination(card)
+	var source: Control = panel.reveal_origin()
+	layer.show()
+	_investigation_sequence = create_tween()
+	_investigation_sequence.tween_callback(_show_investigation_face.bind(card))
+	_investigation_sequence.tween_method(_move_investigation_face.bind(source, _investigation_destination, false), 0.0, 1.0, investigation_reveal_travel).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if investigation_reveal_hold > 0:
+		_investigation_sequence.tween_interval(investigation_reveal_hold)
+	_investigation_sequence.tween_method(_move_investigation_face.bind(source, _investigation_destination, true), 0.0, 1.0, investigation_reveal_travel).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	_investigation_sequence.tween_callback(_finish_investigation_reveal)
+
+
+func _show_investigation_face(card: InvestigationCardInstance) -> void:
+	_investigation_face = ART_CARD_FACE_SCENE.instantiate() as Control
+	_investigation_face.custom_minimum_size = Vector2.ZERO
+	_investigation_face.setup_investigation(card.card_data)
+	%InvestigationRevealLayer.add_child(_investigation_face)
+	%InvestigationShade.modulate.a = 0.0
+
+
+func _move_investigation_face(progress: float, source: Control, destination: Control, landing: bool) -> void:
+	var layer: Control = %InvestigationRevealLayer
+	var center := layer.size * 0.5
+	var display_size := _card_size(minf(layer.size.y * 0.64, layer.size.x * 0.75 * 11.0 / 8.0))
+	var edge := destination if landing else source
+	%InvestigationShade.modulate.a = 1.0 - progress if landing else progress
+	if edge == null:
+		_investigation_face.modulate.a = 1.0 - progress
+		return
+	var to_layer := layer.get_global_transform_with_canvas().affine_inverse()
+	var endpoint := to_layer * edge.get_global_transform_with_canvas() * (edge.size * 0.5)
+	var mix := progress if landing else 1.0 - progress
+	var position := center.lerp(endpoint, mix)
+	if landing:
+		position.y += sin(PI * progress) * investigation_reveal_arc
+	_position_flight_face(_investigation_face, position, display_size.lerp(edge.size, mix), 0.0)
+
+
+func _finish_investigation_reveal() -> void:
+	_investigation_sequence = null
+	_cancel_investigation_reveal()
+	_on_game_state_changed(game_controller.get_snapshot(), false)
+
+
+func _cancel_investigation_reveal() -> void:
+	if _investigation_sequence != null:
+		_investigation_sequence.kill()
+		_investigation_sequence = null
+	if is_instance_valid(_investigation_face):
+		_investigation_face.queue_free()
+		_investigation_face = null
+	if is_instance_valid(_investigation_destination):
+		_investigation_destination.modulate.a = 1.0
+	_investigation_destination = null
+	%InvestigationRevealLayer.hide()
 
 
 func _refresh_resource_display() -> void:
@@ -403,6 +505,92 @@ func _finish_purchase_flight(face: Control) -> void:
 	face.queue_free()
 
 
+func _on_card_sacrificed(card: PlayerCardInstance, from_discard: bool) -> void:
+	var source: Control = discard_pile_back if from_discard else _hand_views.get(card, hand_cards_container)
+	var start := play_flight_layer.get_global_transform_with_canvas().affine_inverse() * source.get_global_transform_with_canvas() * (source.size * 0.5)
+	var start_size := _card_size(hand_cards_container.card_height) if source == hand_cards_container else source.size
+	var face := _create_flight_face(play_flight_layer, card)
+	_update_sacrifice_flight(0.0, face, start, start_size)
+	var tween := create_tween()
+	_purchase_flights[face] = tween
+	tween.tween_method(_update_sacrifice_flight.bind(face, start, start_size), 0.0, 1.0, sacrifice_flight_duration)
+	tween.tween_callback(_finish_purchase_flight.bind(face))
+
+
+func _update_sacrifice_flight(progress: float, face: Control, start: Vector2, start_size: Vector2) -> void:
+	var pile: Control = %RemovedPile
+	var destination := play_flight_layer.get_global_transform_with_canvas().affine_inverse() * pile.get_global_transform_with_canvas() * (pile.size * 0.5)
+	_position_flight_face(face, start.lerp(destination, progress), start_size.lerp(pile.size, progress), 0.0)
+
+
+func _start_market_reveal(index: int, card: PlayerCardInstance, view: PlayerCardView) -> void:
+	_market_reveals[card] = true
+	var face := _create_flight_face(play_flight_layer, card, view._market_quote)
+	face.hide()
+	var tween := create_tween()
+	_purchase_flights[face] = tween
+	tween.tween_method(_update_market_reveal.bind(face, index, card), 0.0, 1.0, market_reveal_duration)
+	tween.tween_callback(_finish_market_reveal.bind(face, index, card))
+
+
+func _update_market_reveal(progress: float, face: Control, index: int, card: PlayerCardInstance) -> void:
+	var target := _offer_views.get(index) as PlayerCardView
+	if target == null or target._card_instance != card:
+		face.hide()
+		return
+	var pile: Control = %CultistDeck
+	var to_layer := play_flight_layer.get_global_transform_with_canvas().affine_inverse()
+	var start := to_layer * pile.get_global_transform_with_canvas() * (pile.size * 0.5)
+	var destination := to_layer * target.get_global_transform_with_canvas() * (target.size * 0.5)
+	var center := start.lerp(destination, progress)
+	center.y += sin(progress * PI) * market_reveal_arc
+	_position_flight_face(face, center, pile.size.lerp(target.size, progress), 0.0)
+	face.show()
+
+
+func _finish_market_reveal(face: Control, index: int, card: PlayerCardInstance) -> void:
+	_market_reveals.erase(card)
+	var target := _offer_views.get(index) as PlayerCardView
+	if target != null and target._card_instance == card:
+		_set_offer_in_flight(target, false)
+	_finish_purchase_flight(face)
+
+
+func _set_offer_in_flight(view: PlayerCardView, in_flight: bool) -> void:
+	view.modulate.a = 0.0 if in_flight else 1.0
+	view.mouse_filter = Control.MOUSE_FILTER_IGNORE if in_flight else Control.MOUSE_FILTER_STOP
+	view.focus_mode = Control.FOCUS_NONE if in_flight else Control.FOCUS_ALL
+
+
+func _refresh_extra_piles(snapshot: Dictionary) -> void:
+	var supply: int = snapshot["market"]["supply_count"]
+	%CultistDeck.get_node("Count").text = tr("UI_CULTIST_DECK_COUNT") % supply
+	%CultistDeck.get_node("CardBack").visible = supply > 0
+	var removed: Array = snapshot["removed_cards"]
+	%RemovedPile.get_node("Count").text = tr("UI_REMOVED_DECK_COUNT") % removed.size()
+	if _removed_cards == removed:
+		return
+	_removed_cards.assign(removed)
+	var button := %RemovedPile.get_node("Inspect") as Button
+	var top := button.get_node("FaceLayout/ArtCardFace") as Control
+	button.disabled = _removed_cards.is_empty()
+	top.visible = not _removed_cards.is_empty()
+	if top.visible:
+		top.setup(_removed_cards.back().card_data)
+
+
+func _show_removed_pile() -> void:
+	_clear_card_hover()
+	for child in %RemovedCards.get_children():
+		%RemovedCards.remove_child(child)
+		child.queue_free()
+	for index in range(_removed_cards.size() - 1, -1, -1):
+		var view := PLAYER_CARD_VIEW_SCENE.instantiate() as PlayerCardView
+		%RemovedCards.add_child(view)
+		view.setup(_removed_cards[index], false)
+	%RemovedPileViewer.popup_centered()
+
+
 func _finish_play_flight(face: Control, card: PlayerCardInstance) -> void:
 	_play_flights.erase(card)
 	face.queue_free()
@@ -442,6 +630,7 @@ func _refresh_market(snapshot: Dictionary, rebuild_cards: bool) -> void:
 	_offer_views.clear()
 	var quotes: Array = snapshot["market"]["quotes"]
 	_render_offers(%MarketCards, snapshot["market"]["slots"], quotes, 0, %MarketBackdrop.size.y, market_hover_zoom)
+	_market_slots_seen = snapshot["market"]["slots"]
 	var repeatable: Array = snapshot["market"]["repeatable_slots"]
 	var witness: AssistantInstance = snapshot["market"]["repeatable_investigator"]
 	%NeutralSupply.visible = not repeatable.is_empty() or witness != null
@@ -484,6 +673,11 @@ func _render_offers(row: BoxContainer, slots: Array, quotes: Array, offset: int,
 		if illustration_only_small_cards and row == %NeutralCards:
 			view._art_face.set_illustration_only()
 		_offer_views[offset + index] = view
+		if row == %MarketCards:
+			var previous: PlayerCardInstance = _market_slots_seen[index] if index < _market_slots_seen.size() else null
+			if previous != card:
+				_start_market_reveal(index, card, view)
+			_set_offer_in_flight(view, _market_reveals.has(card))
 		_bind_card_hover(view, view.make_card_preview, zoom, false, view._art_face.get_small_illustration())
 		view.selected.connect(_on_market_selected.bind(offset + index))
 
@@ -540,6 +734,8 @@ func _on_market_selected(card: PlayerCardInstance, index: int) -> void:
 
 
 func _on_restart_requested() -> void:
+	_cancel_investigation_reveal()
+	_investigation_presented_turn = 0
 	_pending_draws.clear()
 	_cards_in_flight.clear()
 	for flight: Node2D in _draw_tweens:
@@ -554,6 +750,9 @@ func _on_restart_requested() -> void:
 	for tween in _purchase_flights.values():
 		tween.kill()
 	_purchase_flights.clear()
+	_market_reveals.clear()
+	_market_slots_seen.clear()
+	%RemovedPileViewer.hide()
 	for face in play_flight_layer.get_children():
 		face.queue_free()
 	play_sound.stop()
@@ -596,9 +795,7 @@ func _show_card_hover(source: Control, make_preview: Callable, zoom: float, bott
 	preview.custom_minimum_size = Vector2.ZERO
 	%HoverLayer.add_child(preview)
 	%HoverBackdrop.show()
-	var keyword: StringName = preview.keyword_help_key()
-	%HoverKeywordHelp.get_node("Text").text = keyword
-	%HoverKeywordHelp.visible = keyword != &""
+	_refresh_hover_keyword_help()
 	_hover_illustration = illustration
 	if illustration != null and small_card_hover_duration > 0.0:
 		illustration.self_modulate.a = 0.0
@@ -608,6 +805,12 @@ func _show_card_hover(source: Control, make_preview: Callable, zoom: float, bott
 	else:
 		_position_card_hover()
 	set_process(true)
+
+
+func _refresh_hover_keyword_help() -> void:
+	var help_text: String = _hover_face.keyword_help_text()
+	%HoverKeywordHelp.get_node("Text").text = help_text
+	%HoverKeywordHelp.visible = not help_text.is_empty()
 
 
 func _update_hover_transition(progress: float) -> void:

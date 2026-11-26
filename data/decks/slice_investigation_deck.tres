@@ -1,21 +1,19 @@
-[gd_resource type="Resource" script_class="InvestigationDeckData" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="InvestigationDeckData" format=3 uid="uid://bpt5ty3fl4omc"]
 
-[ext_resource type="Script" path="res://scripts/data/investigation_deck_data.gd" id="1_deck"]
-[ext_resource type="Resource" path="res://data/cards/follow_clues.tres" id="2_action"]
-
-[ext_resource type="Script" path="res://scripts/data/investigation_deck_entry_data.gd" id="3_type"]
-
+[ext_resource type="Script" uid="uid://cgy5rgdpmw3kj" path="res://scripts/data/investigation_deck_data.gd" id="1_deck"]
+[ext_resource type="Resource" uid="uid://bakvn8ma7ndc2" path="res://data/cards/follow_clues.tres" id="2_action"]
+[ext_resource type="Script" uid="uid://7rpfs5h5df75" path="res://scripts/data/investigation_deck_entry_data.gd" id="3_type"]
 [ext_resource type="Resource" path="res://data/cards/market_watch.tres" id="5_watch"]
-
-[sub_resource type="Resource" id="MarketWatchEntry"]
-script = ExtResource("3_type")
-card_data = ExtResource("5_watch")
-quantity = 1
 
 [sub_resource type="Resource" id="FollowCluesEntry"]
 script = ExtResource("3_type")
 card_data = ExtResource("2_action")
 quantity = 2
+
+[sub_resource type="Resource" id="MarketWatchEntry"]
+script = ExtResource("3_type")
+card_data = ExtResource("5_watch")
+quantity = 1
 
 [resource]
 script = ExtResource("1_deck")
