@@ -105,6 +105,7 @@ UI_INVESTIGATION_PROGRESS,Investigation,调查进度
 UI_RITUAL_PROGRESS,Ritual,仪式进度
 UI_MARKET_SUPPLY,Market (supply: %d),市场（剩余供应：%d）
 UI_ACTION_REVEAL,Revealed Action,本回合行动卡
+UI_CARD_KEYWORD_ECHO,"Echo: When you play two or more Deep Ones in the same turn, trigger Echo effects.",回声：当你在同一回合打出两张及以上深潜者时，触发回声效果。
 UI_NO_ACTION_REVEAL,No action revealed,本回合无行动卡
 UI_INVESTIGATION_DRAW_COUNT,Investigation deck: %d,调查牌库：%d 张
 UI_INVESTIGATION_DISCARD_COUNT,Investigation discard: %d,调查弃牌堆：%d 张

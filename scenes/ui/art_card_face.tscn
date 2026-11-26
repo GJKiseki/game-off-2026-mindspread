@@ -35,6 +35,16 @@ mouse_filter = 2
 script = ExtResource("1")
 preview_card = ExtResource("2_preview")
 
+[node name="SmallIllustration" type="TextureRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
 [node name="Design" type="Control" parent="." unique_id=138613094]
 anchors_preset = 0
 offset_right = 800.0

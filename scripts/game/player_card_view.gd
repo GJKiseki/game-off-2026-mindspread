@@ -2,6 +2,7 @@ class_name PlayerCardView
 extends Button
 
 const ART_FACE = preload("res://scenes/ui/art_card_face.tscn")
+const KEYWORD_HELP = preload("res://scenes/ui/card_keyword_help.tscn")
 
 signal selected(card_instance: PlayerCardInstance)
 
@@ -31,7 +32,23 @@ func _on_pressed() -> void:
 
 func _make_custom_tooltip(for_text: String) -> Object:
 	# 已接入即时预览的卡片会清空提示文本，避免同时生成延迟提示。
-	return null if for_text.is_empty() else make_card_preview()
+	if for_text.is_empty():
+		return null
+	var preview := make_card_preview()
+	if preview == null:
+		return null
+	var keyword: StringName = preview.keyword_help_key()
+	if keyword == &"":
+		return preview
+	var row := HBoxContainer.new()
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override(&"separation", 12)
+	row.add_child(preview)
+	var help := KEYWORD_HELP.instantiate() as PanelContainer
+	help.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	help.get_node("Text").text = keyword
+	row.add_child(help)
+	return row
 
 
 func make_card_preview() -> Control:

@@ -4,8 +4,14 @@ const ASSISTANT_VIEW := preload("res://scenes/ui/assistant_view.tscn")
 const PLAYER_CARD_VIEW_SCENE: PackedScene = preload("res://scenes/ui/player_card_view.tscn")
 const ART_CARD_FACE_SCENE: PackedScene = preload("res://scenes/ui/art_card_face.tscn")
 const CARD_ROW_SCROLL = preload("res://scripts/game/card_row_scroll.gd")
+const HOVER_KEYWORD_GAP := 12.0
 
 enum ResourceDisplay { OVERLAY, ICON_THEN_NUMBER, NUMBER_THEN_ICON }
+
+## 开启后，出牌区和无限供应区有插画的小卡只显示插画，悬停仍显示完整卡面。
+@export var illustration_only_small_cards: bool = false
+## 插画悬停时过渡到完整卡面所用秒数，0 为立即切换。
+@export_range(0.0, 0.5, 0.01) var small_card_hover_duration: float = 0.20
 
 ## 玩家资源的排版方式：叠放、图标在前或数字在前。
 @export var player_resource_display: ResourceDisplay = ResourceDisplay.ICON_THEN_NUMBER:
@@ -65,6 +71,9 @@ var _hover_source: Control
 var _hover_face: Control
 var _hover_zoom: float
 var _hover_bottom_aligned: bool
+var _hover_illustration: TextureRect
+var _hover_progress := 1.0
+var _hover_transition: Tween
 var _pending_draws: Array[PlayerCardInstance] = []
 var _cards_in_flight: Dictionary[PlayerCardInstance, int] = {}
 var _draw_tweens: Dictionary[Node2D, Tween] = {}
@@ -210,13 +219,15 @@ func _refresh_card_row(
 			card_view.custom_minimum_size = _card_size(hand_cards_container.card_height)
 		container.add_child(card_view)
 		card_view.setup(card_instance, can_play)
+		if illustration_only_small_cards and container == played_cards_container:
+			card_view._art_face.set_illustration_only()
 		if is_hand:
 			_hand_views[card_instance] = card_view
 			_set_hand_card_in_flight(card_view, _cards_in_flight.has(card_instance))
 		else:
 			_played_views[card_instance] = card_view
 			_set_played_card_in_flight(card_view, _pending_plays.has(card_instance) or _play_flights.has(card_instance))
-		_bind_card_hover(card_view, card_view.make_card_preview, hand_hover_zoom if is_hand else played_hover_zoom, is_hand)
+		_bind_card_hover(card_view, card_view.make_card_preview, hand_hover_zoom if is_hand else played_hover_zoom, is_hand, card_view._art_face.get_small_illustration())
 		if can_play:
 			card_view.selected.connect(_on_card_selected)
 
@@ -443,8 +454,10 @@ func _refresh_market(snapshot: Dictionary, rebuild_cards: bool) -> void:
 		view.card_button.custom_minimum_size = _card_size(neutral_card_height)
 		var can_act: bool = not snapshot["is_game_over"] and snapshot["current_phase"] == TurnManager.Phase.PLAYER_ACTION
 		view.setup(witness, snapshot["strength"], can_act)
+		if illustration_only_small_cards:
+			view.card_face.set_illustration_only()
 		view.defeat_requested.connect(_on_defeat_investigator_requested)
-		_bind_card_hover(view.card_button, view.card_face.make_card_preview, neutral_hover_zoom)
+		_bind_card_hover(view.card_button, view.card_face.make_card_preview, neutral_hover_zoom, false, view.card_face.get_small_illustration())
 	_render_offers(%NeutralCards, repeatable, snapshot["market"]["repeatable_quotes"], quotes.size(), neutral_card_height, neutral_hover_zoom)
 
 
@@ -468,8 +481,10 @@ func _render_offers(row: BoxContainer, slots: Array, quotes: Array, offset: int,
 			view.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		row.add_child(view)
 		view.setup(card, quotes[index]["can_buy"], quotes[index])
+		if illustration_only_small_cards and row == %NeutralCards:
+			view._art_face.set_illustration_only()
 		_offer_views[offset + index] = view
-		_bind_card_hover(view, view.make_card_preview, zoom)
+		_bind_card_hover(view, view.make_card_preview, zoom, false, view._art_face.get_small_illustration())
 		view.selected.connect(_on_market_selected.bind(offset + index))
 
 
@@ -559,14 +574,14 @@ func _update_progress(bar: ProgressBar, label: Label, amount: int, target: int) 
 	label.text = "%d / %d" % [amount, target] if target > 0 else str(amount)
 
 
-func _bind_card_hover(source: Control, make_preview: Callable, zoom: float, bottom_aligned: bool = false) -> void:
+func _bind_card_hover(source: Control, make_preview: Callable, zoom: float, bottom_aligned: bool = false, illustration: TextureRect = null) -> void:
 	source.tooltip_text = ""
-	source.mouse_entered.connect(_show_card_hover.bind(source, make_preview, zoom, bottom_aligned))
+	source.mouse_entered.connect(_show_card_hover.bind(source, make_preview, zoom, bottom_aligned, illustration))
 	source.mouse_exited.connect(_hide_card_hover.bind(source))
 	source.tree_exiting.connect(_hide_card_hover.bind(source))
 
 
-func _show_card_hover(source: Control, make_preview: Callable, zoom: float, bottom_aligned: bool) -> void:
+func _show_card_hover(source: Control, make_preview: Callable, zoom: float, bottom_aligned: bool, illustration: TextureRect) -> void:
 	_clear_card_hover()
 	if zoom <= 1.0 or not source.can_process() or played_scroll.dragging or knowledge_scroll.dragging:
 		return
@@ -581,8 +596,25 @@ func _show_card_hover(source: Control, make_preview: Callable, zoom: float, bott
 	preview.custom_minimum_size = Vector2.ZERO
 	%HoverLayer.add_child(preview)
 	%HoverBackdrop.show()
-	_position_card_hover()
+	var keyword: StringName = preview.keyword_help_key()
+	%HoverKeywordHelp.get_node("Text").text = keyword
+	%HoverKeywordHelp.visible = keyword != &""
+	_hover_illustration = illustration
+	if illustration != null and small_card_hover_duration > 0.0:
+		illustration.self_modulate.a = 0.0
+		_update_hover_transition(0.0)
+		_hover_transition = create_tween()
+		_hover_transition.tween_method(_update_hover_transition, 0.0, 1.0, small_card_hover_duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	else:
+		_position_card_hover()
 	set_process(true)
+
+
+func _update_hover_transition(progress: float) -> void:
+	_hover_progress = progress
+	_hover_face.blend_hover_illustration(_hover_illustration.texture, progress)
+	%HoverBackdrop.modulate.a = progress
+	_position_card_hover()
 
 
 func _process(_delta: float) -> void:
@@ -594,18 +626,33 @@ func _process(_delta: float) -> void:
 
 func _position_card_hover() -> void:
 	var bounds := get_viewport_rect().grow(-12.0)
+	var keyword_help: PanelContainer = %HoverKeywordHelp
+	var gap := 0.0
+	if keyword_help.visible:
+		# 把卡面和提示框作为一组限制在屏幕内，给右侧提示留出空间。
+		keyword_help.size = Vector2(keyword_help.custom_minimum_size.x, 0)
+		gap = keyword_help.size.x + HOVER_KEYWORD_GAP
 	var source_size := _hover_source.size
-	var magnification := minf(_hover_zoom, minf(bounds.size.x / source_size.x, bounds.size.y / source_size.y))
-	var preview_size := source_size * magnification
+	var card_size := _card_size(source_size.y) if _hover_illustration != null else source_size
+	var magnification := minf(_hover_zoom, minf((bounds.size.x - gap) / card_size.x, bounds.size.y / card_size.y))
+	var preview_size := card_size * magnification
 	var transform := _hover_source.get_global_transform_with_canvas()
 	var center := transform * (source_size * 0.5)
 	var origin := center - preview_size * 0.5
 	if _hover_bottom_aligned:
 		origin.y = center.y + source_size.y * 0.5 - preview_size.y
+	origin = origin.clamp(bounds.position, bounds.end - preview_size - Vector2(gap, 0))
+	if _hover_illustration != null and _hover_progress < 1.0:
+		var art_size := _hover_illustration.texture.get_size()
+		var fitted_size := art_size * minf(source_size.x / art_size.x, source_size.y / art_size.y)
+		origin = (center - fitted_size * 0.5).lerp(origin, _hover_progress)
+		preview_size = fitted_size.lerp(preview_size, _hover_progress)
 	_hover_face.size = preview_size
-	_hover_face.position = origin.clamp(bounds.position, bounds.end - preview_size)
+	_hover_face.position = origin
 	%HoverBackdrop.position = _hover_face.position + Vector2(3, 3)
 	%HoverBackdrop.size = preview_size - Vector2(6, 6)
+	if keyword_help.visible:
+		keyword_help.position = Vector2(origin.x + preview_size.x + HOVER_KEYWORD_GAP, clampf(origin.y, bounds.position.y, bounds.end.y - keyword_help.size.y))
 
 
 func _hide_card_hover(source: Control) -> void:
@@ -614,10 +661,19 @@ func _hide_card_hover(source: Control) -> void:
 
 
 func _clear_card_hover() -> void:
+	if _hover_transition != null:
+		_hover_transition.kill()
+		_hover_transition = null
 	%HoverBackdrop.hide()
+	%HoverKeywordHelp.hide()
+	%HoverBackdrop.modulate.a = 1.0
 	if is_instance_valid(_hover_face):
 		_hover_face.hide()
 		_hover_face.queue_free()
 	_hover_face = null
 	_hover_source = null
+	if is_instance_valid(_hover_illustration):
+		_hover_illustration.self_modulate.a = 1.0
+	_hover_illustration = null
+	_hover_progress = 1.0
 	set_process(false)

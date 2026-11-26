@@ -235,6 +235,40 @@ func make_card_preview() -> Control:
 	return preview
 
 
+func keyword_help_key() -> StringName:
+	if _player_definition == null:
+		return &""
+	if not _player_definition.echo_effects.is_empty():
+		return &"UI_CARD_KEYWORD_ECHO"
+	for trigger in _player_definition.knowledge_triggers:
+		if trigger != null and trigger.event == KnowledgeTriggerData.Event.FIRST_ECHO:
+			return &"UI_CARD_KEYWORD_ECHO"
+	return &""
+
+
+func set_illustration_only() -> void:
+	var illustration: Texture2D
+	if _player_definition != null:
+		illustration = _player_definition.art
+	elif _investigation_definition != null:
+		illustration = _investigation_definition.art
+	# 缺图时保留原卡面，方便辨认无插画的牌。
+	$SmallIllustration.texture = illustration
+	$SmallIllustration.visible = illustration != null
+	$Design.visible = illustration == null
+
+
+func get_small_illustration() -> TextureRect:
+	return $SmallIllustration if $SmallIllustration.visible else null
+
+
+func blend_hover_illustration(illustration: Texture2D, progress: float) -> void:
+	$SmallIllustration.texture = illustration
+	$SmallIllustration.visible = progress < 1.0
+	$SmallIllustration.modulate.a = 1.0 - progress
+	$Design.modulate.a = progress
+
+
 func _set_face(frame: Texture2D, illustration: Texture2D, title: String, kind: String, cost: String) -> void:
 	$Design/Illustration.texture = illustration
 	$Design/Frame.texture = frame

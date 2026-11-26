@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://bhq8ukluvhrla" path="res://scripts/game/game_controller.gd" id="2_controller"]
 [ext_resource type="Resource" uid="uid://b6nb4fdwwwfh3" path="res://data/rules/starting_rules.tres" id="3_rules"]
 [ext_resource type="PackedScene" path="res://scenes/ui/investigator_panel.tscn" id="4_panel"]
+[ext_resource type="PackedScene" path="res://scenes/ui/card_keyword_help.tscn" id="keyword_help"]
 [ext_resource type="PackedScene" path="res://scenes/ui/result_panel.tscn" id="5_result"]
 [ext_resource type="PackedScene" path="res://scenes/ui/card_selection_panel.tscn" id="6_selection"]
 [ext_resource type="Script" uid="uid://cfcahkraar7ep" path="res://scripts/game/card_row_scroll.gd" id="card_row_scroll"]
@@ -980,6 +981,10 @@ visible = false
 layout_mode = 0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("HoverBackdrop")
+
+[node name="HoverKeywordHelp" parent="HoverCanvas/HoverLayer" instance=ExtResource("keyword_help")]
+unique_name_in_owner = true
+visible = false
 
 [node name="ResultLayer" type="CanvasLayer" parent="." unique_id=479203215]
 layer = 10

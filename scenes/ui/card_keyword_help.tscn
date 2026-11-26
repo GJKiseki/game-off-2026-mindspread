@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[sub_resource type="StyleBoxFlat" id="KeywordPanel"]
+content_margin_left = 14.0
+content_margin_top = 12.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+bg_color = Color(0.115, 0.1, 0.12, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.53, 0.43, 0.31, 1)
+
+[node name="CardKeywordHelp" type="PanelContainer"]
+custom_minimum_size = Vector2(300, 0)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("KeywordPanel")
+
+[node name="Text" type="Label" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.96, 0.9, 0.79, 1)
+theme_override_font_sizes/font_size = 20
+autowrap_mode = 3
