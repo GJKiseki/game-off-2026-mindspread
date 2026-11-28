@@ -5,6 +5,11 @@ const PLAYER_CARD_VIEW_SCENE: PackedScene = preload("res://scenes/ui/player_card
 const ART_CARD_FACE_SCENE: PackedScene = preload("res://scenes/ui/art_card_face.tscn")
 const CARD_ROW_SCROLL = preload("res://scripts/game/card_row_scroll.gd")
 const HOVER_KEYWORD_GAP := 12.0
+const TUTORIAL_PROFILE := "user://tutorial.cfg"
+static var _tutorial_completed_this_session := false
+
+## 主菜单入口启用首次教程检查，直接运行正式或测试场景时可关闭。
+@export var start_with_tutorial := false
 
 enum ResourceDisplay { OVERLAY, ICON_THEN_NUMBER, NUMBER_THEN_ICON }
 
@@ -150,6 +155,9 @@ func _ready() -> void:
 	%ResultPanel.restart_requested.connect(_on_restart_requested)
 	%ResultPanel.menu_requested.connect(_on_back_button_pressed)
 	%CardSelectionPanel.confirmed.connect(_on_card_selection_confirmed)
+	%TutorialConfirm.pressed.connect(game_controller.confirm_tutorial_page)
+	if start_with_tutorial:
+		game_controller.tutorial_completed.connect(_record_tutorial_completed)
 	%RemovedPile.get_node("Inspect").pressed.connect(_show_removed_pile)
 	%RemovedPileViewer.get_node("Body/Close").pressed.connect(%RemovedPileViewer.hide)
 	%MarketBackdrop.resized.connect(_resize_market_cards)
@@ -157,7 +165,23 @@ func _ready() -> void:
 	knowledge_scroll.get_parent_control().resized.connect(_resize_played_zone.bind(knowledge_scroll, knowledge_cards_container))
 	played_scroll.drag_started.connect(_clear_card_hover)
 	knowledge_scroll.drag_started.connect(_clear_card_hover)
-	game_controller.start_game()
+	_start_game()
+
+
+func _start_game() -> void:
+	var profile := ConfigFile.new()
+	var completed := _tutorial_completed_this_session
+	if start_with_tutorial and not completed and profile.load(TUTORIAL_PROFILE) == OK:
+		completed = profile.get_value("tutorial", "completed", false)
+	game_controller.start_game(start_with_tutorial and not completed)
+
+
+func _record_tutorial_completed() -> void:
+	_tutorial_completed_this_session = true
+	var profile := ConfigFile.new()
+	profile.set_value("tutorial", "completed", true)
+	if profile.save(TUTORIAL_PROFILE) != OK:
+		push_warning("教程完成状态无法写入本地存档，本次运行仍会记住该状态。")
 
 
 func _notification(what: int) -> void:
@@ -182,6 +206,13 @@ func _refresh_static_text() -> void:
 
 
 func _on_game_state_changed(snapshot: Dictionary, rebuild_cards: bool = true) -> void:
+	var tutorial_run: bool = snapshot["tutorial_run"]
+	var tutorial_page: StringName = snapshot["tutorial_page"]
+	var market_unlocked: bool = not tutorial_run or snapshot["turn_number"] >= 2
+	%MarketBackdrop.visible = market_unlocked
+	%MarketCards.visible = market_unlocked
+	%CultistDeck.visible = market_unlocked
+	%InvestigationPanel.visible = not tutorial_run or snapshot["turn_number"] >= 3
 	_update_progress(%InvestigationProgress, %InvestigationValue, snapshot["investigation_progress"], snapshot["investigation_limit"])
 	_update_progress(%RitualProgress, %RitualValue, snapshot["ritual_progress"], snapshot["ritual_victory_target"])
 	var investigation: Dictionary = snapshot["investigation"]
@@ -212,13 +243,27 @@ func _on_game_state_changed(snapshot: Dictionary, rebuild_cards: bool = true) ->
 	if not presenting:
 		%ResultPanel.refresh(snapshot)
 	var selection: Dictionary = {} if presenting else snapshot["pending_selection"]
-	play_all_button.disabled = presenting or not can_act or snapshot["hand"].is_empty() or not selection.is_empty()
-	advance_button.disabled = advance_button.disabled or presenting
+	play_all_button.disabled = presenting or tutorial_page != &"" or not can_act or snapshot["hand"].is_empty() or not selection.is_empty()
+	advance_button.disabled = advance_button.disabled or presenting or tutorial_page != &""
 	%CardSelectionPanel.refresh(selection)
-	var blocked: bool = presenting or snapshot["is_game_over"] or not selection.is_empty()
+	_refresh_tutorial_prompt(tutorial_page)
+	var blocked: bool = presenting or tutorial_page != &"" or snapshot["is_game_over"] or not selection.is_empty()
 	if blocked:
 		_clear_card_hover()
 	$MarginContainer.process_mode = Node.PROCESS_MODE_DISABLED if blocked else Node.PROCESS_MODE_INHERIT
+
+
+func _refresh_tutorial_prompt(page: StringName) -> void:
+	var show_prompt: bool = page != &"" and not %InvestigationRevealLayer.visible
+	if page == &"UI_TUTORIAL_MARKET" and not _market_reveals.is_empty():
+		show_prompt = false
+	if show_prompt:
+		%TutorialText.text = tr(page).replace("\\n", "\n")
+		%TutorialConfirm.text = tr("UI_TUTORIAL_CONFIRM")
+	var newly_visible: bool = show_prompt and not %TutorialPrompt.visible
+	%TutorialPrompt.visible = show_prompt
+	if newly_visible:
+		%TutorialConfirm.grab_focus()
 
 
 func _present_investigation_reveal(turn: int, investigation: Dictionary) -> void:
@@ -554,6 +599,8 @@ func _finish_market_reveal(face: Control, index: int, card: PlayerCardInstance) 
 	if target != null and target._card_instance == card:
 		_set_offer_in_flight(target, false)
 	_finish_purchase_flight(face)
+	if _market_reveals.is_empty():
+		_refresh_tutorial_prompt(game_controller.get_snapshot()["tutorial_page"])
 
 
 func _set_offer_in_flight(view: PlayerCardView, in_flight: bool) -> void:
@@ -756,7 +803,7 @@ func _on_restart_requested() -> void:
 	for face in play_flight_layer.get_children():
 		face.queue_free()
 	play_sound.stop()
-	game_controller.start_game()
+	_start_game()
 
 
 func _on_card_selection_confirmed(request_id: int, cards: Array[PlayerCardInstance], options: Array[int]) -> void:

@@ -10,7 +10,7 @@ var turn_surcharge: int = 0
 var turn_surcharge_name_key: StringName
 
 
-func begin(slot_count: int, pool: MarketPoolData) -> void:
+func begin(slot_count: int, pool: MarketPoolData, delay_opening: bool = false) -> void:
 	slots.clear()
 	supply.clear()
 	repeatable_slots.clear()
@@ -19,11 +19,11 @@ func begin(slot_count: int, pool: MarketPoolData) -> void:
 	slots.resize(maxi(slot_count, 0))
 	if pool == null:
 		return
-	if pool.repeatable_investigator != null:
-		repeatable_investigator = AssistantInstance.new(InvestigationCardInstance.new(pool.repeatable_investigator))
 	for definition in pool.repeatable_cards:
 		if definition != null:
 			repeatable_slots.append(PlayerCardInstance.new(definition))
+	if not delay_opening:
+		_add_witness(pool)
 	if pool.refill_mode == MarketPoolData.RefillMode.UNCONFIRMED:
 		push_warning("市场供应池未配置补位方式，已保留空位。")
 		return
@@ -35,8 +35,20 @@ func begin(slot_count: int, pool: MarketPoolData) -> void:
 			supply.append(PlayerCardInstance.new(entry.card_data))
 	if pool.refill_mode == MarketPoolData.RefillMode.RANDOM_FROM_REMAINING_SUPPLY:
 		supply.shuffle()
+	if not delay_opening:
+		for index in range(slots.size()):
+			refill(index)
+
+
+func open_tutorial_market(pool: MarketPoolData) -> void:
+	_add_witness(pool)
 	for index in range(slots.size()):
 		refill(index)
+
+
+func _add_witness(pool: MarketPoolData) -> void:
+	if pool != null and pool.repeatable_investigator != null:
+		repeatable_investigator = AssistantInstance.new(InvestigationCardInstance.new(pool.repeatable_investigator))
 
 
 func refill(index: int) -> void:

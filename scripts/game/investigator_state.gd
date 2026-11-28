@@ -84,6 +84,18 @@ func has_free_slot() -> bool:
 	return active_investigators.size() < SLOT_COUNT
 
 
+func prepare_tutorial_cards(action: InvestigationActionData, investigator: AssistantData) -> void:
+	_move_tutorial_card_to_top(draw_pile, action)
+	_move_tutorial_card_to_top(investigator_draw_pile, investigator)
+
+
+func _move_tutorial_card_to_top(pile: Array[InvestigationCardInstance], definition: InvestigationCardData) -> void:
+	if definition == null:
+		return
+	var index := pile.find_custom(func(card): return card.card_data == definition)
+	pile.append(pile.pop_at(index) if index >= 0 else InvestigationCardInstance.new(definition))
+
+
 func summon_from_deck(amount: int, game_state: GameState) -> void:
 	var space := mini(amount, SLOT_COUNT - active_investigators.size())
 	for _index in range(space):

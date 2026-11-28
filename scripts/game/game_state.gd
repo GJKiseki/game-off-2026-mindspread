@@ -57,7 +57,7 @@ func log_card_name(name_key: StringName, card_id: StringName = &"") -> String:
 	return String(card_id) if card_id != &"" else "未命名卡牌"
 
 
-func begin(new_rules_data: GameRulesData = null) -> void:
+func begin(new_rules_data: GameRulesData = null, tutorial: bool = false) -> void:
 	rules_data = new_rules_data
 	turn_number = 1
 	current_phase = TurnManager.Phase.DRAW
@@ -83,11 +83,11 @@ func begin(new_rules_data: GameRulesData = null) -> void:
 		investigation.begin(rules_data.action_deck, rules_data.investigator_deck, rules_data.investigation_deck)
 	else:
 		investigation.begin(null)
-	market.begin(rules_data.market_slot_count if rules_data != null else 0, rules_data.market_pool if rules_data != null else null)
+	market.begin(rules_data.market_slot_count if rules_data != null else 0, rules_data.market_pool if rules_data != null else null, tutorial)
 	if rules_data != null:
 		wisdom = rules_data.initial_wisdom
 		strength = rules_data.initial_strength
-		_build_player_deck()
+		_build_player_deck(tutorial)
 
 
 func draw_investigator_cards_for_turn(resolver: EffectResolver = null) -> bool:
@@ -551,10 +551,9 @@ func make_snapshot() -> Dictionary:
 	}
 
 
-func _build_player_deck() -> void:
-	if rules_data == null:
-		return
-	for entry in rules_data.initial_player_deck:
+func _build_player_deck(tutorial: bool = false) -> void:
+	var entries := rules_data.tutorial_opening_deck if tutorial else rules_data.initial_player_deck
+	for entry in entries:
 		if entry == null or entry.card_data == null:
 			push_warning("玩家初始牌组包含空卡牌定义，已跳过该条目。")
 			continue
@@ -562,7 +561,10 @@ func _build_player_deck() -> void:
 			continue
 		for _copy_index in range(entry.quantity):
 			draw_pile.append(PlayerCardInstance.new(entry.card_data))
-	draw_pile.shuffle()
+	if tutorial:
+		draw_pile.reverse()
+	else:
+		draw_pile.shuffle()
 
 
 func _reshuffle_discard_into_draw_pile() -> void:
