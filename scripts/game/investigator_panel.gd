@@ -8,9 +8,9 @@ var _slots: Array[Control]
 
 func configure_hover(binder: Callable, investigator_zoom: float, action_zoom: float) -> void:
 	_slots.assign([$LeftInvestigatorSlot, $RightInvestigatorSlot])
-	for front in [$Piles/Reveal/Card/ArtCardFace, $Piles/Discard/Card/ArtCardFace, $Piles/InvestigatorDiscard/Card/ArtCardFace]:
-		front.mouse_filter = Control.MOUSE_FILTER_STOP
-		binder.call(front, front.make_card_preview, action_zoom)
+	var revealed_face: Control = $Piles/Reveal/Card/ArtCardFace
+	revealed_face.mouse_filter = Control.MOUSE_FILTER_STOP
+	binder.call(revealed_face, revealed_face.make_card_preview, action_zoom)
 	for index in range(_slots.size()):
 		var button := _slots[index].get_node("Card") as Button
 		var face := button.get_node("FaceLayout/ArtCardFace")
@@ -59,6 +59,13 @@ func _on_defeat_pressed(index: int) -> void:
 
 func reveal_origin() -> Control:
 	return $Piles/Draw
+
+
+func get_slot_buttons() -> Array[Button]:
+	var buttons: Array[Button] = []
+	for slot in _slots:
+		buttons.append(slot.get_node("Card"))
+	return buttons
 
 
 func reveal_destination(card: InvestigationCardInstance) -> Control:

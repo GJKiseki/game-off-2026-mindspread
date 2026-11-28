@@ -6,6 +6,7 @@ const ART_CARD_FACE_SCENE: PackedScene = preload("res://scenes/ui/art_card_face.
 const CARD_ROW_SCROLL = preload("res://scripts/game/card_row_scroll.gd")
 const HOVER_KEYWORD_GAP := 12.0
 const TUTORIAL_PROFILE := "user://tutorial.cfg"
+const RITUAL_ICON := preload("res://assets/art/card/icon/ritual.png")
 static var _tutorial_completed_this_session := false
 
 ## 主菜单入口启用首次教程检查，直接运行正式或测试场景时可关闭。
@@ -41,7 +42,7 @@ enum ResourceDisplay { OVERLAY, ICON_THEN_NUMBER, NUMBER_THEN_ICON }
 @export_range(1.0, 3.0, 0.05) var neutral_hover_zoom: float = 1.65
 ## 留场调查员悬停尺寸倍率，1 为原尺寸，建议 1.35–1.75。
 @export_range(1.0, 3.0, 0.05) var investigator_hover_zoom: float = 1.65
-## 调查行动卡与调查弃牌顶牌的悬停尺寸倍率，建议 1.35–1.75。
+## 调查行动卡的悬停尺寸倍率，建议 1.35–1.75。
 @export_range(1.0, 3.0, 0.05) var action_hover_zoom: float = 1.6
 ## 右侧无限供应卡的静止高度（布局像素），宽度按 8:11 计算。
 @export_range(96.0, 162.0, 1.0) var neutral_card_height: float = 154.0
@@ -88,6 +89,24 @@ enum ResourceDisplay { OVERLAY, ICON_THEN_NUMBER, NUMBER_THEN_ICON }
 ## 调查牌入槽时轨迹中点向下偏离直线的距离（布局像素）。
 @export_range(0.0, 240.0, 1.0) var investigation_reveal_arc: float = 95.0
 
+@export_group("结算与行动提示")
+## 获得智慧或力量时，图标飞向对应资源图标所用的秒数。
+@export_range(0.10, 1.20, 0.01) var resource_feedback_duration: float = 0.38
+## 购买获得仪式进度时，图标飞向仪式进度条底部所用的秒数。
+@export_range(0.10, 1.50, 0.01) var ritual_feedback_duration: float = 0.68
+## 仪式图标的轨迹中点比直线路径抬高的布局像素数，0 表示直线。
+@export_range(0.0, 360.0, 1.0) var ritual_feedback_arc: float = 185.0
+## 飞行图标的边长，单位为布局像素。
+@export_range(16.0, 100.0, 1.0) var feedback_icon_size: float = 50.0
+## 可购买卡牌的边框光晕颜色，透明度为 0 时隐藏。
+@export var purchase_glow_color := Color(1.0, 0.76, 0.33, 0.86)
+## 可击败卡牌的边框光晕颜色，透明度为 0 时隐藏。
+@export var defeat_glow_color := Color(1.0, 0.43, 0.32, 0.84)
+
+@export_group("玩家牌堆查看")
+## 抽牌堆窗口的卡牌 ID 展示顺序。从上到下按设计文档填写，未列出的 ID 排在末尾，不改变实际抽牌顺序。
+@export var draw_pile_card_order: Array[StringName] = []
+
 var _hover_source: Control
 var _hover_face: Control
 var _hover_zoom: float
@@ -104,6 +123,9 @@ var _pending_plays: Dictionary[PlayerCardInstance, Dictionary] = {}
 var _play_flights: Dictionary[PlayerCardInstance, Dictionary] = {}
 var _offer_views: Dictionary[int, PlayerCardView] = {}
 var _purchase_flights: Dictionary[Control, Tween] = {}
+var _feedback_flights: Dictionary[TextureRect, Tween] = {}
+var _last_purchased_card: PlayerCardInstance
+var _last_purchase_position: Vector2
 var _market_slots_seen: Array = []
 var _market_reveals: Dictionary[PlayerCardInstance, bool] = {}
 var _removed_cards: Array[PlayerCardInstance] = []
@@ -111,8 +133,10 @@ var _investigation_presented_turn := 0
 var _investigation_sequence: Tween
 var _investigation_face: Control
 var _investigation_destination: Control
+var _options_confirmation_key: String
+var _options_confirmation_source: Button
+var _options_confirmation_action: Callable
 
-@onready var phase_label: Label = %PhaseLabel
 @onready var wisdom_label: Label = %WisdomLabel
 @onready var strength_label: Label = %StrengthLabel
 @onready var draw_pile_back_label: Label = %DrawPileBackLabel
@@ -132,9 +156,8 @@ var _investigation_destination: Control
 @onready var hand_cards_container: Container = %HandCardsContainer
 @onready var play_all_button: Button = %PlayAllButton
 @onready var advance_button: Button = %AdvanceButton
-@onready var back_button: Button = %BackButton
+@onready var options_button: Button = %OptionsButton
 @onready var game_controller: GameController = %GameController
-
 
 func _ready() -> void:
 	set_process(false)
@@ -146,20 +169,38 @@ func _ready() -> void:
 	game_controller.card_sacrificed.connect(_on_card_sacrificed)
 	game_controller.card_played.connect(_on_card_played)
 	game_controller.market_card_bought.connect(_on_market_card_bought)
+	game_controller.purchase_ritual_gained.connect(_on_purchase_ritual_gained)
+	game_controller.play_resources_gained.connect(_on_play_resources_gained)
 	draw_sound.volume_db = draw_sound_volume_db
 	play_sound.volume_db = play_sound_volume_db
 	play_all_button.pressed.connect(_on_play_all_button_pressed)
 	advance_button.pressed.connect(_on_advance_button_pressed)
-	back_button.pressed.connect(_on_back_button_pressed)
+	options_button.pressed.connect(_open_options)
+	%ResumeButton.pressed.connect(_close_options)
+	%ToggleTutorialButton.pressed.connect(_request_tutorial_confirmation)
+	%OptionsRestartButton.pressed.connect(_show_options_confirmation.bind(
+		"UI_CONFIRM_RESTART_GAME", %OptionsRestartButton, _on_restart_requested
+	))
+	%LeaveGameButton.pressed.connect(_show_options_confirmation.bind(
+		"UI_CONFIRM_LEAVE_GAME", %LeaveGameButton, _on_back_button_pressed
+	))
+	%OptionsConfirmButton.pressed.connect(_confirm_options_action)
+	%OptionsReturnButton.pressed.connect(_return_to_options)
 	%InvestigationPanel.defeat_requested.connect(_on_defeat_investigator_requested)
 	%ResultPanel.restart_requested.connect(_on_restart_requested)
 	%ResultPanel.menu_requested.connect(_on_back_button_pressed)
 	%CardSelectionPanel.confirmed.connect(_on_card_selection_confirmed)
 	%TutorialConfirm.pressed.connect(game_controller.confirm_tutorial_page)
-	if start_with_tutorial:
-		game_controller.tutorial_completed.connect(_record_tutorial_completed)
+	game_controller.tutorial_completed.connect(_record_tutorial_completed)
 	%RemovedPile.get_node("Inspect").pressed.connect(_show_removed_pile)
-	%RemovedPileViewer.get_node("Body/Close").pressed.connect(%RemovedPileViewer.hide)
+	%DrawPileInspect.pressed.connect(_show_player_draw_pile)
+	%DiscardPileInspect.pressed.connect(_show_player_discard_pile)
+	%PileViewer.get_node("Body/Close").pressed.connect(%PileViewer.hide)
+	_bind_pile_label(%CultistDeck, %CultistDeck.get_node("Count"))
+	_bind_pile_label(%RemovedPile.get_node("Inspect"), %RemovedPile.get_node("Count"))
+	for pile_name in ["Draw", "Discard", "InvestigatorDraw", "InvestigatorDiscard"]:
+		var pile := %InvestigationPanel.get_node("Piles/" + pile_name) as Control
+		_bind_pile_label(pile, pile.get_node("Count"))
 	%MarketBackdrop.resized.connect(_resize_market_cards)
 	played_scroll.get_parent_control().resized.connect(_resize_played_zone.bind(played_scroll, played_cards_container))
 	knowledge_scroll.get_parent_control().resized.connect(_resize_played_zone.bind(knowledge_scroll, knowledge_cards_container))
@@ -200,7 +241,15 @@ func _refresh_static_text() -> void:
 	discard_pile_back_label.text = tr("UI_CARD_BACK")
 	play_all_button.text = tr("UI_PLAY_ALL_CARDS")
 	advance_button.text = tr("UI_END_TURN")
-	back_button.text = tr("UI_BACK_TO_MENU")
+	options_button.text = tr("UI_OPTIONS")
+	%ResumeButton.text = tr("UI_RESUME_GAME")
+	%OptionsRestartButton.text = tr("UI_RESTART_GAME")
+	%LeaveGameButton.text = tr("UI_LEAVE_GAME")
+	%OptionsConfirmButton.text = tr("UI_OPTIONS_CONFIRM")
+	%OptionsReturnButton.text = tr("UI_OPTIONS_RETURN")
+	if not _options_confirmation_key.is_empty():
+		%OptionsConfirmText.text = tr(_options_confirmation_key)
+	_refresh_tutorial_option()
 	%InvestigationTitle.text = tr("UI_INVESTIGATION_PROGRESS")
 	%RitualTitle.text = tr("UI_RITUAL_PROGRESS")
 
@@ -220,13 +269,6 @@ func _on_game_state_changed(snapshot: Dictionary, rebuild_cards: bool = true) ->
 	%InvestigationPanel.refresh(investigation, snapshot["strength"], can_act, rebuild_cards)
 	_present_investigation_reveal(snapshot["turn_number"], investigation)
 	var presenting: bool = %InvestigationRevealLayer.visible
-	var phase: int = TurnManager.Phase.INVESTIGATOR_ACTION if presenting else snapshot["current_phase"]
-	var phase_name: String = tr(game_controller.get_phase_name_key(phase))
-	phase_label.text = tr("UI_TURN_PHASE_STATUS") % [snapshot["turn_number"], phase_name]
-	if not presenting and snapshot["result"] == GameState.Result.VICTORY:
-		phase_label.text = tr("UI_VICTORY")
-	elif not presenting and snapshot["result"] == GameState.Result.DEFEAT:
-		phase_label.text = tr("UI_DEFEAT")
 	if is_instance_valid(_investigation_destination):
 		_investigation_destination.modulate.a = 0.0
 	draw_pile_count_label.text = tr("UI_DRAW_PILE_COUNT") % snapshot["draw_pile_count"]
@@ -248,6 +290,7 @@ func _on_game_state_changed(snapshot: Dictionary, rebuild_cards: bool = true) ->
 	%CardSelectionPanel.refresh(selection)
 	_refresh_tutorial_prompt(tutorial_page)
 	var blocked: bool = presenting or tutorial_page != &"" or snapshot["is_game_over"] or not selection.is_empty()
+	_refresh_action_glows(not blocked and can_act)
 	if blocked:
 		_clear_card_hover()
 	$MarginContainer.process_mode = Node.PROCESS_MODE_DISABLED if blocked else Node.PROCESS_MODE_INHERIT
@@ -477,7 +520,9 @@ func _start_play_flights() -> void:
 		var face := _create_flight_face(play_flight_layer, card)
 		face.hide()
 		var tween := create_tween()
-		_play_flights[card] = {"tween": tween, "face": face}
+		_play_flights[card] = plays[card]
+		_play_flights[card]["tween"] = tween
+		_play_flights[card]["face"] = face
 		if delay > 0.0:
 			tween.tween_interval(delay)
 		tween.tween_callback(face.show)
@@ -520,18 +565,71 @@ func _position_flight_face(face: Control, center: Vector2, dimensions: Vector2, 
 
 
 func _on_market_card_bought(index: int, card: PlayerCardInstance) -> void:
+	_last_purchased_card = null
 	var source := _offer_views.get(index) as PlayerCardView
 	if source == null or source._card_instance != card:
 		return
 	_clear_card_hover()
 	var to_layer := play_flight_layer.get_global_transform_with_canvas().affine_inverse()
 	var start := to_layer * source.get_global_transform_with_canvas() * (source.size * 0.5)
+	_last_purchased_card = card
+	_last_purchase_position = source.get_global_transform_with_canvas() * (source.size * 0.5)
 	var face := _create_flight_face(play_flight_layer, card, source._market_quote)
 	_update_purchase_flight(0.0, face, start, source.size)
 	var tween := create_tween()
 	_purchase_flights[face] = tween
 	tween.tween_method(_update_purchase_flight.bind(face, start, source.size), 0.0, 1.0, purchase_flight_duration)
 	tween.tween_callback(_finish_purchase_flight.bind(face))
+
+
+func _on_purchase_ritual_gained(card: PlayerCardInstance) -> void:
+	if card != _last_purchased_card:
+		return
+	var bar: Control = %RitualProgress
+	_start_icon_feedback(RITUAL_ICON, _last_purchase_position, bar, Vector2(0.5, 1.0), ritual_feedback_duration, ritual_feedback_arc)
+
+
+func _on_play_resources_gained(card: PlayerCardInstance, wisdom: bool, strength: bool) -> void:
+	var play: Dictionary = _pending_plays.get(card, _play_flights.get(card, {}))
+	if not play.is_empty():
+		play["wisdom"] = wisdom or play.get("wisdom", false)
+		play["strength"] = strength or play.get("strength", false)
+		return
+	var zone := knowledge_scroll if card.card_data.is_knowledge else played_scroll
+	var source: Control = _played_views.get(card, zone)
+	var center := source.get_global_transform_with_canvas() * (source.size * 0.5)
+	_launch_play_resource_icons(center.clamp(zone.get_global_rect().position, zone.get_global_rect().end), wisdom, strength)
+
+
+func _launch_play_resource_icons(start: Vector2, wisdom: bool, strength: bool) -> void:
+	if wisdom:
+		_start_icon_feedback(%WisdomIcon.texture, start, %WisdomIcon, Vector2(0.5, 0.5), resource_feedback_duration)
+	if strength:
+		_start_icon_feedback(%StrengthIcon.texture, start, %StrengthIcon, Vector2(0.5, 0.5), resource_feedback_duration)
+
+
+func _start_icon_feedback(texture: Texture2D, start: Vector2, target: Control, anchor: Vector2, duration: float, arc: float = 0.0) -> void:
+	var layer: Control = %IconFeedbackLayer
+	var icon := TextureRect.new()
+	icon.texture = texture
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	icon.size = Vector2.ONE * feedback_icon_size
+	layer.add_child(icon)
+	var update := func(progress: float) -> void:
+		var end := target.get_global_transform_with_canvas() * (target.size * anchor)
+		var center := start.lerp(end, progress) - Vector2(0.0, sin(PI * progress) * arc)
+		icon.position = layer.get_global_transform_with_canvas().affine_inverse() * center - icon.size * 0.5
+		icon.modulate.a = 1.0 - smoothstep(0.86, 1.0, progress)
+	update.call(0.0)
+	var tween := create_tween()
+	_feedback_flights[icon] = tween
+	tween.tween_method(update, 0.0, 1.0, duration)
+	tween.tween_callback(func() -> void:
+		_feedback_flights.erase(icon)
+		icon.queue_free()
+	)
 
 
 func _update_purchase_flight(progress: float, face: Control, start: Vector2, start_size: Vector2) -> void:
@@ -627,18 +725,50 @@ func _refresh_extra_piles(snapshot: Dictionary) -> void:
 
 
 func _show_removed_pile() -> void:
+	var cards := _removed_cards.duplicate()
+	cards.reverse()
+	_show_pile(cards, "UI_REMOVED_DECK_TITLE")
+
+
+func _show_player_draw_pile() -> void:
+	_show_pile(game_controller.get_player_draw_pile_for_display(draw_pile_card_order), "UI_PLAYER_DRAW_PILE_TITLE", true)
+
+
+func _show_player_discard_pile() -> void:
+	_show_pile(game_controller.get_player_discard_pile_for_display(), "UI_PLAYER_DISCARD_PILE_TITLE", false, 1)
+
+
+func _show_pile(cards: Array[PlayerCardInstance], title_key: String, show_order_hint: bool = false, columns: int = 5) -> void:
 	_clear_card_hover()
-	for child in %RemovedCards.get_children():
-		%RemovedCards.remove_child(child)
+	var body: VBoxContainer = %PileViewer.get_node("Body")
+	body.get_node("Title").text = title_key
+	body.get_node("Hint").visible = show_order_hint
+	body.get_node("Empty").visible = cards.is_empty()
+	var grid: GridContainer = %PileCards
+	grid.columns = columns
+	for child in grid.get_children():
+		grid.remove_child(child)
 		child.queue_free()
-	for index in range(_removed_cards.size() - 1, -1, -1):
+	for card in cards:
 		var view := PLAYER_CARD_VIEW_SCENE.instantiate() as PlayerCardView
-		%RemovedCards.add_child(view)
-		view.setup(_removed_cards[index], false)
-	%RemovedPileViewer.popup_centered()
+		grid.add_child(view)
+		if columns == 1:
+			view.custom_minimum_size = _card_size(248.0)
+		view.setup(card, false)
+	%PileViewer.popup_centered()
+	body.get_node("Scroll").scroll_vertical = 0
+
+
+func _bind_pile_label(source: Control, label: Label) -> void:
+	source.mouse_entered.connect(label.show)
+	source.mouse_exited.connect(label.hide)
+	source.visibility_changed.connect(label.hide)
 
 
 func _finish_play_flight(face: Control, card: PlayerCardInstance) -> void:
+	var play: Dictionary = _play_flights[card]
+	var center := face.get_global_transform_with_canvas() * (face.size * 0.5)
+	_launch_play_resource_icons(center, play.get("wisdom", false), play.get("strength", false))
 	_play_flights.erase(card)
 	face.queue_free()
 	if _played_views.has(card):
@@ -664,11 +794,117 @@ func _on_advance_button_pressed() -> void:
 
 
 func _on_back_button_pressed() -> void:
+	_close_options()
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+
+
+func _refresh_tutorial_option() -> void:
+	var active: bool = game_controller.get_snapshot().get("tutorial_run", false)
+	%ToggleTutorialButton.text = tr("UI_EXIT_TUTORIAL" if active else "UI_ENTER_TUTORIAL")
+	%ToggleTutorialButton.disabled = not active and (
+		game_controller.game_rules_data == null or game_controller.game_rules_data.tutorial_opening_deck.is_empty()
+	)
+
+
+func _open_options() -> void:
+	_clear_card_hover()
+	%PileViewer.hide()
+	_refresh_tutorial_option()
+	%OptionsMenu.show()
+	get_tree().paused = true
+	%ResumeButton.grab_focus()
+
+
+func _close_options() -> void:
+	if not %OptionsMenu.visible:
+		return
+	_reset_options_confirmation()
+	%OptionsMenu.hide()
+	get_tree().paused = false
+	if %TutorialPrompt.visible:
+		%TutorialConfirm.grab_focus()
+	else:
+		options_button.grab_focus()
+
+
+func _request_tutorial_confirmation() -> void:
+	var active: bool = game_controller.get_snapshot().get("tutorial_run", false)
+	var key := "UI_CONFIRM_EXIT_TUTORIAL" if active else "UI_CONFIRM_ENTER_TUTORIAL"
+	_show_options_confirmation(key, %ToggleTutorialButton, _switch_tutorial.bind(not active))
+
+
+func _switch_tutorial(entering: bool) -> void:
+	if not entering:
+		_record_tutorial_completed()
+	_restart_game(entering)
+
+
+func _show_options_confirmation(key: String, source: Button, action: Callable) -> void:
+	_options_confirmation_key = key
+	_options_confirmation_source = source
+	_options_confirmation_action = action
+	%OptionsConfirmText.text = tr(key)
+	%OptionsList.hide()
+	%OptionsConfirmation.show()
+	%OptionsReturnButton.grab_focus()
+
+
+func _return_to_options() -> void:
+	var source := _options_confirmation_source
+	_reset_options_confirmation()
+	source.grab_focus()
+
+
+func _reset_options_confirmation() -> void:
+	_options_confirmation_key = ""
+	_options_confirmation_source = null
+	_options_confirmation_action = Callable()
+	%OptionsConfirmation.hide()
+	%OptionsList.show()
+
+
+func _confirm_options_action() -> void:
+	if _options_confirmation_action.is_valid():
+		_options_confirmation_action.call()
 
 
 func _on_defeat_investigator_requested(assistant: AssistantInstance) -> void:
 	game_controller.defeat_investigator(assistant)
+
+
+func _refresh_action_glows(can_act: bool) -> void:
+	for offer: PlayerCardView in _offer_views.values():
+		_set_action_glow(offer, can_act and not offer.disabled, purchase_glow_color)
+	for witness in %MarketInvestigator.get_children():
+		_set_action_glow(witness.card_button, can_act and not witness.card_button.disabled, defeat_glow_color)
+	for button: Button in %InvestigationPanel.get_slot_buttons():
+		_set_action_glow(button, can_act and button.visible and not button.disabled, defeat_glow_color)
+
+
+func _set_action_glow(button: Button, enabled: bool, color: Color) -> void:
+	var glow := button.get_node_or_null("ActionGlow") as Panel
+	if glow == null:
+		if not enabled or color.a <= 0.0:
+			return
+		glow = Panel.new()
+		glow.name = "ActionGlow"
+		glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var style := StyleBoxFlat.new()
+		style.draw_center = false
+		style.set_border_width_all(3)
+		style.border_color = color
+		style.border_blend = true
+		style.set_corner_radius_all(6)
+		style.shadow_color = Color(color, color.a * 0.48)
+		style.shadow_size = 8
+		glow.add_theme_stylebox_override(&"panel", style)
+		button.add_child(glow)
+		glow.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		glow.offset_left = 2.0
+		glow.offset_top = 2.0
+		glow.offset_right = -2.0
+		glow.offset_bottom = -2.0
+	glow.visible = enabled
 
 
 func _refresh_market(snapshot: Dictionary, rebuild_cards: bool) -> void:
@@ -739,7 +975,6 @@ func _refresh_played_zones(cards: Array) -> void:
 			played.append(card)
 	_refresh_played_zone(played_scroll, played_cards_container, played)
 	_refresh_played_zone(knowledge_scroll, knowledge_cards_container, knowledge)
-	%KnowledgeEmpty.visible = knowledge.is_empty()
 
 
 func _refresh_played_zone(scroll: CARD_ROW_SCROLL, row: HBoxContainer, cards: Array[PlayerCardInstance]) -> void:
@@ -781,6 +1016,11 @@ func _on_market_selected(card: PlayerCardInstance, index: int) -> void:
 
 
 func _on_restart_requested() -> void:
+	_restart_game(game_controller.get_snapshot().get("tutorial_run", false))
+
+
+func _restart_game(tutorial: bool) -> void:
+	_close_options()
 	_cancel_investigation_reveal()
 	_investigation_presented_turn = 0
 	_pending_draws.clear()
@@ -797,13 +1037,18 @@ func _on_restart_requested() -> void:
 	for tween in _purchase_flights.values():
 		tween.kill()
 	_purchase_flights.clear()
+	for icon in _feedback_flights:
+		_feedback_flights[icon].kill()
+		icon.queue_free()
+	_feedback_flights.clear()
+	_last_purchased_card = null
 	_market_reveals.clear()
 	_market_slots_seen.clear()
-	%RemovedPileViewer.hide()
+	%PileViewer.hide()
 	for face in play_flight_layer.get_children():
 		face.queue_free()
 	play_sound.stop()
-	_start_game()
+	game_controller.start_game(tutorial)
 
 
 func _on_card_selection_confirmed(request_id: int, cards: Array[PlayerCardInstance], options: Array[int]) -> void:

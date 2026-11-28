@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bsd5hv6sb1r02" path="res://scripts/data/assistant_data.gd" id="Card"]
 [ext_resource type="Script" uid="uid://j3d65yo68bsc" path="res://scripts/data/effect_data.gd" id="Effect"]
+[ext_resource type="Texture2D" uid="uid://dxy3x1h87dlxi" path="res://assets/art/card/player_illustration/巡逻小队.jpg" id="Art"]
 
 [sub_resource type="Resource" id="Reward"]
 script = ExtResource("Effect")
@@ -18,3 +19,4 @@ defeat_effects = Array[ExtResource("Effect")]([SubResource("Reward")])
 card_id = &"PATROL_SQUAD"
 name_key = &"CARD_PATROL_SQUAD_NAME"
 description_key = &"CARD_PATROL_SQUAD_DESCRIPTION"
+art = ExtResource("Art")

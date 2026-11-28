@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://bsd5hv6sb1r02" path="res://scripts/data/assistant_data.gd" id="Card"]
 [ext_resource type="Script" uid="uid://j3d65yo68bsc" path="res://scripts/data/effect_data.gd" id="Effect"]
+[ext_resource type="Texture2D" uid="uid://blkqi26mpkp68" path="res://assets/art/card/player_illustration/教授.jpg" id="Art"]
 
 [sub_resource type="Resource" id="Reward"]
 script = ExtResource("Effect")
@@ -26,3 +27,4 @@ end_of_turn_effects = Array[ExtResource("Effect")]([SubResource("Effect1"), SubR
 card_id = &"PROFESSOR"
 name_key = &"CARD_PROFESSOR_NAME"
 description_key = &"CARD_PROFESSOR_DESCRIPTION"
+art = ExtResource("Art")

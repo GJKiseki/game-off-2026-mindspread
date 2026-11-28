@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://ccpdgq2sr7fiw" path="res://scripts/data/knowledge_trigger_data.gd" id="2_tc2r1"]
 [ext_resource type="Script" uid="uid://dxsfkapa7mxfl" path="res://scripts/data/player_card_data.gd" id="Card"]
 [ext_resource type="Script" uid="uid://j3d65yo68bsc" path="res://scripts/data/effect_data.gd" id="Effect"]
+[ext_resource type="Texture2D" uid="uid://c23au7qfwel3c" path="res://assets/art/card/player_illustration/眷族幼崽.jpg" id="Art"]
 
 [sub_resource type="Resource" id="Play1"]
 script = ExtResource("Effect")
@@ -19,3 +20,4 @@ name_key = &"CARD_OCEAN_DRAW_NAME"
 wisdom_cost = 1
 ritual_progress_on_purchase = 1
 effects = Array[ExtResource("Effect")]([SubResource("Play1")])
+art = ExtResource("Art")

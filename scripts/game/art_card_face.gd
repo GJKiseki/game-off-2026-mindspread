@@ -195,15 +195,16 @@ func _render_player() -> void:
 	var displayed_cost: int = _market_quote.get("price", definition.wisdom_cost)
 	var kind := _text(TYPE_KEYS[definition.card_type])
 	var investigator := definition.card_type == PlayerCardData.CardType.INVESTIGATOR
+	var uses_investigator_back := frame == INVESTIGATOR_BACK
 	_set_face(frame, definition.art, title, kind, str(displayed_cost) if definition.show_purchase_cost else "")
 	$Design/Name.visible = not investigator
 	$Design/InvestigationName.text = title
 	$Design/InvestigationName.visible = investigator
-	$Design/ActionTextBacking.hide()
+	$Design/ActionTextBacking.visible = uses_investigator_back
 	$Design/Kind.add_theme_color_override(&"font_color", Color(0.96, 0.92, 0.79) if investigator else Color(0.19, 0.15, 0.13))
 	$Design/Kind.remove_theme_color_override(&"font_shadow_color")
 	$Design/Frame.flip_h = false
-	_render_effect_body(description, investigator, definition.face_effect_font_size)
+	_render_effect_body(description, investigator, definition.face_effect_font_size, uses_investigator_back)
 	$Design/Cost.modulate = Color(1.0, 0.8, 0.45) if _market_quote.get("surcharge", 0) > 0 else Color.WHITE
 	$Design/CostIcon.visible = definition.show_purchase_cost
 	$Design/PurchaseRitual.text = str(definition.ritual_progress_on_purchase)
@@ -276,11 +277,11 @@ func _render_investigation() -> void:
 	$Design/InvestigatorPortrait.visible = not is_action and definition.art != null
 
 
-func _render_effect_body(description: String, investigator: bool, font_size: Variant) -> void:
+func _render_effect_body(description: String, investigator: bool, font_size: Variant, dark_background: bool = false) -> void:
 	$Design/EffectBody.visible = not investigator
 	$Design/InvestigatorEffectBody.visible = investigator
 	var body = $Design/InvestigatorEffectBody if investigator else $Design/EffectBody
-	var ink := Color(0.15, 0.13, 0.16) if investigator else Color(0.99, 0.97, 0.88)
+	var ink := Color(0.15, 0.13, 0.16) if investigator and not dark_background else Color(0.99, 0.97, 0.88)
 	body.render(description, ink, font_size)
 
 

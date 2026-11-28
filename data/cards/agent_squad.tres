@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bsd5hv6sb1r02" path="res://scripts/data/assistant_data.gd" id="Card"]
 [ext_resource type="Script" uid="uid://j3d65yo68bsc" path="res://scripts/data/effect_data.gd" id="Effect"]
 [ext_resource type="Resource" uid="uid://cceiy1lolngv" path="res://data/cards/exposed_trail.tres" id="ExposedTrail"]
+[ext_resource type="Texture2D" uid="uid://ch2v3tnr2dxj3" path="res://assets/art/card/player_illustration/特工小队.jpg" id="Art"]
 
 [sub_resource type="Resource" id="Reward"]
 script = ExtResource("Effect")
@@ -23,3 +24,4 @@ end_of_turn_effects = Array[ExtResource("Effect")]([SubResource("Effect1")])
 card_id = &"AGENT_SQUAD"
 name_key = &"CARD_AGENT_SQUAD_NAME"
 description_key = &"CARD_AGENT_SQUAD_DESCRIPTION"
+art = ExtResource("Art")

@@ -13,7 +13,6 @@
 [ext_resource type="Resource" uid="uid://cxuvwj4hikefw" path="res://data/cards/goat_tentacle.tres" id="goat_tentacle"]
 [ext_resource type="Resource" uid="uid://87w3basmm0iw" path="res://data/cards/lighthouse_keeper.tres" id="lighthouse_keeper"]
 [ext_resource type="Resource" uid="uid://6fswt6o7ahmp" path="res://data/cards/mi_go.tres" id="mi_go"]
-[ext_resource type="Resource" uid="uid://b5d6pv3me66yq" path="res://data/cards/mi_go_experiment.tres" id="mi_go_experiment"]
 [ext_resource type="Resource" uid="uid://c6qxh2mhakybt" path="res://data/cards/necronomicon.tres" id="necronomicon"]
 [ext_resource type="Resource" uid="uid://ddvpgyptw3tvy" path="res://data/cards/nightgaunt.tres" id="nightgaunt"]
 [ext_resource type="Resource" uid="uid://dy8cwfcyrq6o2" path="res://data/cards/ocean_deep_draw.tres" id="ocean_deep_draw"]
@@ -23,12 +22,8 @@
 [ext_resource type="Resource" uid="uid://de8uote0qgbxu" path="res://data/cards/ocean_tidal_knowledge.tres" id="ocean_tidal_knowledge"]
 [ext_resource type="Resource" uid="uid://c3ud83i6hx4uk" path="res://data/cards/priest.tres" id="priest"]
 [ext_resource type="Resource" uid="uid://bfohlh27fu1x5" path="res://data/cards/sky_copy.tres" id="sky_copy"]
-[ext_resource type="Resource" uid="uid://c33tm5e4eg0a1" path="res://data/cards/sky_draw_knowledge.tres" id="sky_draw_knowledge"]
 [ext_resource type="Resource" uid="uid://dn8qettcotage" path="res://data/cards/sky_omen.tres" id="sky_omen"]
-[ext_resource type="Resource" uid="uid://bfvyaxbbvi73a" path="res://data/cards/sky_purchase_knowledge.tres" id="sky_purchase_knowledge"]
 [ext_resource type="Resource" uid="uid://q56nshobfgjs" path="res://data/cards/sky_recall.tres" id="sky_recall"]
-[ext_resource type="Resource" uid="uid://dcmowfwt5o0i3" path="res://data/cards/sky_ritual_knowledge.tres" id="sky_ritual_knowledge"]
-[ext_resource type="Resource" uid="uid://cuku6asqkmbup" path="res://data/cards/sky_study_knowledge.tres" id="sky_study_knowledge"]
 [ext_resource type="Resource" uid="uid://cyl6safwt8y02" path="res://data/cards/sky_wisdom.tres" id="sky_wisdom"]
 [ext_resource type="Resource" uid="uid://cf01miprxrxjo" path="res://data/cards/surgeon.tres" id="surgeon"]
 [ext_resource type="Resource" uid="uid://ce7f62fu4qhs1" path="res://data/cards/market_witness.tres" id="witness"]
@@ -103,11 +98,6 @@ script = ExtResource("2")
 card_data = ExtResource("goat_tentacle")
 quantity = 1
 
-[sub_resource type="Resource" id="entry_mi_go_experiment"]
-script = ExtResource("2")
-card_data = ExtResource("mi_go_experiment")
-quantity = 1
-
 [sub_resource type="Resource" id="entry_brain_in_jar"]
 script = ExtResource("2")
 card_data = ExtResource("brain_in_jar")
@@ -121,16 +111,6 @@ quantity = 1
 [sub_resource type="Resource" id="entry_sky_omen"]
 script = ExtResource("2")
 card_data = ExtResource("sky_omen")
-quantity = 3
-
-[sub_resource type="Resource" id="entry_sky_purchase_knowledge"]
-script = ExtResource("2")
-card_data = ExtResource("sky_purchase_knowledge")
-quantity = 3
-
-[sub_resource type="Resource" id="entry_sky_study_knowledge"]
-script = ExtResource("2")
-card_data = ExtResource("sky_study_knowledge")
 quantity = 3
 
 [sub_resource type="Resource" id="entry_sky_recall"]
@@ -148,24 +128,14 @@ script = ExtResource("2")
 card_data = ExtResource("sky_wisdom")
 quantity = 1
 
-[sub_resource type="Resource" id="entry_sky_draw_knowledge"]
-script = ExtResource("2")
-card_data = ExtResource("sky_draw_knowledge")
-quantity = 1
-
 [sub_resource type="Resource" id="entry_necronomicon"]
 script = ExtResource("2")
 card_data = ExtResource("necronomicon")
 quantity = 1
 
-[sub_resource type="Resource" id="entry_sky_ritual_knowledge"]
-script = ExtResource("2")
-card_data = ExtResource("sky_ritual_knowledge")
-quantity = 1
-
 [resource]
 script = ExtResource("1")
-card_entries = Array[ExtResource("2")]([SubResource("entry_ocean_draw"), SubResource("entry_ocean_filter"), SubResource("entry_deep_one_fisher"), SubResource("entry_lighthouse_keeper"), SubResource("entry_captain"), SubResource("entry_ocean_deep_draw"), SubResource("entry_ocean_echo_knowledge"), SubResource("entry_ocean_tidal_knowledge"), SubResource("entry_earth_supply"), SubResource("entry_surgeon"), SubResource("entry_flesh_ghoul"), SubResource("entry_nightgaunt"), SubResource("entry_mi_go"), SubResource("entry_goat_tentacle"), SubResource("entry_mi_go_experiment"), SubResource("entry_brain_in_jar"), SubResource("entry_earth_sacrifice_knowledge"), SubResource("entry_sky_omen"), SubResource("entry_sky_purchase_knowledge"), SubResource("entry_sky_study_knowledge"), SubResource("entry_sky_recall"), SubResource("entry_sky_copy"), SubResource("entry_sky_wisdom"), SubResource("entry_sky_draw_knowledge"), SubResource("entry_necronomicon"), SubResource("entry_sky_ritual_knowledge")])
+card_entries = Array[ExtResource("2")]([SubResource("entry_ocean_draw"), SubResource("entry_ocean_filter"), SubResource("entry_deep_one_fisher"), SubResource("entry_lighthouse_keeper"), SubResource("entry_captain"), SubResource("entry_ocean_deep_draw"), SubResource("entry_ocean_echo_knowledge"), SubResource("entry_ocean_tidal_knowledge"), SubResource("entry_earth_supply"), SubResource("entry_surgeon"), SubResource("entry_flesh_ghoul"), SubResource("entry_nightgaunt"), SubResource("entry_mi_go"), SubResource("entry_goat_tentacle"), SubResource("entry_brain_in_jar"), SubResource("entry_earth_sacrifice_knowledge"), SubResource("entry_sky_omen"), SubResource("entry_sky_recall"), SubResource("entry_sky_copy"), SubResource("entry_sky_wisdom"), SubResource("entry_necronomicon")])
 repeatable_cards = Array[ExtResource("Card")]([ExtResource("priest"), ExtResource("gangster")])
 repeatable_investigator = ExtResource("witness")
 refill_mode = 1

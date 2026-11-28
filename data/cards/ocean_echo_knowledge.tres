@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://dxsfkapa7mxfl" path="res://scripts/data/player_card_data.gd" id="Card"]
 [ext_resource type="Script" uid="uid://j3d65yo68bsc" path="res://scripts/data/effect_data.gd" id="Effect"]
 [ext_resource type="Script" uid="uid://ccpdgq2sr7fiw" path="res://scripts/data/knowledge_trigger_data.gd" id="Trigger"]
+[ext_resource type="Texture2D" uid="uid://ytqbgke3ldrb" path="res://assets/art/card/player_illustration/远古石板.jpg" id="Art"]
 
 [sub_resource type="Resource" id="Knowledge1Effect1"]
 script = ExtResource("Effect")
@@ -25,3 +26,4 @@ card_id = &"OCEAN_ECHO_KNOWLEDGE"
 name_key = &"CARD_OCEAN_ECHO_KNOWLEDGE_NAME"
 wisdom_cost = 4
 ritual_progress_on_purchase = 2
+art = ExtResource("Art")

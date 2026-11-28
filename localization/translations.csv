@@ -5,6 +5,17 @@ UI_START_GAME,Begin Investigation,开始调查
 UI_GAME_PLACEHOLDER_TITLE,Investigation Begins,调查开始
 UI_GAME_PLACEHOLDER_DESC,The game board will take shape here.,游戏主菜单。
 UI_BACK_TO_MENU,Back to Menu,返回主菜单
+UI_OPTIONS,Options,选项
+UI_RESUME_GAME,Resume Game,继续游戏
+UI_ENTER_TUTORIAL,Enter Tutorial,进入教程
+UI_EXIT_TUTORIAL,Exit Tutorial,退出教程
+UI_LEAVE_GAME,Leave Game,离开游戏
+UI_CONFIRM_ENTER_TUTORIAL,Are you sure you want to enter the tutorial?,确定要进入教程吗？
+UI_CONFIRM_EXIT_TUTORIAL,Are you sure you want to exit the tutorial?,确定要退出教程吗？
+UI_CONFIRM_RESTART_GAME,Are you sure you want to restart the game?,确定要重新开始游戏吗？
+UI_CONFIRM_LEAVE_GAME,Are you sure you want to leave the game?,确定要离开游戏吗？
+UI_OPTIONS_CONFIRM,Confirm,确定
+UI_OPTIONS_RETURN,Back,返回
 UI_TURN_PHASE_STATUS,Turn %d: %s,第 %d 回合：%s
 UI_PHASE_DRAW,Draw,抽牌阶段
 UI_PHASE_INVESTIGATOR_ACTION,Investigator Action,调查员行动阶段
@@ -21,6 +32,10 @@ UI_GAME_SCREEN_TITLE,Test Scene,测试场景
 UI_CARD_BACK,Back,牌背
 UI_DRAW_PILE_COUNT,Draw pile: %d,抽牌堆：%d张
 UI_DISCARD_PILE_COUNT,Discard pile: %d,弃牌堆：%d张
+UI_PLAYER_DRAW_PILE_TITLE,Draw Pile,抽牌堆
+UI_PLAYER_DISCARD_PILE_TITLE,Discard Pile,弃牌堆
+UI_PLAYER_DRAW_PILE_ORDER,"Sorted by card category, not actual draw order.",按卡牌分类排序，并非实际卡牌顺序
+UI_PLAYER_PILE_EMPTY,This pile is empty.,牌堆为空
 UI_PLAYED_CARDS,Played Cards,打出区域
 UI_HAND_HEADER,Hand: %d,手牌：%d张
 UI_HAND_HEADER_ACTION,Hand: %d (click to play),手牌：%d张（点击卡牌打出）
@@ -56,7 +71,7 @@ CARD_TEST_RITE_NAME,Test Rite,仪式练习
 CARD_TEST_RITE_DESC,Gain 1 Ritual progress.,增加1点仪式进度。
 MILESTONE_TEST_NAME,First Sign,初现征兆
 MILESTONE_TEST_DESC,Gain 1 Wisdom.,获得1点智慧。
-UI_RESTART_GAME,Restart Game,重新开始
+UI_RESTART_GAME,Restart Game,重新开始游戏
 UI_RESULT_COMBAT,The investigators have been defeated.,调查员已被击败。
 UI_RESULT_RITUAL,The last candle goes out. The rite is complete.,最后一支蜡烛熄灭，仪式已经完成。
 UI_RESULT_INVESTIGATION,The investigators reach your door before the rite is complete.,仪式尚未完成，调查员已找上门来。
@@ -136,18 +151,13 @@ CARD_SURGEON_NAME,Surgeon,外科医生
 CARD_FLESH_GHOUL_NAME,Ghoul,食尸鬼
 CARD_MI_GO_NAME,Mi-Go,米戈
 CARD_GOAT_TENTACLE_NAME,Black Goat Tentacle,黑山羊触手
-CARD_MI_GO_EXPERIMENT_NAME,Mi-Go Experiment,米戈实验体
 CARD_BRAIN_IN_JAR_NAME,Brain in a Jar,缸中之脑
 CARD_EARTH_SACRIFICE_KNOWLEDGE_NAME,Cultes des Goules,尸食教典仪
 CARD_SKY_OMEN_NAME,Recluse,潜修者
-CARD_SKY_PURCHASE_KNOWLEDGE_NAME,Nameless Ritual Book,无名祭祀书
-CARD_SKY_STUDY_KNOWLEDGE_NAME,Key of Solomon,所罗门之钥
 CARD_SKY_RECALL_NAME,Musician,音乐家
 CARD_SKY_COPY_NAME,Dimensional Devourer,空间食魔
 CARD_SKY_WISDOM_NAME,Painter,画家
-CARD_SKY_DRAW_KNOWLEDGE_NAME,Truth of Magic,魔法真理
 CARD_NECRONOMICON_NAME,Necronomicon,死灵之书
-CARD_SKY_RITUAL_KNOWLEDGE_NAME,The King in Yellow,黄衣之王
 CARD_EFFECT_SACRIFICE,Sacrifice {amount} from your hand or discard pile.,从手牌或弃牌堆献祭{amount}张。
 CARD_EFFECT_OPTIONAL_SACRIFICE,You may sacrifice {amount} from your hand or discard pile.,可从手牌或弃牌堆献祭{amount}张。
 CARD_EFFECT_TOPDECK,Put {amount} discarded Knowledge on top of your deck.,将弃牌堆的{amount}张知识放到牌库顶。
@@ -220,18 +230,13 @@ CARD_FACE_FLESH_GHOUL,"+2 Strength, sacrifice 1 card.",+2力量\n献祭1张牌�
 CARD_FACE_NIGHTGAUNT,+3 Strength.,+3力量
 CARD_FACE_MI_GO,+2 Strength. Draw 1 card. Sacrifice 1 card,+2力量\n抽1张牌。\n献祭1张牌。
 CARD_FACE_GOAT_TENTACLE,+4 Strength.,+4力量
-CARD_FACE_MI_GO_EXPERIMENT,"On purchase, choose three effects.",获得时，任选三种效果。
 CARD_FACE_BRAIN_IN_JAR,"The first time you defeat\nan investigator each turn,\n+2 Ritual progress.",每回合第1次\n击败调查员时，+2仪式进度
 CARD_FACE_EARTH_SACRIFICE_KNOWLEDGE,"Sacrifice 1 card each turn.\nOn your first sacrifice each turn, +2 Ritual progress.",每回合献祭1张牌。\n每回合第1次\n献祭时，+2仪式进度
 CARD_FACE_SKY_OMEN,+1 Wisdom. +1 progress.,+1智慧\n+1进度
-CARD_FACE_SKY_PURCHASE_KNOWLEDGE,"On your first purchase each turn, +1 Ritual progress.",每回合第1次\n获得卡牌时，+1仪式进度
-CARD_FACE_SKY_STUDY_KNOWLEDGE,"The first time you play Knowledge each turn, draw 1 card.",每回合第1次\n打出知识时，抽1张牌。
 CARD_FACE_SKY_RECALL,+2 Wisdom.\nPut 1 card from your discard pile on top of your deck.,+2智慧。\n将1张卡牌从弃牌区放到卡组顶。
 CARD_FACE_SKY_COPY,Copy the effects of 1 card in play.,复制出牌区的1张卡牌的效果。
 CARD_FACE_SKY_WISDOM,+3 Wisdom.,+3智慧
-CARD_FACE_SKY_DRAW_KNOWLEDGE,"Each turn, if you have at least 3 Knowledge cards, draw 1 card.",每回合如果你\n拥有3张以上的知识，抽1张牌。
 CARD_FACE_NECRONOMICON,"Each turn, +2 Wisdom or +3 Ritual progress.",每回合，+2智慧或+3仪式进度
-CARD_FACE_SKY_RITUAL_KNOWLEDGE,"Each turn, +1 progress per Knowledge card you have.",每回合每拥有1张知识，+1进度
 CARD_FACE_MARKET_WITNESS,-1 Investigation progress.,-1调查进度
 CARD_PATROL_OFFICER_NAME,Patrol Officer,巡警
 CARD_PATROL_OFFICER_DESCRIPTION,The center market card costs 1 more Wisdom.,中央的卡牌获得费用+1

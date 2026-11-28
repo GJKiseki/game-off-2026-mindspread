@@ -8,6 +8,8 @@ signal cards_drawn(cards: Array[PlayerCardInstance])
 signal card_sacrificed(card: PlayerCardInstance, from_discard: bool)
 signal card_played(card: PlayerCardInstance)
 signal market_card_bought(index: int, card: PlayerCardInstance)
+signal purchase_ritual_gained(card: PlayerCardInstance)
+signal play_resources_gained(card: PlayerCardInstance, wisdom: bool, strength: bool)
 signal tutorial_completed
 
 # 指定此场景使用的静态规则与初始牌组 Resource。
@@ -22,16 +24,20 @@ var _finish_notified: bool = false
 var _playing_all_cards: bool = false
 var _tutorial_run := false
 var _tutorial_page: StringName = &""
+var _pending_play_effect_card: PlayerCardInstance
 
 
 func start_game(tutorial: bool = false) -> void:
 	_finish_notified = false
 	_playing_all_cards = false
+	_pending_play_effect_card = null
 	_tutorial_run = tutorial and game_rules_data != null and not game_rules_data.tutorial_opening_deck.is_empty()
 	_tutorial_page = &"UI_TUTORIAL_INTRO" if _tutorial_run else &""
 	_game_state = GameState.new()
 	_game_state.cards_drawn.connect(cards_drawn.emit)
 	_game_state.card_sacrificed.connect(card_sacrificed.emit)
+	_game_state.market_card_bought.connect(market_card_bought.emit)
+	_game_state.purchase_ritual_gained.connect(purchase_ritual_gained.emit)
 	_game_state.debug_log_enabled = log_gameplay and OS.is_debug_build()
 	_game_state.begin(game_rules_data, _tutorial_run)
 	_game_state.log_event("开始新局。初始智慧 %d，力量 %d，玩家牌库 %d 张，行动牌库 %d 张，调查员牌库 %d 张。" % [
@@ -113,8 +119,18 @@ func _play_hand_card(card_instance: PlayerCardInstance) -> bool:
 	if not _can_play_hand_cards() or not _game_state.play_card(card_instance):
 		return false
 	card_played.emit(card_instance)
+	var before := Vector2i(_game_state.wisdom, _game_state.strength)
 	_effect_resolver.resolve_play(card_instance, _game_state)
+	_report_play_resources(card_instance, before)
+	_pending_play_effect_card = card_instance if _game_state.has_pending_selection() else null
 	return true
+
+
+func _report_play_resources(card: PlayerCardInstance, before: Vector2i) -> void:
+	var gained_wisdom := _game_state.wisdom > before.x
+	var gained_strength := _game_state.strength > before.y
+	if gained_wisdom or gained_strength:
+		play_resources_gained.emit(card, gained_wisdom, gained_strength)
 
 
 func finish_game(result: GameState.Result) -> bool:
@@ -142,12 +158,39 @@ func get_snapshot() -> Dictionary:
 	return snapshot
 
 
+func get_player_draw_pile_for_display(card_order: Array[StringName]) -> Array[PlayerCardInstance]:
+	if _game_state == null:
+		return []
+	var ranks: Dictionary[StringName, int] = {}
+	for index in range(card_order.size() - 1, -1, -1):
+		ranks[card_order[index]] = index
+	var cards := _game_state.draw_pile.duplicate()
+	# 仅排序展示副本，未登记的卡牌统一按 ID 排在末尾。
+	cards.sort_custom(func(left: PlayerCardInstance, right: PlayerCardInstance) -> bool:
+		var left_id := left.card_data.card_id
+		var right_id := right.card_data.card_id
+		var left_rank: int = ranks.get(left_id, card_order.size())
+		var right_rank: int = ranks.get(right_id, card_order.size())
+		return left_rank < right_rank if left_rank != right_rank else String(left_id) < String(right_id)
+	)
+	return cards
+
+
+func get_player_discard_pile_for_display() -> Array[PlayerCardInstance]:
+	if _game_state == null:
+		return []
+	var cards := _game_state.discard_pile.duplicate()
+	cards.reverse()
+	return cards
+
+
 func confirm_tutorial_page() -> bool:
 	if _tutorial_page == &"":
 		return false
 	var completed := _tutorial_page == &"UI_TUTORIAL_INVESTIGATORS"
 	_tutorial_page = &"UI_TUTORIAL_PLAY" if _tutorial_page == &"UI_TUTORIAL_INTRO" else &""
 	if completed:
+		_tutorial_run = false
 		tutorial_completed.emit()
 	_emit_state()
 	return true
@@ -156,14 +199,20 @@ func confirm_tutorial_page() -> bool:
 func buy_market_card(index: int, expected_card: PlayerCardInstance) -> bool:
 	if _tutorial_page != &"" or _game_state == null or not _game_state.buy_market_card(index, expected_card, _effect_resolver):
 		return false
-	market_card_bought.emit(index, expected_card)
 	_emit_state()
 	return true
 
 
 func confirm_card_selection(id: int, cards: Array[PlayerCardInstance], options: Array[int] = []) -> bool:
-	if _tutorial_page != &"" or _game_state == null or not _game_state.confirm_card_selection(id, cards, options):
+	if _tutorial_page != &"" or _game_state == null:
 		return false
+	var before := Vector2i(_game_state.wisdom, _game_state.strength)
+	if not _game_state.confirm_card_selection(id, cards, options):
+		return false
+	if _pending_play_effect_card != null:
+		_report_play_resources(_pending_play_effect_card, before)
+		if not _game_state.has_pending_selection():
+			_pending_play_effect_card = null
 	if _game_state.current_phase == TurnManager.Phase.INVESTIGATOR_ACTION and not _game_state.has_pending_selection():
 		_game_state.investigation.complete_revealed_action(_game_state)
 	_resolve_automatic_phases()

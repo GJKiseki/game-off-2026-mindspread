@@ -4,6 +4,8 @@ extends RefCounted
 
 signal cards_drawn(cards: Array[PlayerCardInstance])
 signal card_sacrificed(card: PlayerCardInstance, from_discard: bool)
+signal market_card_bought(index: int, card: PlayerCardInstance)
+signal purchase_ritual_gained(card: PlayerCardInstance)
 
 enum Result {
 	NONE,
@@ -211,6 +213,7 @@ func buy_market_card(index: int, expected_card: PlayerCardInstance, resolver: Ef
 	if resolver == null:
 		resolver = _selection_resolver
 	_purchase_card_in_resolution = expected_card
+	market_card_bought.emit(index, expected_card)
 	resolver.resolve_purchase(definition, self)
 	after_selection(_clear_purchase_card)
 	return true
@@ -306,6 +309,8 @@ func add_ritual_progress(amount: int) -> bool:
 	var before := ritual_progress
 	ritual_progress += amount
 	log_resource_change("仪式进度", before, ritual_progress)
+	if amount > 0 and _purchase_card_in_resolution != null:
+		purchase_ritual_gained.emit(_purchase_card_in_resolution)
 	if rules_data != null and rules_data.ritual_victory_target > 0 and ritual_progress >= rules_data.ritual_victory_target:
 		finish(Result.VICTORY)
 	return true
