@@ -10,7 +10,6 @@ const INVESTIGATOR_BACK = preload("res://assets/art/card/background/investigator
 var _player_definition: PlayerCardData
 var _investigation_definition: InvestigationCardData
 var _market_quote: Dictionary = {}
-var _show_price_note: bool = false
 
 const TYPE_KEYS := {
 	PlayerCardData.CardType.UNSPECIFIED: &"UI_PLAYER_CARD",
@@ -164,13 +163,12 @@ func _notification(what: int) -> void:
 		_render_investigation()
 
 
-func setup(definition: PlayerCardData, market_quote: Dictionary = {}, show_price_note: bool = false) -> void:
+func setup(definition: PlayerCardData, market_quote: Dictionary = {}) -> void:
 	if definition == null:
 		return
 	_player_definition = definition
 	_investigation_definition = null
 	_market_quote = market_quote
-	_show_price_note = show_price_note
 	_render_player()
 	if is_node_ready():
 		_refresh_title_spacing()
@@ -179,17 +177,6 @@ func setup(definition: PlayerCardData, market_quote: Dictionary = {}, show_price
 func _render_player() -> void:
 	var definition := _player_definition
 	var description := _player_description(definition)
-	$Design/PriceNote.text = ""
-	if _show_price_note and _market_quote.get("surcharge", 0) > 0:
-		var source_key: StringName = _market_quote["source_name_key"]
-		var source := _text(source_key if source_key != &"" else &"UI_INVESTIGATOR_CARD")
-		var names := PackedStringArray()
-		for key in _market_quote.get("source_name_keys", []):
-			names.append(_text(key))
-		if not names.is_empty():
-			source = " + ".join(names)
-		var price_note := _text(&"UI_MARKET_PRICE_NOTE") % [source, _market_quote["base"], _market_quote["price"]]
-		$Design/PriceNote.text = price_note
 	var frame: Texture2D = definition.frame_texture if definition.frame_texture != null else PLAYER_FRAME
 	var title := CARD_TEXT.localized_field(definition, definition.name_key, _text)
 	var displayed_cost: int = _market_quote.get("price", definition.wisdom_cost)
@@ -211,6 +198,7 @@ func _render_player() -> void:
 	$Design/PurchaseRitual.visible = definition.ritual_progress_on_purchase > 0
 	$Design/RitualIcon.visible = $Design/PurchaseRitual.visible
 	$Design/InvestigatorPortrait.hide()
+	$Design/InvestigatorPortraitBacking.hide()
 	$Design/DefeatIcon.hide()
 	$Design/DefeatCost.hide()
 	$Design/DefeatProgressIcon.hide()
@@ -261,7 +249,6 @@ func _render_investigation() -> void:
 	$Design/ActionTextBacking.visible = is_action
 	$Design/Kind.add_theme_color_override(&"font_color", Color(0.96, 0.92, 0.79))
 	$Design/Frame.flip_h = false
-	$Design/PriceNote.text = ""
 	var description := _text(definition.description_key).replace("\\n", "\n") if definition.description_key != &"" else "\n".join(lines)
 	_render_effect_body(description, not is_action, definition.face_effect_font_size)
 	$Design/CostIcon.hide()
@@ -275,6 +262,9 @@ func _render_investigation() -> void:
 	$Design/DefeatProgressIcon.visible = $Design/DefeatProgress.visible
 	$Design/InvestigatorPortrait.texture = definition.art
 	$Design/InvestigatorPortrait.visible = not is_action and definition.art != null
+	$Design/InvestigatorPortraitBacking.visible = $Design/InvestigatorPortrait.visible
+	if $Design/InvestigatorPortrait.visible:
+		$Design/Frame.material = $Design/Frame.get_meta("investigator_window_material")
 
 
 func _render_effect_body(description: String, investigator: bool, font_size: Variant, dark_background: bool = false) -> void:
@@ -293,9 +283,9 @@ func make_card_preview() -> Control:
 	return preview
 
 
-func keyword_help_text() -> String:
+func keyword_help_entries() -> PackedStringArray:
 	if _player_definition == null:
-		return ""
+		return []
 	var has_echo := not _player_definition.echo_effects.is_empty()
 	var has_sacrifice := _player_definition.sacrifice_after_play or _has_sacrifice(_player_definition.effects) or _has_sacrifice(_player_definition.purchase_effects)
 	for trigger in _player_definition.knowledge_triggers:
@@ -307,7 +297,7 @@ func keyword_help_text() -> String:
 		entries.append(_text(&"UI_CARD_KEYWORD_ECHO"))
 	if has_sacrifice:
 		entries.append(_text(&"UI_CARD_KEYWORD_SACRIFICE"))
-	return "\n\n".join(entries)
+	return entries
 
 
 func _has_sacrifice(effects: Array[EffectData]) -> bool:
@@ -341,6 +331,7 @@ func blend_hover_illustration(illustration: Texture2D, progress: float) -> void:
 
 
 func _set_face(frame: Texture2D, illustration: Texture2D, title: String, kind: String, cost: String) -> void:
+	$Design/Frame.material = null
 	$Design/Illustration.texture = illustration
 	$Design/Frame.texture = frame
 	$Design/Name.text = title

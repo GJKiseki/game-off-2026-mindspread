@@ -12,6 +12,7 @@ amount = 1
 
 [sub_resource type="Resource" id="Knowledge1"]
 script = ExtResource("Trigger")
+event = 6
 effects = Array[ExtResource("Effect")]([SubResource("Knowledge1Effect1")])
 
 [sub_resource type="Resource" id="Knowledge2Effect1"]

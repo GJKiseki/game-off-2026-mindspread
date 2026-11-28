@@ -490,15 +490,20 @@ func change_investigation_progress(amount: int) -> bool:
 	return true
 
 
-func defeat_investigator(target: AssistantInstance) -> bool:
+func can_defeat_investigator(target: AssistantInstance) -> bool:
 	if is_finished() or has_pending_selection() or current_phase != TurnManager.Phase.PLAYER_ACTION or target == null:
 		return false
 	var is_market_target := target == market.repeatable_investigator
 	if target.defeated or target.card_data == null or (not is_market_target and not investigation.active_investigators.has(target)):
 		return false
-	var cost: int = target.card_data.defeat_strength_cost
-	if cost < 0 or strength < cost:
+	return target.card_data.defeat_strength_cost >= 0 and strength >= target.card_data.defeat_strength_cost
+
+
+func defeat_investigator(target: AssistantInstance) -> bool:
+	if not can_defeat_investigator(target):
 		return false
+	var is_market_target := target == market.repeatable_investigator
+	var cost := target.card_data.defeat_strength_cost
 	# 像购买一样一次付清标价，剩余力量保留；没有部分付款或累积伤害。
 	var strength_before := strength
 	strength -= cost

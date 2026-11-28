@@ -2,14 +2,37 @@
 
 [ext_resource type="Script" uid="uid://dqjmca08qhlq1" path="res://scripts/game/art_card_face.gd" id="1"]
 [ext_resource type="Resource" uid="uid://ddvpgyptw3tvy" path="res://data/cards/nightgaunt.tres" id="2_preview"]
-[ext_resource type="Texture2D" uid="uid://dtxto6ffokxp1" path="res://assets/art/card/player_illustration/夜魇.jpg" id="3_3l813"]
 [ext_resource type="Texture2D" uid="uid://dawpcqhdw0lsn" path="res://assets/art/card/icon/wisdom.png" id="3_wisdom"]
-[ext_resource type="Texture2D" uid="uid://peluha7ru4q8" path="res://assets/art/card/background/player_card.png" id="4_ch6j8"]
+[ext_resource type="Texture2D" uid="uid://4jjorflk3ecr" path="res://assets/art/card/player_illustration/记者.jpg" id="4_ey6s4"]
 [ext_resource type="Texture2D" uid="uid://06s2gmlucsmm" path="res://assets/art/card/icon/ritual.png" id="4_ritual"]
+[ext_resource type="Texture2D" uid="uid://08mg73k8de7h" path="res://assets/art/card/background/investigator_card.png" id="5_p41f6"]
 [ext_resource type="Texture2D" uid="uid://dfl5arnev7g42" path="res://assets/art/card/icon/strength.png" id="5_strength"]
 [ext_resource type="Script" uid="uid://bib74468i1tfj" path="res://scripts/game/card_effect_face.gd" id="6_effect_face"]
 [ext_resource type="FontFile" uid="uid://ctvo3mlh0f77x" path="res://assets/font/GeourceSansCHS-Medium.ttf" id="8_ylkcc"]
 [ext_resource type="Texture2D" uid="uid://dfjim5nkfqfik" path="res://assets/art/card/icon/investigation.png" id="investigation_icon"]
+[ext_resource type="Resource" uid="uid://boaax8gkv8jbm" path="res://data/cards/reporter.tres" id="preview_reporter"]
+
+[sub_resource type="Shader" id="InvestigatorFrameWindow"]
+code = "shader_type canvas_item;
+varying vec4 tint;
+
+void vertex() {
+	tint = COLOR;
+}
+
+void fragment() {
+	vec4 frame = texture(TEXTURE, UV);
+	// 只移除原卡框插画窗口内的实色底，保留边缘和铭牌。
+	vec3 window_color = vec3(34.0, 38.0, 37.0) / 255.0;
+	float distance_to_window = length(frame.rgb - window_color);
+	float window_region = step(0.12, UV.x) * step(UV.x, 0.88) * step(0.15, UV.y) * step(UV.y, 0.61);
+	frame.a *= 1.0 - window_region * (1.0 - smoothstep(0.003, 0.023, distance_to_window));
+	COLOR = frame * tint;
+}
+"
+
+[sub_resource type="ShaderMaterial" id="InvestigatorFrameMaterial"]
+shader = SubResource("InvestigatorFrameWindow")
 
 [sub_resource type="FontVariation" id="FontVariation_ey6s4"]
 base_font = ExtResource("8_ylkcc")
@@ -30,6 +53,7 @@ offset_bottom = 1100.0
 mouse_filter = 2
 script = ExtResource("1")
 preview_card = ExtResource("2_preview")
+preview_investigator = ExtResource("preview_reporter")
 player_title_glyph_spacing = 12
 investigation_title_glyph_spacing = 12
 
@@ -58,29 +82,42 @@ offset_top = 185.0
 offset_right = 715.0
 offset_bottom = 655.0
 mouse_filter = 2
-texture = ExtResource("3_3l813")
 expand_mode = 1
 stretch_mode = 6
 
+[node name="InvestigatorPortraitBacking" type="ColorRect" parent="Design" unique_id=2059071]
+layout_mode = 0
+offset_left = 96.0
+offset_top = 165.0
+offset_right = 704.0
+offset_bottom = 671.0
+mouse_filter = 2
+color = Color(0.13333334, 0.14901961, 0.14509805, 1)
+
+[node name="InvestigatorPortrait" type="TextureRect" parent="Design" unique_id=1904317047]
+layout_mode = 0
+offset_left = 85.0
+offset_top = 168.0
+offset_right = 700.0
+offset_bottom = 638.0
+scale = Vector2(1.05, 1.05)
+mouse_filter = 2
+texture = ExtResource("4_ey6s4")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="Frame" type="TextureRect" parent="Design" unique_id=1309819328]
+material = SubResource("InvestigatorFrameMaterial")
 layout_mode = 0
 offset_right = 800.0
 offset_bottom = 1100.0
 mouse_filter = 2
-texture = ExtResource("4_ch6j8")
+texture = ExtResource("5_p41f6")
 expand_mode = 1
-
-[node name="InvestigatorPortrait" type="TextureRect" parent="Design" unique_id=1904317047]
-layout_mode = 0
-offset_left = 130.0
-offset_top = 168.0
-offset_right = 686.0
-offset_bottom = 722.0
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
+metadata/investigator_window_material = SubResource("InvestigatorFrameMaterial")
 
 [node name="CostIcon" type="TextureRect" parent="Design" unique_id=934118512]
+visible = false
 layout_mode = 0
 offset_left = 43.0
 offset_top = 55.0
@@ -92,7 +129,6 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="DefeatIcon" type="TextureRect" parent="Design" unique_id=801425398]
-visible = false
 layout_mode = 0
 offset_left = -17.0
 offset_top = 33.0
@@ -104,7 +140,6 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="DefeatCost" type="Label" parent="Design" unique_id=71910671]
-visible = false
 layout_mode = 0
 offset_left = 12.0
 offset_top = 11.0
@@ -114,12 +149,12 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 30
 theme_override_font_sizes/font_size = 88
-text = "1
-"
+text = "3"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="RitualIcon" type="TextureRect" parent="Design" unique_id=185408236]
+visible = false
 layout_mode = 0
 offset_left = 628.0
 offset_top = 944.0
@@ -131,6 +166,7 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="Name" type="Label" parent="Design" unique_id=1919193894]
+visible = false
 layout_mode = 0
 offset_left = 225.0
 offset_top = 85.0
@@ -142,13 +178,12 @@ theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 2
 theme_override_fonts/font = SubResource("FontVariation_ey6s4")
 theme_override_font_sizes/font_size = 60
-text = "夜魇"
+text = "记者"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="InvestigationName" type="Label" parent="Design" unique_id=1179803017]
-visible = false
 layout_mode = 0
 offset_left = 147.0
 offset_top = 50.0
@@ -160,7 +195,7 @@ theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 2
 theme_override_fonts/font = SubResource("FontVariation_p41f6")
 theme_override_font_sizes/font_size = 60
-text = "夜魇"
+text = "记者"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -177,7 +212,6 @@ theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 2
 theme_override_constants/outline_size = 30
 theme_override_font_sizes/font_size = 88
-text = "4"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -198,16 +232,17 @@ offset_left = 270.0
 offset_top = 626.0
 offset_right = 535.0
 offset_bottom = 692.0
-theme_override_colors/font_color = Color(0.19, 0.15, 0.13, 1)
+theme_override_colors/font_color = Color(0.96, 0.92, 0.79, 1)
 theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 2
 theme_override_font_sizes/font_size = 43
-text = "怪物"
+text = "调查员"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="EffectBody" type="VBoxContainer" parent="Design" unique_id=1942335489]
+visible = false
 layout_mode = 0
 offset_left = 126.0
 offset_top = 711.0
@@ -221,7 +256,6 @@ effect_font_size = 55
 effect_icon_size = 110
 
 [node name="InvestigatorEffectBody" type="VBoxContainer" parent="Design" unique_id=444167236]
-visible = false
 layout_mode = 0
 offset_left = 156.0
 offset_top = 711.0
@@ -234,20 +268,8 @@ script = ExtResource("6_effect_face")
 effect_font_size = 50
 effect_icon_size = 100
 
-[node name="PriceNote" type="Label" parent="Design" unique_id=657231260]
-layout_mode = 0
-offset_left = 120.0
-offset_top = 505.0
-offset_right = 680.0
-offset_bottom = 605.0
-theme_override_colors/font_outline_color = Color(0.1, 0.07, 0.06, 1)
-theme_override_constants/outline_size = 10
-theme_override_font_sizes/font_size = 37
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-
 [node name="PurchaseRitual" type="Label" parent="Design" unique_id=1508568272]
+visible = false
 layout_mode = 0
 offset_left = 625.0
 offset_top = 943.0
@@ -261,7 +283,6 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="DefeatProgressIcon" type="TextureRect" parent="Design" unique_id=365839073]
-visible = false
 layout_mode = 0
 offset_left = 596.0
 offset_top = 911.0
@@ -273,7 +294,6 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="DefeatProgress" type="Label" parent="Design" unique_id=539057640]
-visible = false
 layout_mode = 0
 offset_left = 620.0
 offset_top = 930.0
@@ -283,6 +303,6 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 25
 theme_override_font_sizes/font_size = 80
-text = "-1"
+text = "-2"
 horizontal_alignment = 1
 vertical_alignment = 1

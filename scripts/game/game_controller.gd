@@ -135,6 +135,57 @@ func _report_play_resources(card: PlayerCardInstance, before: Vector2i) -> void:
 		play_resources_gained.emit(card, gained_wisdom, gained_strength)
 
 
+func _manual_knowledge_effects(card: PlayerCardInstance) -> Array[EffectData]:
+	var effects: Array[EffectData] = []
+	if not _can_play_hand_cards() or card == null or card.card_data == null or not card.card_data.is_knowledge:
+		return effects
+	if card.knowledge_activated_turn == _game_state.turn_number or not _game_state.played_cards.has(card):
+		return effects
+	for trigger in card.card_data.knowledge_triggers:
+		if trigger != null and trigger.event == KnowledgeTriggerData.Event.MANUAL:
+			effects.append_array(trigger.effects.filter(func(effect): return effect != null))
+	return effects if effects.any(_can_resolve_manual_effect) else []
+
+
+func _can_resolve_manual_effect(effect: EffectData) -> bool:
+	match effect.effect_type:
+		EffectData.EffectType.DRAW_CARDS:
+			return not _game_state.draw_pile.is_empty() or not _game_state.discard_pile.is_empty()
+		EffectData.EffectType.SACRIFICE_HAND:
+			return not _game_state.hand.is_empty() or not _game_state.discard_pile.is_empty()
+	return true
+
+
+func can_activate_knowledge(card: PlayerCardInstance) -> bool:
+	return not _manual_knowledge_effects(card).is_empty()
+
+
+func activate_knowledge(card: PlayerCardInstance) -> bool:
+	var effects := _manual_knowledge_effects(card)
+	if effects.is_empty():
+		return false
+	card.knowledge_activated_turn = _game_state.turn_number
+	_game_state.log_event("发动知识「%s」。" % _game_state.log_card_name(card.card_data.name_key, card.card_data.card_id))
+	var before := Vector2i(_game_state.wisdom, _game_state.strength)
+	_effect_resolver.resolve_effects(effects, _game_state)
+	_report_play_resources(card, before)
+	_pending_play_effect_card = card if _game_state.has_pending_selection() else null
+	_emit_state()
+	return true
+
+
+func has_available_player_actions() -> bool:
+	if not _can_play_hand_cards():
+		return false
+	if not _game_state.hand.is_empty() or _game_state.knowledge_cards().any(can_activate_knowledge):
+		return true
+	var market := _game_state.market
+	for index in range(market.slots.size() + market.repeatable_slots.size()):
+		if _game_state.get_market_quote(index)["can_buy"]:
+			return true
+	return _game_state.can_defeat_investigator(market.repeatable_investigator) or _game_state.investigation.active_investigators.any(_game_state.can_defeat_investigator)
+
+
 func finish_game(result: GameState.Result) -> bool:
 	if _game_state == null or _game_state.has_pending_selection() or not _game_state.finish(result):
 		return false

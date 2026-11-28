@@ -150,6 +150,6 @@ static func copyable_effects(card: PlayerCardInstance) -> Array[EffectData]:
 		return result
 	result.assign(card.card_data.effects)
 	for trigger in card.card_data.knowledge_triggers:
-		if trigger != null and trigger.event == KnowledgeTriggerData.Event.TURN_START:
+		if trigger != null and trigger.event in [KnowledgeTriggerData.Event.TURN_START, KnowledgeTriggerData.Event.MANUAL]:
 			result.append_array(trigger.effects)
 	return result.filter(func(effect): return effect != null and effect.effect_type != EffectData.EffectType.COPY_PLAYED_CARD)

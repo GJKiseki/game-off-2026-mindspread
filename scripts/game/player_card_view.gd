@@ -37,23 +37,34 @@ func _make_custom_tooltip(for_text: String) -> Object:
 	var preview := make_card_preview()
 	if preview == null:
 		return null
-	var help_text: String = preview.keyword_help_text()
-	if help_text.is_empty():
+	var entries: PackedStringArray = preview.keyword_help_entries()
+	if entries.is_empty():
 		return preview
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override(&"separation", 12)
 	row.add_child(preview)
-	var help := KEYWORD_HELP.instantiate() as PanelContainer
+	var help := VBoxContainer.new()
+	help.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	help.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	help.get_node("Text").text = help_text
+	fill_help_panels(help, entries)
 	row.add_child(help)
 	return row
+
+
+static func fill_help_panels(column: VBoxContainer, entries: PackedStringArray) -> void:
+	for child in column.get_children():
+		column.remove_child(child)
+		child.queue_free()
+	for text in entries:
+		var panel := KEYWORD_HELP.instantiate() as PanelContainer
+		panel.get_node("Text").text = text
+		column.add_child(panel)
 
 
 func make_card_preview() -> Control:
 	if _card_instance == null or _card_instance.card_data == null:
 		return null
 	var preview = ART_FACE.instantiate()
-	preview.setup(_card_instance.card_data, _market_quote, true)
+	preview.setup(_card_instance.card_data, _market_quote)
 	return preview

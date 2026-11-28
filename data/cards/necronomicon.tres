@@ -22,6 +22,7 @@ choices = Array[Resource]([SubResource("Knowledge1Effect1Option1"), SubResource(
 
 [sub_resource type="Resource" id="Knowledge1"]
 script = ExtResource("Trigger")
+event = 6
 effects = Array[ExtResource("Effect")]([SubResource("Knowledge1Effect1")])
 
 [resource]

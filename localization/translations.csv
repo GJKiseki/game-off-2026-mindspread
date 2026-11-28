@@ -16,6 +16,7 @@ UI_CONFIRM_RESTART_GAME,Are you sure you want to restart the game?,确定要重�
 UI_CONFIRM_LEAVE_GAME,Are you sure you want to leave the game?,确定要离开游戏吗？
 UI_OPTIONS_CONFIRM,Confirm,确定
 UI_OPTIONS_RETURN,Back,返回
+UI_CONFIRM_END_TURN,You can still take actions. Are you sure you want to end your turn?,你还有可以做的行动，确定要结束回合吗？
 UI_TURN_PHASE_STATUS,Turn %d: %s,第 %d 回合：%s
 UI_PHASE_DRAW,Draw,抽牌阶段
 UI_PHASE_INVESTIGATOR_ACTION,Investigator Action,调查员行动阶段
@@ -112,7 +113,9 @@ UI_SELECTED_CARD_COUNT,Selected %d/%d,已选%d/%d张
 CARD_MARKET_WATCH_NAME,Market Watch,市场监视者
 UI_CARD_MARKET_SURCHARGE,While in play: slot %d costs +%d Wisdom.,留场：市场第%d槽的商品贵%d点智慧。
 UI_MARKET_SURCHARGE_SLOT, | Slot %d: %s (+%d Wisdom),｜第%d槽：%s（+%d智慧）
-UI_MARKET_PRICE_NOTE,%s: %d → %d Wisdom.,%s加价（智慧%d→%d）。
+UI_MARKET_PRICE_NOTE,"Affected by %s. Requires %d extra Wisdom.",该卡牌被%s影响，额外需要%d智力
+UI_MARKET_OTHER_EFFECTS,other effects,其他效果
+UI_MARKET_SOURCE_SEPARATOR," / ",、
 CARD_FORBIDDEN_TOME_NAME,Forbidden Tome,翻阅禁卷
 CARD_FOLLOW_CLUES_NAME,Follow the Clues,追查线索
 UI_SWITCH_LANGUAGE,简体中文,English
@@ -169,6 +172,7 @@ CARD_EFFECT_DESTROY_KNOWLEDGE,Discard {amount} Knowledge from play.,破坏{amoun
 CARD_TIMING_ECHO,Echo: %s,回声：%s
 CARD_TIMING_PURCHASE,On purchase: %s,获得时：%s
 CARD_TIMING_TURN_START,Each turn: %s,每回合：%s
+CARD_TIMING_MANUAL,Once per turn: %s,每回合可主动发动一次：%s
 CARD_TIMING_FIRST_ECHO,First Echo each turn: %s,每回合首次回声：%s
 CARD_TIMING_FIRST_PURCHASE,First purchase each turn: %s,每回合首次获得卡牌：%s
 CARD_TIMING_FIRST_KNOWLEDGE,First Knowledge played each turn: %s,每回合首次打出知识：%s
@@ -204,6 +208,7 @@ FACE_CARD_EFFECT_DRAW_IF_KNOWLEDGE,{threshold}+ Knowledge: Draw {amount},知识�
 FACE_CARD_EFFECT_RITUAL_PER_KNOWLEDGE,«ritual:+{amount}» per Knowledge,知识×«ritual:+{amount}»
 FACE_CARD_TIMING_ECHO,Echo: %s,回声：%s
 FACE_CARD_TIMING_TURN_START,Each turn: %s,每回合：%s
+FACE_CARD_TIMING_MANUAL,Once per turn: %s,每回合可主动发动一次：%s
 FACE_CARD_TIMING_FIRST_ECHO,1st Echo: %s,首次回声：%s
 FACE_CARD_TIMING_FIRST_PURCHASE,1st buy: %s,首次购买：%s
 FACE_CARD_TIMING_FIRST_KNOWLEDGE,1st Knowledge:\n%s,首次打出知识：%s
@@ -236,7 +241,7 @@ CARD_FACE_SKY_OMEN,+1 Wisdom. +1 progress.,+1智慧\n+1进度
 CARD_FACE_SKY_RECALL,+2 Wisdom.\nPut 1 card from your discard pile on top of your deck.,+2智慧。\n将1张卡牌从弃牌区放到卡组顶。
 CARD_FACE_SKY_COPY,Copy the effects of 1 card in play.,复制出牌区的1张卡牌的效果。
 CARD_FACE_SKY_WISDOM,+3 Wisdom.,+3智慧
-CARD_FACE_NECRONOMICON,"Each turn, +2 Wisdom or +3 Ritual progress.",每回合，+2智慧或+3仪式进度
+CARD_FACE_NECRONOMICON,"Once per turn, activate for +2 Wisdom or +3 Ritual progress.",每回合可主动发动一次，+2智慧或+3仪式进度。
 CARD_FACE_MARKET_WITNESS,-1 Investigation progress.,-1调查进度
 CARD_PATROL_OFFICER_NAME,Patrol Officer,巡警
 CARD_PATROL_OFFICER_DESCRIPTION,The center market card costs 1 more Wisdom.,中央的卡牌获得费用+1

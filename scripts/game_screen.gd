@@ -208,7 +208,7 @@ func _ready() -> void:
 	%RemovedPile.get_node("Inspect").pressed.connect(_show_removed_pile)
 	%DrawPileInspect.pressed.connect(_show_player_draw_pile)
 	%DiscardPileInspect.pressed.connect(_show_player_discard_pile)
-	%PileViewer.get_node("Body/Close").pressed.connect(%PileViewer.hide)
+	%Body.get_node("Close").pressed.connect(%PileViewer.hide)
 	_bind_pile_label(%CultistDeck, %CultistDeck.get_node("Count"))
 	_bind_pile_label(%RemovedPile.get_node("Inspect"), %RemovedPile.get_node("Count"))
 	for pile_name in ["Draw", "Discard", "InvestigatorDraw", "InvestigatorDiscard"]:
@@ -433,6 +433,8 @@ func _refresh_card_row(
 		_bind_card_hover(card_view, card_view.make_card_preview, hand_hover_zoom if is_hand else played_hover_zoom, is_hand, card_view._art_face.get_small_illustration())
 		if can_play:
 			card_view.selected.connect(_on_card_selected)
+		elif container == knowledge_cards_container:
+			card_view.selected.connect(game_controller.activate_knowledge)
 
 
 func _on_cards_drawn(cards: Array[PlayerCardInstance]) -> void:
@@ -797,7 +799,7 @@ func _show_player_discard_pile() -> void:
 
 func _show_pile(cards: Array[PlayerCardInstance], title_key: String, player_pile: bool = false, show_order_hint: bool = false) -> void:
 	_clear_card_hover()
-	var body: VBoxContainer = %PileViewer.get_node("Body")
+	var body: VBoxContainer = %Body
 	body.get_node("Title").text = title_key
 	body.get_node("Hint").visible = show_order_hint
 	body.get_node("Empty").visible = cards.is_empty()
@@ -812,7 +814,7 @@ func _show_pile(cards: Array[PlayerCardInstance], title_key: String, player_pile
 		var card_height := 160.0
 		scroll.custom_minimum_size.y = 2.5 * card_height + 2 * grid.get_theme_constant("v_separation")
 		scroll.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-		popup_size = Vector2i(820, 540 if show_order_hint else 505)
+		popup_size = Vector2i(820, 550 if show_order_hint else 520)
 	for child in grid.get_children():
 		grid.remove_child(child)
 		child.queue_free()
@@ -855,6 +857,17 @@ func _on_play_all_button_pressed() -> void:
 
 
 func _on_advance_button_pressed() -> void:
+	if game_controller.has_available_player_actions():
+		_clear_card_hover()
+		%OptionsMenu.show()
+		get_tree().paused = true
+		_show_options_confirmation("UI_CONFIRM_END_TURN", advance_button, _confirm_end_turn)
+	else:
+		game_controller.advance_phase()
+
+
+func _confirm_end_turn() -> void:
+	_close_options()
 	game_controller.advance_phase()
 
 
@@ -916,7 +929,10 @@ func _show_options_confirmation(key: String, source: Button, action: Callable) -
 
 func _return_to_options() -> void:
 	var source := _options_confirmation_source
-	_reset_options_confirmation()
+	if source == advance_button:
+		_close_options()
+	else:
+		_reset_options_confirmation()
 	source.grab_focus()
 
 
@@ -938,6 +954,10 @@ func _on_defeat_investigator_requested(assistant: AssistantInstance) -> void:
 
 
 func _refresh_action_glows(can_act: bool) -> void:
+	for view: PlayerCardView in knowledge_cards_container.get_children():
+		var available := can_act and game_controller.can_activate_knowledge(view._card_instance)
+		view.disabled = not available
+		_set_action_glow(view, available, purchase_glow_color, 5)
 	for offer: PlayerCardView in _offer_views.values():
 		_set_action_glow(offer, can_act and not offer.disabled, purchase_glow_color, 5)
 	for witness in %MarketInvestigator.get_children():
@@ -1166,9 +1186,20 @@ func _show_card_hover(source: Control, make_preview: Callable, zoom: float, bott
 
 
 func _refresh_hover_keyword_help() -> void:
-	var help_text: String = _hover_face.keyword_help_text()
-	%HoverKeywordHelp.get_node("Text").text = help_text
-	%HoverKeywordHelp.visible = not help_text.is_empty()
+	var lines: PackedStringArray = _hover_face.keyword_help_entries()
+	if _hover_source is PlayerCardView:
+		var quote: Dictionary = _hover_source._market_quote
+		var surcharge: int = quote.get("surcharge", 0)
+		if surcharge > 0:
+			var names := PackedStringArray()
+			for key in quote.get("source_name_keys", []):
+				var name_text := tr(key)
+				if not names.has(name_text):
+					names.append(name_text)
+			var listed := tr("UI_MARKET_OTHER_EFFECTS") if names.is_empty() else tr("UI_MARKET_SOURCE_SEPARATOR").join(names)
+			lines.append(tr("UI_MARKET_PRICE_NOTE") % [listed, surcharge])
+	PlayerCardView.fill_help_panels(%HoverKeywordHelp, lines)
+	%HoverKeywordHelp.visible = not lines.is_empty()
 
 
 func _update_hover_transition(progress: float) -> void:
@@ -1187,11 +1218,11 @@ func _process(_delta: float) -> void:
 
 func _position_card_hover() -> void:
 	var bounds := get_viewport_rect().grow(-12.0)
-	var keyword_help: PanelContainer = %HoverKeywordHelp
+	var keyword_help: VBoxContainer = %HoverKeywordHelp
 	var gap := 0.0
 	if keyword_help.visible:
 		# 把卡面和提示框作为一组限制在屏幕内，给右侧提示留出空间。
-		keyword_help.size = Vector2(keyword_help.custom_minimum_size.x, 0)
+		keyword_help.size = keyword_help.get_combined_minimum_size()
 		gap = keyword_help.size.x + HOVER_KEYWORD_GAP
 	var source_size := _hover_source.size
 	var card_size := _card_size(source_size.y) if _hover_illustration != null else source_size

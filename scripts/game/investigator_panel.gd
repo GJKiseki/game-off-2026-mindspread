@@ -23,7 +23,6 @@ func refresh(snapshot: Dictionary, strength: int, can_act: bool, rebuild_cards: 
 	$Piles/Discard/Count.text = tr("UI_INVESTIGATION_DISCARD_COUNT") % snapshot["discard_pile_count"]
 	$Piles/InvestigatorDraw/Count.text = tr("UI_INVESTIGATOR_DRAW_COUNT") % snapshot["investigator_draw_pile_count"]
 	$Piles/InvestigatorDiscard/Count.text = tr("UI_INVESTIGATOR_DISCARD_COUNT") % snapshot["investigator_discard_pile_count"]
-	$Piles/Reveal/Count.text = tr("UI_ACTION_REVEAL")
 	if not rebuild_cards:
 		return
 

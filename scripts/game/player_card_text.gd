@@ -9,6 +9,7 @@ const TIMING_KEYS := {
 	KnowledgeTriggerData.Event.FIRST_KNOWLEDGE: &"CARD_TIMING_FIRST_KNOWLEDGE",
 	KnowledgeTriggerData.Event.FIRST_DEFEAT: &"CARD_TIMING_FIRST_DEFEAT",
 	KnowledgeTriggerData.Event.FIRST_SACRIFICE: &"CARD_TIMING_FIRST_SACRIFICE",
+	KnowledgeTriggerData.Event.MANUAL: &"CARD_TIMING_MANUAL",
 }
 
 static func description(card: PlayerCardData, translate: Callable) -> String:

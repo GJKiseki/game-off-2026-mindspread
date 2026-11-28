@@ -12,7 +12,6 @@
 [ext_resource type="Texture2D" uid="uid://dfjim5nkfqfik" path="res://assets/art/card/icon/investigation.png" id="investigation"]
 [ext_resource type="Texture2D" uid="uid://4vn4hqvq7jch" path="res://assets/art/card/background/investigator_card_back.png" id="investigation_back"]
 [ext_resource type="PackedScene" uid="uid://cfnfooar2ymxa" path="res://scenes/ui/art_card_face.tscn" id="investigation_face"]
-[ext_resource type="PackedScene" path="res://scenes/ui/card_keyword_help.tscn" id="keyword_help"]
 [ext_resource type="PackedScene" path="res://scenes/ui/language_button.tscn" id="language"]
 [ext_resource type="Texture2D" uid="uid://cswpaknforhn3" path="res://assets/art/card/background/player_card_back.png" id="player_back"]
 [ext_resource type="AudioStream" uid="uid://bxfowopyly8t4" path="res://assets/sfx/card_play.wav" id="play_sound"]
@@ -227,7 +226,6 @@ theme_override_styles/panel = SubResource("Zone")
 layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0
-offset_top = 0.0
 offset_right = 104.0
 offset_bottom = -10.0
 grow_vertical = 2
@@ -271,7 +269,6 @@ layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0
 offset_left = 108.0
-offset_top = 0.0
 offset_right = 170.0
 offset_bottom = -10.0
 grow_vertical = 2
@@ -341,28 +338,13 @@ mouse_filter = 2
 
 [node name="Reveal" type="Control" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles" unique_id=552736326]
 layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -191.5
-offset_top = 29.0
-offset_right = -44.5
-offset_bottom = 231.0
-grow_horizontal = 2
+anchor_left = 0.43
+anchor_right = 0.43
+offset_left = -99.35
+offset_top = -30.0
+offset_right = 78.65
+offset_bottom = 215.0
 mouse_filter = 2
-
-[node name="Count" type="Label" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/Reveal" unique_id=1572291029]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_left = -80.0
-offset_top = -26.0
-offset_right = 80.0
-offset_bottom = -3.0
-grow_horizontal = 2
-text = "UI_ACTION_REVEAL"
-horizontal_alignment = 1
-vertical_alignment = 1
 
 [node name="Empty" type="Panel" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/Reveal" unique_id=2059006062]
 clip_contents = true
@@ -411,7 +393,6 @@ offset_top = 25.0
 offset_right = -284.0
 offset_bottom = 113.0
 grow_horizontal = 0
-mouse_filter = 0
 
 [node name="Count" type="Label" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/Draw" unique_id=61648607]
 visible = false
@@ -423,7 +404,6 @@ offset_top = -26.0
 offset_right = 80.0
 offset_bottom = -3.0
 grow_horizontal = 2
-mouse_filter = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -459,7 +439,6 @@ offset_top = 143.0
 offset_right = -284.0
 offset_bottom = 231.0
 grow_horizontal = 0
-mouse_filter = 0
 
 [node name="Count" type="Label" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/Discard" unique_id=1528028721]
 visible = false
@@ -471,7 +450,6 @@ offset_top = -26.0
 offset_right = 80.0
 offset_bottom = -3.0
 grow_horizontal = 2
-mouse_filter = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -499,7 +477,7 @@ mouse_filter = 2
 custom_minimum_size = Vector2(0, 0)
 layout_mode = 2
 
-[node name="InvestigatorDraw" type="Control" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles"]
+[node name="InvestigatorDraw" type="Control" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles" unique_id=293957961]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -509,9 +487,8 @@ offset_top = 25.0
 offset_right = -184.0
 offset_bottom = 113.0
 grow_horizontal = 0
-mouse_filter = 0
 
-[node name="Count" type="Label" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/InvestigatorDraw"]
+[node name="Count" type="Label" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/InvestigatorDraw" unique_id=1088170030]
 visible = false
 layout_mode = 1
 anchors_preset = 10
@@ -521,11 +498,10 @@ offset_top = -26.0
 offset_right = 80.0
 offset_bottom = -3.0
 grow_horizontal = 2
-mouse_filter = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Empty" type="Panel" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/InvestigatorDraw"]
+[node name="Empty" type="Panel" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/InvestigatorDraw" unique_id=1919918372]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -535,7 +511,7 @@ grow_vertical = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("InvestigationEmpty")
 
-[node name="Card" type="TextureRect" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/InvestigatorDraw"]
+[node name="Card" type="TextureRect" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/InvestigatorDraw" unique_id=1854310176]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -547,7 +523,7 @@ texture = ExtResource("investigation_back")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="InvestigatorDiscard" type="Control" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles"]
+[node name="InvestigatorDiscard" type="Control" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles" unique_id=1785689222]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
@@ -557,9 +533,8 @@ offset_top = 143.0
 offset_right = -184.0
 offset_bottom = 231.0
 grow_horizontal = 0
-mouse_filter = 0
 
-[node name="Count" type="Label" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/InvestigatorDiscard"]
+[node name="Count" type="Label" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/InvestigatorDiscard" unique_id=1414872890]
 visible = false
 layout_mode = 1
 anchors_preset = 10
@@ -569,11 +544,10 @@ offset_top = -26.0
 offset_right = 80.0
 offset_bottom = -3.0
 grow_horizontal = 2
-mouse_filter = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Empty" type="Panel" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/InvestigatorDiscard"]
+[node name="Empty" type="Panel" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/InvestigatorDiscard" unique_id=610017537]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -583,7 +557,7 @@ grow_vertical = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("InvestigationEmpty")
 
-[node name="Card" type="MarginContainer" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/InvestigatorDiscard"]
+[node name="Card" type="MarginContainer" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/InvestigatorDiscard" unique_id=854479805]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -593,7 +567,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="ArtCardFace" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/InvestigatorDiscard/Card" instance=ExtResource("investigation_face")]
+[node name="ArtCardFace" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/InvestigatorDiscard/Card" unique_id=1297843111 instance=ExtResource("investigation_face")]
 custom_minimum_size = Vector2(0, 0)
 layout_mode = 2
 
@@ -716,7 +690,6 @@ offset_top = -26.0
 offset_right = 80.0
 offset_bottom = -3.0
 grow_horizontal = 2
-mouse_filter = 2
 horizontal_alignment = 1
 
 [node name="Empty" type="Panel" parent="MarginContainer/GameLayout/RemovedPile" unique_id=2005278332]
@@ -768,7 +741,6 @@ offset_top = 197.0
 offset_right = -84.0
 offset_bottom = 285.0
 grow_horizontal = 0
-mouse_filter = 0
 
 [node name="Count" type="Label" parent="MarginContainer/GameLayout/CultistDeck" unique_id=1932647146]
 visible = false
@@ -780,7 +752,6 @@ offset_top = -26.0
 offset_right = 80.0
 offset_bottom = -3.0
 grow_horizontal = 2
-mouse_filter = 2
 horizontal_alignment = 1
 
 [node name="Empty" type="Panel" parent="MarginContainer/GameLayout/CultistDeck" unique_id=922207414]
@@ -848,7 +819,7 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="DrawPileInspect" type="Button" parent="MarginContainer/GameLayout/TableArea/DrawPileColumn/DrawPileBack"]
+[node name="DrawPileInspect" type="Button" parent="MarginContainer/GameLayout/TableArea/DrawPileColumn/DrawPileBack" unique_id=1043325252]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -1037,7 +1008,7 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="DiscardPileInspect" type="Button" parent="MarginContainer/GameLayout/TableArea/DiscardPileColumn/DiscardPileBack"]
+[node name="DiscardPileInspect" type="Button" parent="MarginContainer/GameLayout/TableArea/DiscardPileColumn/DiscardPileBack" unique_id=1576450605]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
@@ -1170,8 +1141,22 @@ unique_name_in_owner = true
 size = Vector2i(780, 500)
 theme = SubResource("RemovedPileViewerTheme")
 
-[node name="Body" type="VBoxContainer" parent="PileViewer" unique_id=778978865]
+[node name="Layout" type="Control" parent="PileViewer" unique_id=1309077268]
+layout_mode = 3
 anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = 14.0
+offset_right = 762.0
+offset_bottom = 486.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Body" type="VBoxContainer" parent="PileViewer/Layout" unique_id=778978865]
+unique_name_in_owner = true
+layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 18.0
@@ -1180,36 +1165,35 @@ offset_right = -18.0
 offset_bottom = -14.0
 theme_override_constants/separation = 12
 
-[node name="Title" type="Label" parent="PileViewer/Body" unique_id=1081008734]
+[node name="Title" type="Label" parent="PileViewer/Layout/Body" unique_id=1081008734]
 layout_mode = 2
 text = "UI_REMOVED_DECK_TITLE"
 horizontal_alignment = 1
 
-[node name="Hint" type="Label" parent="PileViewer/Body"]
+[node name="Hint" type="Label" parent="PileViewer/Layout/Body" unique_id=1949548229]
 visible = false
 layout_mode = 2
-horizontal_alignment = 1
-autowrap_mode = 3
 text = "UI_PLAYER_DRAW_PILE_ORDER"
+horizontal_alignment = 1
 
-[node name="Empty" type="Label" parent="PileViewer/Body"]
+[node name="Empty" type="Label" parent="PileViewer/Layout/Body" unique_id=172781783]
 visible = false
 layout_mode = 2
-horizontal_alignment = 1
 text = "UI_PLAYER_PILE_EMPTY"
+horizontal_alignment = 1
 
-[node name="Scroll" type="ScrollContainer" parent="PileViewer/Body" unique_id=79515307]
+[node name="Scroll" type="ScrollContainer" parent="PileViewer/Layout/Body" unique_id=79515307]
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="PileCards" type="GridContainer" parent="PileViewer/Body/Scroll" unique_id=686770424]
+[node name="PileCards" type="GridContainer" parent="PileViewer/Layout/Body/Scroll" unique_id=686770424]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 4
 columns = 5
 
-[node name="Close" type="Button" parent="PileViewer/Body" unique_id=312906208]
+[node name="Close" type="Button" parent="PileViewer/Layout/Body" unique_id=312906208]
 layout_mode = 2
 text = "UI_REMOVED_DECK_CLOSE"
 
@@ -1233,14 +1217,17 @@ unique_name_in_owner = true
 stream = ExtResource("play_sound")
 max_polyphony = 4
 
-[node name="IconFeedbackCanvas" type="CanvasLayer" parent="."]
+[node name="IconFeedbackCanvas" type="CanvasLayer" parent="." unique_id=1372573199]
 layer = 11
 
-[node name="IconFeedbackLayer" type="Control" parent="IconFeedbackCanvas"]
+[node name="IconFeedbackLayer" type="Control" parent="IconFeedbackCanvas" unique_id=1608930295]
 unique_name_in_owner = true
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 
 [node name="HoverCanvas" type="CanvasLayer" parent="." unique_id=1765221251]
@@ -1267,10 +1254,12 @@ layout_mode = 0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("HoverBackdrop")
 
-[node name="HoverKeywordHelp" parent="HoverCanvas/HoverLayer" unique_id=1850297771 instance=ExtResource("keyword_help")]
+[node name="HoverKeywordHelp" type="VBoxContainer" parent="HoverCanvas/HoverLayer" unique_id=1850297771]
 unique_name_in_owner = true
 visible = false
 layout_mode = 0
+mouse_filter = 2
+theme_override_constants/separation = 8
 
 [node name="InvestigationRevealCanvas" type="CanvasLayer" parent="." unique_id=1650434651]
 layer = 11
@@ -1296,10 +1285,10 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 0.34)
 
-[node name="TutorialCanvas" type="CanvasLayer" parent="."]
+[node name="TutorialCanvas" type="CanvasLayer" parent="." unique_id=1292228058]
 layer = 12
 
-[node name="TutorialPrompt" type="ColorRect" parent="TutorialCanvas"]
+[node name="TutorialPrompt" type="ColorRect" parent="TutorialCanvas" unique_id=49518916]
 unique_name_in_owner = true
 visible = false
 anchors_preset = 15
@@ -1307,31 +1296,32 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color(0, 0, 0, 0.55)
 
-[node name="Center" type="CenterContainer" parent="TutorialCanvas/TutorialPrompt"]
+[node name="Center" type="CenterContainer" parent="TutorialCanvas/TutorialPrompt" unique_id=1078295273]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 
-[node name="Panel" type="PanelContainer" parent="TutorialCanvas/TutorialPrompt/Center"]
+[node name="Panel" type="PanelContainer" parent="TutorialCanvas/TutorialPrompt/Center" unique_id=64425543]
 custom_minimum_size = Vector2(820, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("RemovedPilePopup")
 
-[node name="Content" type="VBoxContainer" parent="TutorialCanvas/TutorialPrompt/Center/Panel"]
+[node name="Content" type="VBoxContainer" parent="TutorialCanvas/TutorialPrompt/Center/Panel" unique_id=1594293767]
 layout_mode = 2
 theme_override_constants/separation = 26
 
-[node name="TutorialText" type="Label" parent="TutorialCanvas/TutorialPrompt/Center/Panel/Content"]
+[node name="TutorialText" type="Label" parent="TutorialCanvas/TutorialPrompt/Center/Panel/Content" unique_id=294465784]
 unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
 auto_translate_mode = 2
+layout_mode = 2
 theme_override_font_sizes/font_size = 26
 autowrap_mode = 3
 
-[node name="TutorialConfirm" type="Button" parent="TutorialCanvas/TutorialPrompt/Center/Panel/Content"]
+[node name="TutorialConfirm" type="Button" parent="TutorialCanvas/TutorialPrompt/Center/Panel/Content" unique_id=1073017937]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(150, 48)
 layout_mode = 2
@@ -1340,7 +1330,7 @@ theme_override_styles/normal = SubResource("EndTurnButton")
 theme_override_styles/pressed = SubResource("EndTurnPressed")
 theme_override_styles/hover = SubResource("EndTurnHover")
 
-[node name="OptionsCanvas" type="CanvasLayer" parent="."]
+[node name="OptionsCanvas" type="CanvasLayer" parent="." unique_id=1335034538]
 process_mode = 3
 layer = 13
 
@@ -1361,7 +1351,7 @@ theme_override_styles/normal = SubResource("EndTurnButton")
 theme_override_styles/pressed = SubResource("EndTurnPressed")
 theme_override_styles/hover = SubResource("EndTurnHover")
 
-[node name="OptionsMenu" type="ColorRect" parent="OptionsCanvas"]
+[node name="OptionsMenu" type="ColorRect" parent="OptionsCanvas" unique_id=340443073]
 unique_name_in_owner = true
 visible = false
 anchors_preset = 15
@@ -1369,24 +1359,26 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color(0, 0, 0, 0.6)
 
-[node name="OptionsList" type="CenterContainer" parent="OptionsCanvas/OptionsMenu"]
+[node name="OptionsList" type="CenterContainer" parent="OptionsCanvas/OptionsMenu" unique_id=231845660]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 
-[node name="Panel" type="PanelContainer" parent="OptionsCanvas/OptionsMenu/OptionsList"]
+[node name="Panel" type="PanelContainer" parent="OptionsCanvas/OptionsMenu/OptionsList" unique_id=2101673505]
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("RemovedPilePopup")
 
-[node name="Buttons" type="VBoxContainer" parent="OptionsCanvas/OptionsMenu/OptionsList/Panel"]
+[node name="Buttons" type="VBoxContainer" parent="OptionsCanvas/OptionsMenu/OptionsList/Panel" unique_id=199524555]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="ResumeButton" type="Button" parent="OptionsCanvas/OptionsMenu/OptionsList/Panel/Buttons"]
+[node name="ResumeButton" type="Button" parent="OptionsCanvas/OptionsMenu/OptionsList/Panel/Buttons" unique_id=1427924659]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
@@ -1394,7 +1386,7 @@ theme_override_styles/normal = SubResource("EndTurnButton")
 theme_override_styles/pressed = SubResource("EndTurnPressed")
 theme_override_styles/hover = SubResource("EndTurnHover")
 
-[node name="ToggleTutorialButton" type="Button" parent="OptionsCanvas/OptionsMenu/OptionsList/Panel/Buttons"]
+[node name="ToggleTutorialButton" type="Button" parent="OptionsCanvas/OptionsMenu/OptionsList/Panel/Buttons" unique_id=390219807]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
@@ -1402,14 +1394,14 @@ theme_override_styles/normal = SubResource("EndTurnButton")
 theme_override_styles/pressed = SubResource("EndTurnPressed")
 theme_override_styles/hover = SubResource("EndTurnHover")
 
-[node name="OptionsLanguageButton" parent="OptionsCanvas/OptionsMenu/OptionsList/Panel/Buttons" instance=ExtResource("language")]
+[node name="OptionsLanguageButton" parent="OptionsCanvas/OptionsMenu/OptionsList/Panel/Buttons" unique_id=614377318 instance=ExtResource("language")]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 theme_override_styles/normal = SubResource("EndTurnButton")
 theme_override_styles/pressed = SubResource("EndTurnPressed")
 theme_override_styles/hover = SubResource("EndTurnHover")
 
-[node name="OptionsRestartButton" type="Button" parent="OptionsCanvas/OptionsMenu/OptionsList/Panel/Buttons"]
+[node name="OptionsRestartButton" type="Button" parent="OptionsCanvas/OptionsMenu/OptionsList/Panel/Buttons" unique_id=205477323]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
@@ -1417,7 +1409,7 @@ theme_override_styles/normal = SubResource("EndTurnButton")
 theme_override_styles/pressed = SubResource("EndTurnPressed")
 theme_override_styles/hover = SubResource("EndTurnHover")
 
-[node name="LeaveGameButton" type="Button" parent="OptionsCanvas/OptionsMenu/OptionsList/Panel/Buttons"]
+[node name="LeaveGameButton" type="Button" parent="OptionsCanvas/OptionsMenu/OptionsList/Panel/Buttons" unique_id=622624466]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
@@ -1425,36 +1417,38 @@ theme_override_styles/normal = SubResource("EndTurnButton")
 theme_override_styles/pressed = SubResource("EndTurnPressed")
 theme_override_styles/hover = SubResource("EndTurnHover")
 
-[node name="OptionsConfirmation" type="CenterContainer" parent="OptionsCanvas/OptionsMenu"]
+[node name="OptionsConfirmation" type="CenterContainer" parent="OptionsCanvas/OptionsMenu" unique_id=1614762655]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
 
-[node name="Panel" type="PanelContainer" parent="OptionsCanvas/OptionsMenu/OptionsConfirmation"]
+[node name="Panel" type="PanelContainer" parent="OptionsCanvas/OptionsMenu/OptionsConfirmation" unique_id=1395782766]
 custom_minimum_size = Vector2(420, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("RemovedPilePopup")
 
-[node name="Content" type="VBoxContainer" parent="OptionsCanvas/OptionsMenu/OptionsConfirmation/Panel"]
+[node name="Content" type="VBoxContainer" parent="OptionsCanvas/OptionsMenu/OptionsConfirmation/Panel" unique_id=2069091665]
 layout_mode = 2
 theme_override_constants/separation = 24
 
-[node name="OptionsConfirmText" type="Label" parent="OptionsCanvas/OptionsMenu/OptionsConfirmation/Panel/Content"]
+[node name="OptionsConfirmText" type="Label" parent="OptionsCanvas/OptionsMenu/OptionsConfirmation/Panel/Content" unique_id=1419423575]
 unique_name_in_owner = true
-layout_mode = 2
 auto_translate_mode = 2
+layout_mode = 2
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Actions" type="HBoxContainer" parent="OptionsCanvas/OptionsMenu/OptionsConfirmation/Panel/Content"]
+[node name="Actions" type="HBoxContainer" parent="OptionsCanvas/OptionsMenu/OptionsConfirmation/Panel/Content" unique_id=1500953956]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="OptionsConfirmButton" type="Button" parent="OptionsCanvas/OptionsMenu/OptionsConfirmation/Panel/Content/Actions"]
+[node name="OptionsConfirmButton" type="Button" parent="OptionsCanvas/OptionsMenu/OptionsConfirmation/Panel/Content/Actions" unique_id=2070716046]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
@@ -1463,7 +1457,7 @@ theme_override_styles/normal = SubResource("EndTurnButton")
 theme_override_styles/pressed = SubResource("EndTurnPressed")
 theme_override_styles/hover = SubResource("EndTurnHover")
 
-[node name="OptionsReturnButton" type="Button" parent="OptionsCanvas/OptionsMenu/OptionsConfirmation/Panel/Content/Actions"]
+[node name="OptionsReturnButton" type="Button" parent="OptionsCanvas/OptionsMenu/OptionsConfirmation/Panel/Content/Actions" unique_id=1105717165]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
@@ -1471,7 +1465,6 @@ size_flags_horizontal = 3
 theme_override_styles/normal = SubResource("EndTurnButton")
 theme_override_styles/pressed = SubResource("EndTurnPressed")
 theme_override_styles/hover = SubResource("EndTurnHover")
-
 
 [node name="ResultLayer" type="CanvasLayer" parent="." unique_id=479203215]
 layer = 10
