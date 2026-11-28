@@ -5,11 +5,11 @@ const PLAYER_CARD_VIEW_SCENE: PackedScene = preload("res://scenes/ui/player_card
 const ART_CARD_FACE_SCENE: PackedScene = preload("res://scenes/ui/art_card_face.tscn")
 const CARD_ROW_SCROLL = preload("res://scripts/game/card_row_scroll.gd")
 const HOVER_KEYWORD_GAP := 12.0
-const TUTORIAL_PROFILE := "user://tutorial.cfg"
 const RITUAL_ICON := preload("res://assets/art/card/icon/ritual.png")
-static var _tutorial_completed_this_session := false
+const INVESTIGATION_ICON := preload("res://assets/art/card/icon/investigation.png")
+const INVESTIGATION_CARD_BACK := preload("res://assets/art/card/background/investigator_card_back.png")
 
-## 主菜单入口启用首次教程检查，直接运行正式或测试场景时可关闭。
+## 开启后，本场景启动时直接进入教程。普通对局场景关闭，教程入口场景开启。
 @export var start_with_tutorial := false
 
 enum ResourceDisplay { OVERLAY, ICON_THEN_NUMBER, NUMBER_THEN_ICON }
@@ -105,9 +105,15 @@ enum ResourceFeedback { PULSE, FLIGHT }
 @export_range(0.10, 1.20, 0.01) var resource_feedback_duration: float = 0.38
 ## 购买获得仪式进度时，图标飞向仪式进度条底部所用的秒数。
 @export_range(0.10, 1.50, 0.01) var ritual_feedback_duration: float = 0.68
-## 仪式图标的轨迹中点比直线路径抬高的布局像素数，0 表示直线。
+## 进度图标和调查卡背飞行轨迹中点的抬高距离（布局像素），0 表示直线。
 @export_range(0.0, 360.0, 1.0) var ritual_feedback_arc: float = 185.0
-## 飞行图标的边长，单位为布局像素。
+## 行动卡增加调查进度时，图标飞行所用的秒数。
+@export_range(0.10, 1.50, 0.01) var investigation_feedback_duration: float = 0.52
+## 回合末，每个调查进度来源的图标飞行所用的秒数。
+@export_range(0.10, 1.50, 0.01) var round_end_investigation_feedback_duration: float = 0.28
+## 调查员加入玩家牌堆时，每张调查卡背的飞行时长（秒）。
+@export_range(0.10, 1.50, 0.01) var investigator_added_card_flight_duration: float = 0.36
+## 飞行图标与调查卡背的尺寸上限，单位为布局像素。
 @export_range(16.0, 100.0, 1.0) var feedback_icon_size: float = 50.0
 ## 可购买卡牌的边框光晕颜色，透明度为 0 时隐藏。
 @export var purchase_glow_color := Color(0.36, 0.66, 1.0, 0.96)
@@ -135,6 +141,8 @@ var _play_flights: Dictionary[PlayerCardInstance, Dictionary] = {}
 var _offer_views: Dictionary[int, PlayerCardView] = {}
 var _purchase_flights: Dictionary[Control, Tween] = {}
 var _feedback_flights: Dictionary[TextureRect, Tween] = {}
+var _feedback_rng := RandomNumberGenerator.new()
+var _investigation_gain_in_flight := false
 var _resource_pulses: Dictionary[TextureRect, Tween] = {}
 var _last_purchased_card: PlayerCardInstance
 var _last_purchase_position: Vector2
@@ -184,6 +192,7 @@ func _ready() -> void:
 	game_controller.purchase_ritual_gained.connect(_on_purchase_ritual_gained)
 	game_controller.play_resources_gained.connect(_on_play_resources_gained)
 	game_controller.player_resource_gained.connect(_on_player_resource_gained)
+	game_controller.investigator_cards_added.connect(_on_investigator_cards_added)
 	draw_sound.volume_db = draw_sound_volume_db
 	play_sound.volume_db = play_sound_volume_db
 	play_all_button.pressed.connect(_on_play_all_button_pressed)
@@ -194,8 +203,8 @@ func _ready() -> void:
 	%OptionsRestartButton.pressed.connect(_show_options_confirmation.bind(
 		"UI_CONFIRM_RESTART_GAME", %OptionsRestartButton, _on_restart_requested
 	))
-	%LeaveGameButton.pressed.connect(_show_options_confirmation.bind(
-		"UI_CONFIRM_LEAVE_GAME", %LeaveGameButton, _on_back_button_pressed
+	%BackToMenuButton.pressed.connect(_show_options_confirmation.bind(
+		"UI_CONFIRM_BACK_TO_MENU", %BackToMenuButton, _on_back_button_pressed
 	))
 	%OptionsConfirmButton.pressed.connect(_confirm_options_action)
 	%OptionsReturnButton.pressed.connect(_return_to_options)
@@ -204,7 +213,6 @@ func _ready() -> void:
 	%ResultPanel.menu_requested.connect(_on_back_button_pressed)
 	%CardSelectionPanel.confirmed.connect(_on_card_selection_confirmed)
 	%TutorialConfirm.pressed.connect(game_controller.confirm_tutorial_page)
-	game_controller.tutorial_completed.connect(_record_tutorial_completed)
 	%RemovedPile.get_node("Inspect").pressed.connect(_show_removed_pile)
 	%DrawPileInspect.pressed.connect(_show_player_draw_pile)
 	%DiscardPileInspect.pressed.connect(_show_player_discard_pile)
@@ -219,23 +227,8 @@ func _ready() -> void:
 	knowledge_scroll.get_parent_control().resized.connect(_resize_played_zone.bind(knowledge_scroll, knowledge_cards_container))
 	played_scroll.drag_started.connect(_clear_card_hover)
 	knowledge_scroll.drag_started.connect(_clear_card_hover)
-	_start_game()
-
-
-func _start_game() -> void:
-	var profile := ConfigFile.new()
-	var completed := _tutorial_completed_this_session
-	if start_with_tutorial and not completed and profile.load(TUTORIAL_PROFILE) == OK:
-		completed = profile.get_value("tutorial", "completed", false)
-	game_controller.start_game(start_with_tutorial and not completed)
-
-
-func _record_tutorial_completed() -> void:
-	_tutorial_completed_this_session = true
-	var profile := ConfigFile.new()
-	profile.set_value("tutorial", "completed", true)
-	if profile.save(TUTORIAL_PROFILE) != OK:
-		push_warning("教程完成状态无法写入本地存档，本次运行仍会记住该状态。")
+	game_controller.animate_investigation_progress = true
+	game_controller.start_game(start_with_tutorial)
 
 
 func _notification(what: int) -> void:
@@ -257,7 +250,7 @@ func _refresh_static_text() -> void:
 	options_button.text = tr("UI_OPTIONS")
 	%ResumeButton.text = tr("UI_RESUME_GAME")
 	%OptionsRestartButton.text = tr("UI_RESTART_GAME")
-	%LeaveGameButton.text = tr("UI_LEAVE_GAME")
+	%BackToMenuButton.text = tr("UI_BACK_TO_MENU")
 	%OptionsConfirmButton.text = tr("UI_OPTIONS_CONFIRM")
 	%OptionsReturnButton.text = tr("UI_OPTIONS_RETURN")
 	if not _options_confirmation_key.is_empty():
@@ -282,6 +275,9 @@ func _on_game_state_changed(snapshot: Dictionary, rebuild_cards: bool = true) ->
 	%InvestigationPanel.refresh(investigation, snapshot["strength"], can_act, rebuild_cards)
 	_present_investigation_reveal(snapshot["turn_number"], investigation)
 	var presenting: bool = %InvestigationRevealLayer.visible
+	var gaining_investigation: bool = snapshot["pending_investigation_gain"] > 0
+	if gaining_investigation and not presenting and not _investigation_gain_in_flight:
+		_start_investigation_gain_feedback(snapshot)
 	if is_instance_valid(_investigation_destination):
 		_investigation_destination.modulate.a = 0.0
 	draw_pile_count_label.text = tr("UI_DRAW_PILE_COUNT") % snapshot["draw_pile_count"]
@@ -298,11 +294,11 @@ func _on_game_state_changed(snapshot: Dictionary, rebuild_cards: bool = true) ->
 	if not presenting:
 		%ResultPanel.refresh(snapshot)
 	var selection: Dictionary = {} if presenting else snapshot["pending_selection"]
-	play_all_button.disabled = presenting or tutorial_page != &"" or not can_act or snapshot["hand"].is_empty() or not selection.is_empty()
-	advance_button.disabled = advance_button.disabled or presenting or tutorial_page != &""
+	play_all_button.disabled = presenting or gaining_investigation or tutorial_page != &"" or not can_act or snapshot["hand"].is_empty() or not selection.is_empty()
+	advance_button.disabled = advance_button.disabled or presenting or gaining_investigation or tutorial_page != &""
 	%CardSelectionPanel.refresh(selection)
-	_refresh_tutorial_prompt(tutorial_page)
-	var blocked: bool = presenting or tutorial_page != &"" or snapshot["is_game_over"] or not selection.is_empty()
+	_refresh_tutorial_prompt(&"" if gaining_investigation else tutorial_page)
+	var blocked: bool = presenting or gaining_investigation or tutorial_page != &"" or snapshot["is_game_over"] or not selection.is_empty()
 	_refresh_action_glows(not blocked and can_act)
 	if blocked:
 		_clear_card_hover()
@@ -667,7 +663,29 @@ func _clear_resource_pulses() -> void:
 		_finish_resource_pulse(icon)
 
 
-func _start_icon_feedback(texture: Texture2D, start: Vector2, target: Control, anchor: Vector2, duration: float, arc: float = 0.0) -> void:
+func _start_investigation_gain_feedback(snapshot: Dictionary) -> void:
+	_investigation_gain_in_flight = true
+	var source: Control = %InvestigationPanel.progress_origin(snapshot["investigation_gain_slot"])
+	var start := source.get_global_transform_with_canvas() * (source.size * 0.5)
+	var duration := round_end_investigation_feedback_duration if snapshot["current_phase"] == TurnManager.Phase.DISCARD else investigation_feedback_duration
+	_start_icon_feedback(INVESTIGATION_ICON, start, %InvestigationProgress, Vector2(0.5, 1.0), duration, ritual_feedback_arc, _finish_investigation_gain_feedback)
+
+
+func _finish_investigation_gain_feedback() -> void:
+	_investigation_gain_in_flight = false
+	game_controller.complete_investigation_gain()
+
+
+func _on_investigator_cards_added(slot: int, amount: int, into_deck: bool) -> void:
+	var source: Control = %InvestigationPanel.progress_origin(slot)
+	var start := source.get_global_transform_with_canvas() * (source.size * 0.5)
+	var target := draw_pile_back if into_deck else discard_pile_back
+	for index in range(amount):
+		var angle := deg_to_rad(_feedback_rng.randf_range(-45.0, 45.0))
+		_start_icon_feedback(INVESTIGATION_CARD_BACK, start, target, Vector2(0.5, 0.5), investigator_added_card_flight_duration, ritual_feedback_arc, Callable(), angle, index * 0.04)
+
+
+func _start_icon_feedback(texture: Texture2D, start: Vector2, target: Control, anchor: Vector2, duration: float, arc: float = 0.0, landed: Callable = Callable(), angle: float = 0.0, delay: float = 0.0) -> void:
 	var layer: Control = %IconFeedbackLayer
 	var icon := TextureRect.new()
 	icon.texture = texture
@@ -676,18 +694,26 @@ func _start_icon_feedback(texture: Texture2D, start: Vector2, target: Control, a
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	icon.size = Vector2.ONE * feedback_icon_size
 	layer.add_child(icon)
+	icon.pivot_offset = icon.size * 0.5
 	var update := func(progress: float) -> void:
 		var end := target.get_global_transform_with_canvas() * (target.size * anchor)
 		var center := start.lerp(end, progress) - Vector2(0.0, sin(PI * progress) * arc)
 		icon.position = layer.get_global_transform_with_canvas().affine_inverse() * center - icon.size * 0.5
+		icon.rotation = angle * progress
 		icon.modulate.a = 1.0 - smoothstep(0.86, 1.0, progress)
 	update.call(0.0)
 	var tween := create_tween()
 	_feedback_flights[icon] = tween
+	if delay > 0.0:
+		icon.hide()
+		tween.tween_interval(delay)
+		tween.tween_callback(icon.show)
 	tween.tween_method(update, 0.0, 1.0, duration)
 	tween.tween_callback(func() -> void:
 		_feedback_flights.erase(icon)
 		icon.queue_free()
+		if landed.is_valid():
+			landed.call()
 	)
 
 
@@ -912,8 +938,6 @@ func _request_tutorial_confirmation() -> void:
 
 
 func _switch_tutorial(entering: bool) -> void:
-	if not entering:
-		_record_tutorial_completed()
 	_restart_game(entering)
 
 
@@ -1127,6 +1151,7 @@ func _restart_game(tutorial: bool) -> void:
 		_feedback_flights[icon].kill()
 		icon.queue_free()
 	_feedback_flights.clear()
+	_investigation_gain_in_flight = false
 	_last_purchased_card = null
 	_market_reveals.clear()
 	_market_slots_seen.clear()
@@ -1219,9 +1244,11 @@ func _process(_delta: float) -> void:
 func _position_card_hover() -> void:
 	var bounds := get_viewport_rect().grow(-12.0)
 	var keyword_help: VBoxContainer = %HoverKeywordHelp
+	var offer := _hover_source as PlayerCardView
+	var help_on_left := offer != null and offer._card_instance.card_data.card_id in [&"PRIEST", &"GANGSTER"]
 	var gap := 0.0
 	if keyword_help.visible:
-		# 把卡面和提示框作为一组限制在屏幕内，给右侧提示留出空间。
+		# 卡面和提示框一起限制在屏幕内，在相应一侧预留空间。
 		keyword_help.size = keyword_help.get_combined_minimum_size()
 		gap = keyword_help.size.x + HOVER_KEYWORD_GAP
 	var source_size := _hover_source.size
@@ -1233,22 +1260,25 @@ func _position_card_hover() -> void:
 	var origin := center - preview_size * 0.5
 	if _hover_bottom_aligned:
 		origin.y = center.y + source_size.y * 0.5 - preview_size.y
-	origin = origin.clamp(bounds.position, bounds.end - preview_size - Vector2(gap, 0))
 	if _hover_illustration != null and _hover_progress < 1.0:
 		var art_size := _hover_illustration.texture.get_size()
 		var fitted_size := art_size * minf(source_size.x / art_size.x, source_size.y / art_size.y)
 		origin = (center - fitted_size * 0.5).lerp(origin, _hover_progress)
 		preview_size = fitted_size.lerp(preview_size, _hover_progress)
+	var left_gap := Vector2(gap, 0) if help_on_left else Vector2.ZERO
+	var right_gap := Vector2.ZERO if help_on_left else Vector2(gap, 0)
+	origin = origin.clamp(bounds.position + left_gap, bounds.end - preview_size - right_gap)
 	_hover_face.size = preview_size
 	_hover_face.position = origin
 	%HoverBackdrop.position = _hover_face.position + Vector2(3, 3)
 	%HoverBackdrop.size = preview_size - Vector2(6, 6)
 	if keyword_help.visible:
-		keyword_help.position = Vector2(origin.x + preview_size.x + HOVER_KEYWORD_GAP, clampf(origin.y, bounds.position.y, bounds.end.y - keyword_help.size.y))
+		var help_x := origin.x - gap if help_on_left else origin.x + preview_size.x + HOVER_KEYWORD_GAP
+		keyword_help.position = Vector2(help_x, clampf(origin.y, bounds.position.y, bounds.end.y - keyword_help.size.y))
 
 
 func _hide_card_hover(source: Control) -> void:
-	if _hover_source == source:
+	if _hover_source == source and is_instance_valid(get_node_or_null("%HoverBackdrop")):
 		_clear_card_hover()
 
 

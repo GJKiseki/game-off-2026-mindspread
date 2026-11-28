@@ -147,6 +147,8 @@ draw_sound_volume_db = -10.0
 play_sound_volume_db = -5.0
 purchase_flight_duration = 0.6
 investigation_reveal_hold = 0.8
+investigation_feedback_duration = 0.5
+round_end_investigation_feedback_duration = 0.5
 draw_pile_card_order = Array[StringName]([&"DEVOTEE", &"GHOUL", &"PRIEST", &"GANGSTER", &"OCEAN_DRAW", &"OCEAN_FILTER", &"DEEP_ONE_FISHER", &"LIGHTHOUSE_KEEPER", &"CAPTAIN", &"OCEAN_DEEP_DRAW", &"OCEAN_ECHO_KNOWLEDGE", &"OCEAN_TIDAL_KNOWLEDGE", &"EARTH_SUPPLY", &"SURGEON", &"FLESH_GHOUL", &"NIGHTGAUNT", &"MI_GO", &"GOAT_TENTACLE", &"BRAIN_IN_JAR", &"EARTH_SACRIFICE_KNOWLEDGE", &"SKY_OMEN", &"SKY_RECALL", &"SKY_COPY", &"SKY_WISDOM", &"NECRONOMICON"])
 
 [node name="GameController" type="Node" parent="." unique_id=1359032567]
@@ -1409,7 +1411,7 @@ theme_override_styles/normal = SubResource("EndTurnButton")
 theme_override_styles/pressed = SubResource("EndTurnPressed")
 theme_override_styles/hover = SubResource("EndTurnHover")
 
-[node name="LeaveGameButton" type="Button" parent="OptionsCanvas/OptionsMenu/OptionsList/Panel/Buttons" unique_id=622624466]
+[node name="BackToMenuButton" type="Button" parent="OptionsCanvas/OptionsMenu/OptionsList/Panel/Buttons" unique_id=622624466]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2

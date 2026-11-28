@@ -7,6 +7,7 @@ signal card_sacrificed(card: PlayerCardInstance, from_discard: bool)
 signal market_card_bought(index: int, card: PlayerCardInstance)
 signal purchase_ritual_gained(card: PlayerCardInstance)
 signal player_resource_gained(resource: EffectData.EffectType)
+signal investigator_cards_added(slot: int, amount: int, into_deck: bool)
 
 enum Result {
 	NONE,
@@ -22,6 +23,9 @@ var wisdom: int = 0
 var strength: int = 0
 var ritual_progress: int = 0
 var investigation_progress: int = 0
+var animate_investigation_progress := false
+var pending_investigation_gain := 0
+var investigation_gain_slot := -1 # -1 为行动卡槽，0 和 1 为调查员槽。
 var last_investigation_breakdown: Dictionary = {}
 var draw_pile: Array[PlayerCardInstance] = []
 var hand: Array[PlayerCardInstance] = []
@@ -69,6 +73,8 @@ func begin(new_rules_data: GameRulesData = null, tutorial: bool = false) -> void
 	strength = 0
 	ritual_progress = 0
 	investigation_progress = 0
+	pending_investigation_gain = 0
+	investigation_gain_slot = -1
 	last_investigation_breakdown.clear()
 	last_purchase.clear()
 	_purchase_card_in_resolution = null
@@ -274,6 +280,8 @@ func add_player_cards(definition: PlayerCardData, amount: int, into_deck: bool) 
 	log_event("将 %d 张「%s」加入玩家%s。" % [
 		amount, log_card_name(definition.name_key, definition.card_id), "抽牌堆" if into_deck else "弃牌堆"
 	])
+	if current_phase == TurnManager.Phase.DISCARD and investigation_gain_slot >= 0:
+		investigator_cards_added.emit(investigation_gain_slot, amount, into_deck)
 	return true
 
 
@@ -376,7 +384,7 @@ func queue_resolution(continuation: Callable) -> void:
 func after_selection(continuation: Callable) -> void:
 	if is_finished():
 		return
-	if has_pending_selection():
+	if is_resolution_waiting():
 		queue_resolution(continuation)
 	else:
 		continuation.call(self)
@@ -422,12 +430,32 @@ func confirm_card_selection(id: int, cards: Array[PlayerCardInstance], option_in
 		resolver.resolve_knowledge_event(self, KnowledgeTriggerData.Event.FIRST_SACRIFICE)
 
 	# 先结算本次选择引起的效果，再接续外层已经登记的工作。
-	while not remaining.is_empty() and not is_finished() and not has_pending_selection():
+	_resume_resolution(remaining)
+	return true
+
+
+func is_resolution_waiting() -> bool:
+	return has_pending_selection() or pending_investigation_gain > 0
+
+
+func complete_investigation_gain() -> bool:
+	if pending_investigation_gain <= 0 or is_finished():
+		return false
+	var amount := pending_investigation_gain
+	pending_investigation_gain = 0
+	var remaining := _resolution_queue
+	_resolution_queue = []
+	_apply_investigation_progress(amount)
+	_resume_resolution(remaining)
+	return true
+
+
+func _resume_resolution(remaining: Array[Callable]) -> void:
+	while not remaining.is_empty() and not is_finished() and not is_resolution_waiting():
 		var continuation: Callable = remaining.pop_front()
 		continuation.call(self)
 	if not is_finished():
 		_resolution_queue.append_array(remaining)
-	return true
 
 
 func _apply_selected_card(kind: EffectData.EffectType, card: PlayerCardInstance) -> void:
@@ -456,7 +484,7 @@ func _apply_selected_card(kind: EffectData.EffectType, card: PlayerCardInstance)
 			discard_pile.append(card)
 
 
-func increase_investigation_at_discard() -> void:
+func record_round_end_pressure() -> void:
 	if is_finished() or has_pending_selection() or current_phase != TurnManager.Phase.DISCARD or rules_data == null:
 		return
 	var base: int = maxi(rules_data.investigation_progress_per_round, 0)
@@ -474,12 +502,19 @@ func increase_investigation_at_discard() -> void:
 		for source in sources:
 			details.append("%s +%d" % [log_card_name(source["name_key"]), source["amount"]])
 		log_event("回合末调查增加 %d（%s）。" % [total, "、".join(details)])
-	change_investigation_progress(total)
 
 
 func change_investigation_progress(amount: int) -> bool:
-	if is_finished() or has_pending_selection():
+	if is_finished() or is_resolution_waiting():
 		return false
+	if animate_investigation_progress and amount > 0 and current_phase in [TurnManager.Phase.INVESTIGATOR_ACTION, TurnManager.Phase.DISCARD]:
+		pending_investigation_gain = amount
+		return true
+	_apply_investigation_progress(amount)
+	return true
+
+
+func _apply_investigation_progress(amount: int) -> void:
 	var before := investigation_progress
 	investigation_progress = maxi(investigation_progress + amount, 0)
 	log_resource_change("调查进度", before, investigation_progress)
@@ -487,7 +522,6 @@ func change_investigation_progress(amount: int) -> bool:
 		log_event("调查进度已达下限，保持 %d。" % investigation_progress)
 	if rules_data != null and rules_data.investigation_limit > 0 and investigation_progress >= rules_data.investigation_limit:
 		finish(Result.DEFEAT)
-	return true
 
 
 func can_defeat_investigator(target: AssistantInstance) -> bool:
@@ -528,6 +562,7 @@ func finish(final_result: Result) -> bool:
 	log_event("对局结束：%s。仪式 %d，调查 %d。" % ["仪式胜利" if result == Result.VICTORY else "调查失败", ritual_progress, investigation_progress])
 	_selection.clear()
 	_resolution_queue.clear()
+	pending_investigation_gain = 0
 	_purchase_card_in_resolution = null
 	return true
 
@@ -548,6 +583,8 @@ func make_snapshot() -> Dictionary:
 		"ritual_progress": ritual_progress,
 		"investigation": investigation.make_snapshot(),
 		"investigation_progress": investigation_progress,
+		"pending_investigation_gain": pending_investigation_gain,
+		"investigation_gain_slot": investigation_gain_slot,
 		"last_investigation_breakdown": last_investigation_breakdown.duplicate(true),
 		"ritual_victory_target": rules_data.ritual_victory_target if rules_data != null else 0,
 		"investigation_limit": rules_data.investigation_limit if rules_data != null else 0,

@@ -11,12 +11,16 @@ signal market_card_bought(index: int, card: PlayerCardInstance)
 signal purchase_ritual_gained(card: PlayerCardInstance)
 signal play_resources_gained(card: PlayerCardInstance, wisdom: bool, strength: bool)
 signal player_resource_gained(resource: EffectData.EffectType)
+signal investigator_cards_added(slot: int, amount: int, into_deck: bool)
 signal tutorial_completed
 
 # 指定此场景使用的静态规则与初始牌组 Resource。
 @export var game_rules_data: GameRulesData
 # 开启后在调试构建的 Godot 输出面板记录对局事件。下次开局时读取此设置。
 @export var log_gameplay: bool = false
+
+# 由对局画面开启。无画面的调用者仍在同一帧内完成结算。
+var animate_investigation_progress := false
 
 var _game_state: GameState
 var _turn_manager := TurnManager.new()
@@ -35,11 +39,13 @@ func start_game(tutorial: bool = false) -> void:
 	_tutorial_run = tutorial and game_rules_data != null and not game_rules_data.tutorial_opening_deck.is_empty()
 	_tutorial_page = &"UI_TUTORIAL_INTRO" if _tutorial_run else &""
 	_game_state = GameState.new()
+	_game_state.animate_investigation_progress = animate_investigation_progress
 	_game_state.cards_drawn.connect(cards_drawn.emit)
 	_game_state.card_sacrificed.connect(card_sacrificed.emit)
 	_game_state.market_card_bought.connect(market_card_bought.emit)
 	_game_state.purchase_ritual_gained.connect(purchase_ritual_gained.emit)
 	_game_state.player_resource_gained.connect(player_resource_gained.emit)
+	_game_state.investigator_cards_added.connect(investigator_cards_added.emit)
 	_game_state.debug_log_enabled = log_gameplay and OS.is_debug_build()
 	_game_state.begin(game_rules_data, _tutorial_run)
 	_game_state.log_event("开始新局。初始智慧 %d，力量 %d，玩家牌库 %d 张，行动牌库 %d 张，调查员牌库 %d 张。" % [
@@ -52,7 +58,7 @@ func start_game(tutorial: bool = false) -> void:
 
 
 func advance_phase() -> bool:
-	if _tutorial_page != &"" or _game_state == null or _game_state.is_finished() or _game_state.has_pending_selection():
+	if _tutorial_page != &"" or _game_state == null or _game_state.is_finished() or _game_state.is_resolution_waiting():
 		return false
 
 	if _game_state.current_phase != TurnManager.Phase.PLAYER_ACTION:
@@ -60,7 +66,7 @@ func advance_phase() -> bool:
 	_enter_phase(TurnManager.Phase.DISCARD)
 	_game_state.discard_hand_and_played_cards()
 	_game_state.clear_turn_resources()
-	_game_state.increase_investigation_at_discard()
+	_game_state.record_round_end_pressure()
 	_game_state.after_selection(_game_state.investigation.resolve_round_end.bind(_effect_resolver))
 	_game_state.after_selection(_start_next_turn)
 	_emit_state()
@@ -266,12 +272,24 @@ func confirm_card_selection(id: int, cards: Array[PlayerCardInstance], options: 
 		_report_play_resources(_pending_play_effect_card, before)
 		if not _game_state.has_pending_selection():
 			_pending_play_effect_card = null
-	if _game_state.current_phase == TurnManager.Phase.INVESTIGATOR_ACTION and not _game_state.has_pending_selection():
-		_game_state.investigation.complete_revealed_action(_game_state)
+	_complete_investigation_action()
 	_resolve_automatic_phases()
 	_continue_playing_all_cards()
 	_emit_state()
 	return true
+
+
+func complete_investigation_gain() -> void:
+	if _game_state == null or not _game_state.complete_investigation_gain():
+		return
+	_complete_investigation_action()
+	_resolve_automatic_phases()
+	_emit_state()
+
+
+func _complete_investigation_action() -> void:
+	if _game_state.current_phase == TurnManager.Phase.INVESTIGATOR_ACTION and not _game_state.is_resolution_waiting():
+		_game_state.investigation.complete_revealed_action(_game_state)
 
 
 func get_phase_name_key(phase: int) -> StringName:
@@ -290,7 +308,7 @@ func _emit_state() -> void:
 
 
 func _resolve_automatic_phases() -> void:
-	if _game_state.is_finished() or _game_state.has_pending_selection():
+	if _game_state.is_finished() or _game_state.is_resolution_waiting():
 		return
 	if _game_state.current_phase == TurnManager.Phase.DRAW:
 		var opening := _tutorial_run and _game_state.turn_number < 3
@@ -299,7 +317,7 @@ func _resolve_automatic_phases() -> void:
 		_enter_phase(TurnManager.Phase.INVESTIGATOR_ACTION)
 		if not opening:
 			_game_state.draw_investigator_cards_for_turn(_effect_resolver)
-	if _game_state.current_phase != TurnManager.Phase.INVESTIGATOR_ACTION or _game_state.is_finished() or _game_state.has_pending_selection():
+	if _game_state.current_phase != TurnManager.Phase.INVESTIGATOR_ACTION or _game_state.is_finished() or _game_state.is_resolution_waiting():
 		return
 	_enter_phase(TurnManager.Phase.PLAYER_ACTION)
 	_effect_resolver.resolve_knowledge_event(_game_state, KnowledgeTriggerData.Event.TURN_START)
@@ -307,4 +325,6 @@ func _resolve_automatic_phases() -> void:
 
 func _enter_phase(phase: TurnManager.Phase) -> void:
 	_game_state.current_phase = phase
+	if phase == TurnManager.Phase.INVESTIGATOR_ACTION:
+		_game_state.investigation_gain_slot = -1
 	_game_state.log_event(_turn_manager.get_phase_debug_name(phase))

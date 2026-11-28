@@ -1,7 +1,8 @@
 keys,en,zh_CN
 UI_TITLE,DBG Demo,DBG原型
 UI_SUBTITLE,You win!,游戏胜利！
-UI_START_GAME,Begin Investigation,开始调查
+UI_START_GAME,Start Game,开始游戏
+UI_TUTORIAL,Tutorial,教程
 UI_GAME_PLACEHOLDER_TITLE,Investigation Begins,调查开始
 UI_GAME_PLACEHOLDER_DESC,The game board will take shape here.,游戏主菜单。
 UI_BACK_TO_MENU,Back to Menu,返回主菜单
@@ -13,7 +14,7 @@ UI_LEAVE_GAME,Leave Game,离开游戏
 UI_CONFIRM_ENTER_TUTORIAL,Are you sure you want to enter the tutorial?,确定要进入教程吗？
 UI_CONFIRM_EXIT_TUTORIAL,Are you sure you want to exit the tutorial?,确定要退出教程吗？
 UI_CONFIRM_RESTART_GAME,Are you sure you want to restart the game?,确定要重新开始游戏吗？
-UI_CONFIRM_LEAVE_GAME,Are you sure you want to leave the game?,确定要离开游戏吗？
+UI_CONFIRM_BACK_TO_MENU,Are you sure you want to return to the main menu?,确定要返回主菜单吗？
 UI_OPTIONS_CONFIRM,Confirm,确定
 UI_OPTIONS_RETURN,Back,返回
 UI_CONFIRM_END_TURN,You can still take actions. Are you sure you want to end your turn?,你还有可以做的行动，确定要结束回合吗？
@@ -260,7 +261,7 @@ CARD_ON_SITE_INVESTIGATION_DESCRIPTION,+1 Investigation progress. +2 Investigati
 CARD_TRACK_ANOMALY_NAME,Track the Anomaly,追踪异变
 CARD_TRACK_ANOMALY_DESCRIPTION,"+2 Investigation progress. If Ritual progress exceeds Investigation progress, +2 Investigation progress.",+2调查进度。如果仪式进度高于调查进度，+2调查进度。
 CARD_RAID_NAME,Raid,突袭
-CARD_RAID_DESCRIPTION,"Discard 1 card, plus 1 for each investigator in play.",弃1张牌。场上每有1张调查员，弃1张牌。
+CARD_RAID_DESCRIPTION,Discard 1 card for each investigator in play.,场上每有1张调查员，弃1张牌。
 CARD_INVESTIGATOR_RALLY_NAME,Investigator Rally,调查员集结
 CARD_INVESTIGATOR_RALLY_DESCRIPTION,"Put 1 investigator into play. If all investigator slots are full, gain 5 Investigation progress instead.",将1张调查员放入场中。如果场上调查员已满，则改为+5调查进度。
 CARD_CURFEW_NAME,Curfew,宵禁

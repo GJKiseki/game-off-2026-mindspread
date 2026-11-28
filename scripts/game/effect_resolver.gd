@@ -10,7 +10,7 @@ func resolve_card(card_instance: PlayerCardInstance, game_state: GameState) -> v
 
 
 func resolve_effects(effects: Array[EffectData], game_state: GameState) -> bool:
-	if game_state == null or game_state.is_finished() or game_state.has_pending_selection():
+	if game_state == null or game_state.is_finished() or game_state.is_resolution_waiting():
 		return false
 	return _resolve_from(game_state, effects, 0)
 
@@ -24,7 +24,7 @@ func _resolve_from(game_state: GameState, effects: Array[EffectData], from_index
 			continue
 		if not resolve_effect(effect, game_state):
 			return false
-		if game_state.has_pending_selection():
+		if game_state.is_resolution_waiting():
 			game_state.queue_resolution(_resolve_from.bind(effects, index + 1))
 			return true
 	return true

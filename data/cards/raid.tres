@@ -7,7 +7,6 @@
 script = ExtResource("Effect")
 effect_type = 20
 amount = 1
-base_discard_count = 1
 
 [resource]
 script = ExtResource("Card")

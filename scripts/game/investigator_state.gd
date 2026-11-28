@@ -136,19 +136,32 @@ func _get_slots() -> Array[AssistantInstance]:
 	return slots
 
 
-func resolve_round_end(game_state: GameState, resolver: EffectResolver, from_index: int = 0) -> void:
-	for index in range(from_index, active_investigators.size()):
-		var investigator := active_investigators[index]
-		var definition := investigator.card_data
-		if investigator.defeated or definition.end_of_turn_effects.is_empty():
-			continue
-		game_state.log_event("结算「%s」的调查效果。" % game_state.log_card_name(definition.name_key, definition.card_id))
-		resolver.resolve_effects(definition.end_of_turn_effects, game_state)
-		if game_state.is_finished():
-			return
-		if game_state.has_pending_selection():
-			game_state.queue_resolution(resolve_round_end.bind(resolver, index + 1))
-			return
+func resolve_round_end(game_state: GameState, resolver: EffectResolver) -> void:
+	var slots := _get_slots()
+	_resolve_slot_pressure(game_state, resolver, slots[0], 0)
+	game_state.after_selection(_resolve_base_pressure)
+	game_state.after_selection(_resolve_slot_pressure.bind(resolver, slots[1], 1))
+
+
+func _resolve_base_pressure(game_state: GameState) -> void:
+	game_state.investigation_gain_slot = -1
+	game_state.change_investigation_progress(game_state.last_investigation_breakdown.get("base", 0))
+
+
+func _resolve_slot_pressure(game_state: GameState, resolver: EffectResolver, investigator: AssistantInstance, slot: int) -> void:
+	if investigator == null or investigator.defeated:
+		return
+	game_state.investigation_gain_slot = slot
+	var definition := investigator.card_data
+	if definition.investigation_pressure_per_round > 0:
+		game_state.change_investigation_progress(definition.investigation_pressure_per_round)
+	if not definition.end_of_turn_effects.is_empty():
+		game_state.after_selection(_resolve_investigator_effects.bind(resolver, definition))
+
+
+func _resolve_investigator_effects(game_state: GameState, resolver: EffectResolver, definition: AssistantData) -> void:
+	game_state.log_event("结算「%s」的调查效果。" % game_state.log_card_name(definition.name_key, definition.card_id))
+	resolver.resolve_effects(definition.end_of_turn_effects, game_state)
 
 
 func resolve_pending_action(card: InvestigationCardInstance, game_state: GameState, resolver: EffectResolver) -> bool:
@@ -161,7 +174,7 @@ func resolve_pending_action(card: InvestigationCardInstance, game_state: GameSta
 	card.resolution_started = true
 	var action := card.card_data as InvestigationActionData
 	var completed: bool = resolver.resolve_effects(action.effects, game_state)
-	if not game_state.has_pending_selection():
+	if not game_state.is_resolution_waiting():
 		_discard_action_and_log(card, game_state)
 	return completed
 

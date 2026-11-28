@@ -60,6 +60,10 @@ func reveal_origin() -> Control:
 	return $Piles/Draw
 
 
+func progress_origin(slot: int) -> Control:
+	return $Piles/Reveal if slot < 0 else _slots[slot]
+
+
 func get_slot_buttons() -> Array[Button]:
 	var buttons: Array[Button] = []
 	for slot in _slots:
