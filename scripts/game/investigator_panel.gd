@@ -8,7 +8,7 @@ var _slots: Array[Control]
 
 func configure_hover(binder: Callable, investigator_zoom: float, action_zoom: float) -> void:
 	_slots.assign([$LeftInvestigatorSlot, $RightInvestigatorSlot])
-	for front in [$Piles/Reveal/Card/ArtCardFace, $Piles/Discard/Card/ArtCardFace]:
+	for front in [$Piles/Reveal/Card/ArtCardFace, $Piles/Discard/Card/ArtCardFace, $Piles/InvestigatorDiscard/Card/ArtCardFace]:
 		front.mouse_filter = Control.MOUSE_FILTER_STOP
 		binder.call(front, front.make_card_preview, action_zoom)
 	for index in range(_slots.size()):
@@ -21,6 +21,8 @@ func configure_hover(binder: Callable, investigator_zoom: float, action_zoom: fl
 func refresh(snapshot: Dictionary, strength: int, can_act: bool, rebuild_cards: bool = true) -> void:
 	$Piles/Draw/Count.text = tr("UI_INVESTIGATION_DRAW_COUNT") % snapshot["draw_pile_count"]
 	$Piles/Discard/Count.text = tr("UI_INVESTIGATION_DISCARD_COUNT") % snapshot["discard_pile_count"]
+	$Piles/InvestigatorDraw/Count.text = tr("UI_INVESTIGATOR_DRAW_COUNT") % snapshot["investigator_draw_pile_count"]
+	$Piles/InvestigatorDiscard/Count.text = tr("UI_INVESTIGATOR_DISCARD_COUNT") % snapshot["investigator_discard_pile_count"]
 	$Piles/Reveal/Count.text = tr("UI_ACTION_REVEAL")
 	if not rebuild_cards:
 		return
@@ -32,6 +34,10 @@ func refresh(snapshot: Dictionary, strength: int, can_act: bool, rebuild_cards: 
 	$Piles/Reveal/Empty.visible = not $Piles/Reveal/Card.visible
 	_set_front($Piles/Discard/Card, snapshot["discard_top"])
 	$Piles/Discard/Empty.visible = not $Piles/Discard/Card.visible
+	$Piles/InvestigatorDraw/Card.visible = snapshot["investigator_draw_pile_count"] > 0
+	$Piles/InvestigatorDraw/Empty.visible = not $Piles/InvestigatorDraw/Card.visible
+	_set_front($Piles/InvestigatorDiscard/Card, snapshot["investigator_discard_top"])
+	$Piles/InvestigatorDiscard/Empty.visible = not $Piles/InvestigatorDiscard/Card.visible
 	_investigators.assign(snapshot["investigator_slots"])
 	for index in range(_slots.size()):
 		_refresh_slot(_slots[index], _investigators[index], strength, can_act)

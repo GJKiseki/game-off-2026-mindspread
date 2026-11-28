@@ -112,11 +112,13 @@ UI_REMOVED_DECK_CLOSE,Close,关闭
 UI_CARD_KEYWORD_ECHO,"Echo: When you play two or more Deep Ones in the same turn, trigger Echo effects.",回声：当你在同一回合打出两张及以上深潜者时，触发回声效果。
 UI_CARD_KEYWORD_SACRIFICE,Sacrifice: You can permanently remove cards from your hand or discard pile.,牺牲：你可以从手牌或弃牌堆中永久删除卡牌。
 UI_NO_ACTION_REVEAL,No action revealed,本回合无行动卡
-UI_INVESTIGATION_DRAW_COUNT,Investigation deck: %d,调查牌库：%d 张
-UI_INVESTIGATION_DISCARD_COUNT,Investigation discard: %d,调查弃牌堆：%d 张
+UI_INVESTIGATION_DRAW_COUNT,Actions: %d,行动牌库：%d 张
+UI_INVESTIGATION_DISCARD_COUNT,Action discard: %d,行动弃牌：%d 张
+UI_INVESTIGATOR_DRAW_COUNT,Investigators: %d,调查员牌库：%d 张
+UI_INVESTIGATOR_DISCARD_COUNT,Invest. discard: %d,调查员弃牌：%d 张
 CARD_PRIEST_NAME,Priest,祭司
 CARD_GANGSTER_NAME,Gangster,黑帮
-CARD_OCEAN_DRAW_NAME,Star-Spawn Hatchling,星之眷族的幼崽
+CARD_OCEAN_DRAW_NAME,Star-Spawn Hatchling,眷族幼崽
 CARD_OCEAN_FILTER_NAME,Deep One Priest,深潜者祭司
 CARD_DEEP_ONE_FISHER_NAME,Deep One Fisher,深潜者渔夫
 CARD_LIGHTHOUSE_KEEPER_NAME,Lighthouse Keeper,守塔人
@@ -128,8 +130,8 @@ CARD_EARTH_SUPPLY_NAME,Gravedigger,掘墓人
 CARD_SURGEON_NAME,Surgeon,外科医生
 CARD_FLESH_GHOUL_NAME,Ghoul,食尸鬼
 CARD_MI_GO_NAME,Mi-Go,米戈
-CARD_GOAT_TENTACLE_NAME,Black Goat Tentacle,黑山羊的触手
-CARD_MI_GO_EXPERIMENT_NAME,Mi-Go Experiment,米戈的实验体
+CARD_GOAT_TENTACLE_NAME,Black Goat Tentacle,黑山羊触手
+CARD_MI_GO_EXPERIMENT_NAME,Mi-Go Experiment,米戈实验体
 CARD_BRAIN_IN_JAR_NAME,Brain in a Jar,缸中之脑
 CARD_EARTH_SACRIFICE_KNOWLEDGE_NAME,Cultes des Goules,尸食教典仪
 CARD_SKY_OMEN_NAME,Recluse,潜修者
@@ -245,7 +247,7 @@ CARD_TRACK_ANOMALY_DESCRIPTION,"+2 Investigation progress. If Ritual progress ex
 CARD_RAID_NAME,Raid,突袭
 CARD_RAID_DESCRIPTION,"Discard 1 card, plus 1 for each investigator in play.",弃1张牌。场上每有1张调查员，弃1张牌。
 CARD_INVESTIGATOR_RALLY_NAME,Investigator Rally,调查员集结
-CARD_INVESTIGATOR_RALLY_DESCRIPTION,Put 1 investigator into play.,将1张调查员放入场中。
+CARD_INVESTIGATOR_RALLY_DESCRIPTION,"Put 1 investigator into play. If all investigator slots are full, gain 5 Investigation progress instead.",将1张调查员放入场中。如果场上调查员已满，则改为+5调查进度。
 CARD_CURFEW_NAME,Curfew,宵禁
 CARD_CURFEW_DESCRIPTION,All market cards cost 1 more Wisdom this turn.,本回合内，所有卡牌的获得费用+1。
 CARD_EXPOSED_TRAIL_NAME,Exposed Trail,暴露行踪

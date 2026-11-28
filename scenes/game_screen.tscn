@@ -516,6 +516,100 @@ mouse_filter = 2
 custom_minimum_size = Vector2(0, 0)
 layout_mode = 2
 
+[node name="InvestigatorDraw" type="Control" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -248.0
+offset_top = 25.0
+offset_right = -184.0
+offset_bottom = 113.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="Count" type="Label" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/InvestigatorDraw"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = -80.0
+offset_top = -26.0
+offset_right = 80.0
+offset_bottom = -3.0
+grow_horizontal = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Empty" type="Panel" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/InvestigatorDraw"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("InvestigationEmpty")
+
+[node name="Card" type="TextureRect" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/InvestigatorDraw"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("investigation_back")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="InvestigatorDiscard" type="Control" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -248.0
+offset_top = 143.0
+offset_right = -184.0
+offset_bottom = 231.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="Count" type="Label" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/InvestigatorDiscard"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = -80.0
+offset_top = -26.0
+offset_right = 80.0
+offset_bottom = -3.0
+grow_horizontal = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Empty" type="Panel" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/InvestigatorDiscard"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("InvestigationEmpty")
+
+[node name="Card" type="MarginContainer" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/InvestigatorDiscard"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ArtCardFace" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel/Piles/InvestigatorDiscard/Card" instance=ExtResource("investigation_face")]
+custom_minimum_size = Vector2(0, 0)
+layout_mode = 2
+
 [node name="LeftInvestigatorSlot" type="Control" parent="MarginContainer/GameLayout/Investigators/InvestigationPanel" unique_id=1172348101]
 layout_mode = 1
 anchor_left = 0.22

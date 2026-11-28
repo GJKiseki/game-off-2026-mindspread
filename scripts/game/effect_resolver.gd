@@ -69,6 +69,8 @@ func resolve_effect(effect: EffectData, game_state: GameState) -> bool:
 			discard.amount = effect.base_discard_count + effect.amount * game_state.investigation.active_investigators.size()
 			return game_state.request_card_selection(discard)
 		EffectData.EffectType.SUMMON_FROM_INVESTIGATION_DECK:
+			if not game_state.investigation.has_free_slot():
+				return game_state.change_investigation_progress(effect.full_slots_investigation_progress)
 			game_state.investigation.summon_from_deck(effect.amount, game_state)
 		EffectData.EffectType.TURN_MARKET_SURCHARGE:
 			game_state.market.turn_surcharge += maxi(effect.amount, 0)

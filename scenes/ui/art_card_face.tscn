@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://06s2gmlucsmm" path="res://assets/art/card/icon/ritual.png" id="4_ritual"]
 [ext_resource type="Texture2D" uid="uid://dfl5arnev7g42" path="res://assets/art/card/icon/strength.png" id="5_strength"]
 [ext_resource type="Script" uid="uid://bib74468i1tfj" path="res://scripts/game/card_effect_face.gd" id="6_effect_face"]
+[ext_resource type="FontFile" uid="uid://ctvo3mlh0f77x" path="res://assets/font/GeourceSansCHS-Medium.ttf" id="8_ylkcc"]
 [ext_resource type="Texture2D" uid="uid://dfjim5nkfqfik" path="res://assets/art/card/icon/investigation.png" id="investigation_icon"]
 
 [sub_resource type="Shader" id="PortraitMask"]
@@ -24,6 +25,16 @@ void fragment() {
 
 [sub_resource type="ShaderMaterial" id="PortraitMaterial"]
 shader = SubResource("PortraitMask")
+
+[sub_resource type="FontVariation" id="FontVariation_ey6s4"]
+base_font = ExtResource("8_ylkcc")
+spacing_glyph = 12
+metadata/_card_title_spacing_override = false
+
+[sub_resource type="FontVariation" id="FontVariation_p41f6"]
+base_font = ExtResource("8_ylkcc")
+spacing_glyph = 12
+metadata/_card_title_spacing_override = false
 
 [node name="ArtCardFace" type="Control" unique_id=460497654]
 custom_minimum_size = Vector2(400, 550)
@@ -145,6 +156,7 @@ theme_override_colors/font_color = Color(0.96, 0.92, 0.79, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = SubResource("FontVariation_ey6s4")
 theme_override_font_sizes/font_size = 60
 text = "夜魇"
 horizontal_alignment = 1
@@ -162,6 +174,7 @@ theme_override_colors/font_color = Color(0.96, 0.92, 0.79, 1)
 theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
 theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = SubResource("FontVariation_p41f6")
 theme_override_font_sizes/font_size = 60
 text = "夜魇"
 horizontal_alignment = 1

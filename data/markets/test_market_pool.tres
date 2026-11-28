@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://v71f00jpikh" path="res://scripts/data/market_pool_entry_data.gd" id="2"]
 [ext_resource type="Resource" uid="uid://bbmtd2ox11o8k" path="res://data/cards/market_test_devotee.tres" id="3"]
 [ext_resource type="Resource" uid="uid://d0xnacumrixtp" path="res://data/cards/market_test_ghoul.tres" id="4"]
+[ext_resource type="Script" uid="uid://dxsfkapa7mxfl" path="res://scripts/data/player_card_data.gd" id="5_ck4ps"]
 [ext_resource type="Resource" uid="uid://chwyh08appcvb" path="res://data/cards/market_test_rite.tres" id="5_rite"]
 
 [sub_resource type="Resource" id="EntryA"]

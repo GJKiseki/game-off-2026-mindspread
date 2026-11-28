@@ -80,7 +80,7 @@ func begin(new_rules_data: GameRulesData = null) -> void:
 	_resolution_queue.clear()
 	_investigator_draw_turn = -1
 	if rules_data != null:
-		investigation.begin(rules_data.investigation_deck, rules_data.full_investigator_slot_mode)
+		investigation.begin(rules_data.action_deck, rules_data.investigator_deck, rules_data.investigation_deck)
 	else:
 		investigation.begin(null)
 	market.begin(rules_data.market_slot_count if rules_data != null else 0, rules_data.market_pool if rules_data != null else null)
@@ -505,8 +505,8 @@ func defeat_investigator(target: AssistantInstance) -> bool:
 		log_event("市场补入新的「%s」。" % target_name)
 	else:
 		investigation.active_investigators.erase(target)
-		investigation.discard_pile.append(target.source_card)
-		log_event("「%s」进入调查弃牌堆并停止留场效果。" % target_name)
+		investigation.investigator_discard_pile.append(target.source_card)
+		log_event("「%s」进入调查员弃牌堆并停止留场效果。" % target_name)
 	return true
 
 

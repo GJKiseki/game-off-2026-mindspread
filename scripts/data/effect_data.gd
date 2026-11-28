@@ -51,6 +51,8 @@ enum TargetType {
 @export var target_type: TargetType = TargetType.NONE
 # 设置效果数量、伤害或进度变化；具体单位由 effect_type 决定，调查进度可用负数表示减少。
 @export var amount: int = 0
+# 调查员槽位已满时，集结效果改为增加的调查进度（点），0 表示无额外进度。
+@export_range(0, 999, 1) var full_slots_investigation_progress: int = 0
 # 突袭类弃牌效果的基础弃牌张数（最小 0），在每名调查员增加的弃牌数之外另计。
 @export_range(0, 999, 1) var base_discard_count: int = 0
 # 选牌来源。默认由效果类型决定，也可明确指定对应的手牌或弃牌堆。

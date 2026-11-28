@@ -29,8 +29,9 @@ func start_game() -> void:
 	_game_state.card_sacrificed.connect(card_sacrificed.emit)
 	_game_state.debug_log_enabled = log_gameplay and OS.is_debug_build()
 	_game_state.begin(game_rules_data)
-	_game_state.log_event("开始新局。初始智慧 %d，力量 %d，玩家牌库 %d 张，调查牌库 %d 张。" % [
-		_game_state.wisdom, _game_state.strength, _game_state.draw_pile.size(), _game_state.investigation.draw_pile.size()
+	_game_state.log_event("开始新局。初始智慧 %d，力量 %d，玩家牌库 %d 张，行动牌库 %d 张，调查员牌库 %d 张。" % [
+		_game_state.wisdom, _game_state.strength, _game_state.draw_pile.size(),
+		_game_state.investigation.draw_pile.size(), _game_state.investigation.investigator_draw_pile.size()
 	])
 	_enter_phase(TurnManager.Phase.DRAW)
 	_resolve_automatic_phases()
