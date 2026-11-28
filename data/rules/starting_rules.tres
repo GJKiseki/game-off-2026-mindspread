@@ -7,8 +7,8 @@
 [ext_resource type="Resource" uid="uid://dl7huwm3xd64g" path="res://data/markets/slice_market_pool.tres" id="7_market"]
 [ext_resource type="Resource" uid="uid://bpmtgssweshox" path="res://data/decks/designed_investigation_deck.tres" id="8_investigation"]
 [ext_resource type="Resource" path="res://data/decks/designed_investigator_deck.tres" id="9_investigators"]
-[ext_resource type="Resource" path="res://data/cards/investigator_rally.tres" id="10_rally"]
-[ext_resource type="Resource" path="res://data/cards/reporter.tres" id="11_reporter"]
+[ext_resource type="Resource" uid="uid://dbr4xtri6acns" path="res://data/cards/investigator_rally.tres" id="10_rally"]
+[ext_resource type="Resource" uid="uid://boaax8gkv8jbm" path="res://data/cards/reporter.tres" id="11_reporter"]
 
 [resource]
 script = ExtResource("1_rules")

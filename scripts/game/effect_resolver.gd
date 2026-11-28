@@ -38,10 +38,14 @@ func resolve_effect(effect: EffectData, game_state: GameState) -> bool:
 			var before := game_state.wisdom
 			game_state.wisdom += effect.amount
 			game_state.log_resource_change("智慧", before, game_state.wisdom)
+			if game_state.wisdom > before:
+				game_state.player_resource_gained.emit(effect.effect_type)
 		EffectData.EffectType.GAIN_STRENGTH:
 			var before := game_state.strength
 			game_state.strength += effect.amount
 			game_state.log_resource_change("力量", before, game_state.strength)
+			if game_state.strength > before:
+				game_state.player_resource_gained.emit(effect.effect_type)
 		EffectData.EffectType.DRAW_CARDS:
 			game_state.draw_cards(effect.amount)
 		EffectData.EffectType.ADD_RITUAL_PROGRESS:

@@ -6,6 +6,7 @@ signal cards_drawn(cards: Array[PlayerCardInstance])
 signal card_sacrificed(card: PlayerCardInstance, from_discard: bool)
 signal market_card_bought(index: int, card: PlayerCardInstance)
 signal purchase_ritual_gained(card: PlayerCardInstance)
+signal player_resource_gained(resource: EffectData.EffectType)
 
 enum Result {
 	NONE,

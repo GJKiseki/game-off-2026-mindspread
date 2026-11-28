@@ -13,6 +13,7 @@ static var _tutorial_completed_this_session := false
 @export var start_with_tutorial := false
 
 enum ResourceDisplay { OVERLAY, ICON_THEN_NUMBER, NUMBER_THEN_ICON }
+enum ResourceFeedback { PULSE, FLIGHT }
 
 ## 开启后，出牌区和无限供应区有插画的小卡只显示插画，悬停仍显示完整卡面。
 @export var illustration_only_small_cards: bool = false
@@ -90,6 +91,16 @@ enum ResourceDisplay { OVERLAY, ICON_THEN_NUMBER, NUMBER_THEN_ICON }
 @export_range(0.0, 240.0, 1.0) var investigation_reveal_arc: float = 95.0
 
 @export_group("结算与行动提示")
+## 获得资源时的视觉提示。默认放大资源区的图标，也可切换为出牌时的飞行图标。
+@export var resource_feedback_mode: ResourceFeedback = ResourceFeedback.PULSE:
+	set(value):
+		resource_feedback_mode = value
+		if is_node_ready():
+			_clear_resource_pulses()
+## 资源图标短暂放大时的最大倍率，1 表示保持原大小。
+@export_range(1.0, 2.0, 0.05) var resource_pulse_scale: float = 1.35
+## 资源图标从放大到复原的完整时长，单位为秒。
+@export_range(0.10, 0.80, 0.01) var resource_pulse_duration: float = 0.28
 ## 获得智慧或力量时，图标飞向对应资源图标所用的秒数。
 @export_range(0.10, 1.20, 0.01) var resource_feedback_duration: float = 0.38
 ## 购买获得仪式进度时，图标飞向仪式进度条底部所用的秒数。
@@ -99,7 +110,7 @@ enum ResourceDisplay { OVERLAY, ICON_THEN_NUMBER, NUMBER_THEN_ICON }
 ## 飞行图标的边长，单位为布局像素。
 @export_range(16.0, 100.0, 1.0) var feedback_icon_size: float = 50.0
 ## 可购买卡牌的边框光晕颜色，透明度为 0 时隐藏。
-@export var purchase_glow_color := Color(1.0, 0.76, 0.33, 0.86)
+@export var purchase_glow_color := Color(0.36, 0.66, 1.0, 0.96)
 ## 可击败卡牌的边框光晕颜色，透明度为 0 时隐藏。
 @export var defeat_glow_color := Color(1.0, 0.43, 0.32, 0.84)
 
@@ -124,6 +135,7 @@ var _play_flights: Dictionary[PlayerCardInstance, Dictionary] = {}
 var _offer_views: Dictionary[int, PlayerCardView] = {}
 var _purchase_flights: Dictionary[Control, Tween] = {}
 var _feedback_flights: Dictionary[TextureRect, Tween] = {}
+var _resource_pulses: Dictionary[TextureRect, Tween] = {}
 var _last_purchased_card: PlayerCardInstance
 var _last_purchase_position: Vector2
 var _market_slots_seen: Array = []
@@ -171,6 +183,7 @@ func _ready() -> void:
 	game_controller.market_card_bought.connect(_on_market_card_bought)
 	game_controller.purchase_ritual_gained.connect(_on_purchase_ritual_gained)
 	game_controller.play_resources_gained.connect(_on_play_resources_gained)
+	game_controller.player_resource_gained.connect(_on_player_resource_gained)
 	draw_sound.volume_db = draw_sound_volume_db
 	play_sound.volume_db = play_sound_volume_db
 	play_all_button.pressed.connect(_on_play_all_button_pressed)
@@ -590,6 +603,8 @@ func _on_purchase_ritual_gained(card: PlayerCardInstance) -> void:
 
 
 func _on_play_resources_gained(card: PlayerCardInstance, wisdom: bool, strength: bool) -> void:
+	if resource_feedback_mode != ResourceFeedback.FLIGHT:
+		return
 	var play: Dictionary = _pending_plays.get(card, _play_flights.get(card, {}))
 	if not play.is_empty():
 		play["wisdom"] = wisdom or play.get("wisdom", false)
@@ -602,10 +617,52 @@ func _on_play_resources_gained(card: PlayerCardInstance, wisdom: bool, strength:
 
 
 func _launch_play_resource_icons(start: Vector2, wisdom: bool, strength: bool) -> void:
+	if resource_feedback_mode != ResourceFeedback.FLIGHT:
+		return
 	if wisdom:
 		_start_icon_feedback(%WisdomIcon.texture, start, %WisdomIcon, Vector2(0.5, 0.5), resource_feedback_duration)
 	if strength:
 		_start_icon_feedback(%StrengthIcon.texture, start, %StrengthIcon, Vector2(0.5, 0.5), resource_feedback_duration)
+
+
+func _on_player_resource_gained(resource: EffectData.EffectType) -> void:
+	if resource_feedback_mode != ResourceFeedback.PULSE:
+		return
+	var icon: TextureRect = %WisdomIcon if resource == EffectData.EffectType.GAIN_WISDOM else %StrengthIcon
+	# 单独缩放图标副本，让容器继续管理原图标的尺寸，数字和相邻图标无需移动。
+	var pulse := icon.get_node_or_null("Pulse") as TextureRect
+	if pulse == null:
+		pulse = TextureRect.new()
+		pulse.name = "Pulse"
+		pulse.texture = icon.texture
+		pulse.expand_mode = icon.expand_mode
+		pulse.stretch_mode = icon.stretch_mode
+		pulse.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		icon.add_child(pulse)
+		pulse.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		icon.self_modulate.a = 0.0
+	pulse.pivot_offset = icon.size * 0.5
+	if _resource_pulses.has(icon):
+		_resource_pulses[icon].kill()
+	var tween := create_tween()
+	_resource_pulses[icon] = tween
+	tween.tween_property(pulse, "scale", Vector2.ONE * resource_pulse_scale, resource_pulse_duration * 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(pulse, "scale", Vector2.ONE, resource_pulse_duration * 0.65).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_callback(_finish_resource_pulse.bind(icon))
+
+
+func _finish_resource_pulse(icon: TextureRect) -> void:
+	_resource_pulses.erase(icon)
+	var pulse := icon.get_node("Pulse")
+	icon.remove_child(pulse)
+	pulse.queue_free()
+	icon.self_modulate.a = 1.0
+
+
+func _clear_resource_pulses() -> void:
+	for icon in _resource_pulses.keys():
+		_resource_pulses[icon].kill()
+		_finish_resource_pulse(icon)
 
 
 func _start_icon_feedback(texture: Texture2D, start: Vector2, target: Control, anchor: Vector2, duration: float, arc: float = 0.0) -> void:
@@ -731,32 +788,40 @@ func _show_removed_pile() -> void:
 
 
 func _show_player_draw_pile() -> void:
-	_show_pile(game_controller.get_player_draw_pile_for_display(draw_pile_card_order), "UI_PLAYER_DRAW_PILE_TITLE", true)
+	_show_pile(game_controller.get_player_draw_pile_for_display(draw_pile_card_order), "UI_PLAYER_DRAW_PILE_TITLE", true, true)
 
 
 func _show_player_discard_pile() -> void:
-	_show_pile(game_controller.get_player_discard_pile_for_display(), "UI_PLAYER_DISCARD_PILE_TITLE", false, 1)
+	_show_pile(game_controller.get_player_discard_pile_for_display(), "UI_PLAYER_DISCARD_PILE_TITLE", true)
 
 
-func _show_pile(cards: Array[PlayerCardInstance], title_key: String, show_order_hint: bool = false, columns: int = 5) -> void:
+func _show_pile(cards: Array[PlayerCardInstance], title_key: String, player_pile: bool = false, show_order_hint: bool = false) -> void:
 	_clear_card_hover()
 	var body: VBoxContainer = %PileViewer.get_node("Body")
 	body.get_node("Title").text = title_key
 	body.get_node("Hint").visible = show_order_hint
 	body.get_node("Empty").visible = cards.is_empty()
 	var grid: GridContainer = %PileCards
-	grid.columns = columns
+	grid.columns = 6 if player_pile else 5
+	var scroll: ScrollContainer = body.get_node("Scroll")
+	var popup_size := Vector2i(780, 500)
+	scroll.custom_minimum_size.y = 0.0
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	if player_pile:
+		# 滚动区固定露出两整行和第三行的上半部分。
+		var card_height := 160.0
+		scroll.custom_minimum_size.y = 2.5 * card_height + 2 * grid.get_theme_constant("v_separation")
+		scroll.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		popup_size = Vector2i(820, 540 if show_order_hint else 505)
 	for child in grid.get_children():
 		grid.remove_child(child)
 		child.queue_free()
 	for card in cards:
 		var view := PLAYER_CARD_VIEW_SCENE.instantiate() as PlayerCardView
 		grid.add_child(view)
-		if columns == 1:
-			view.custom_minimum_size = _card_size(248.0)
 		view.setup(card, false)
-	%PileViewer.popup_centered()
-	body.get_node("Scroll").scroll_vertical = 0
+	%PileViewer.popup_centered(popup_size)
+	scroll.scroll_vertical = 0
 
 
 func _bind_pile_label(source: Control, label: Label) -> void:
@@ -874,14 +939,14 @@ func _on_defeat_investigator_requested(assistant: AssistantInstance) -> void:
 
 func _refresh_action_glows(can_act: bool) -> void:
 	for offer: PlayerCardView in _offer_views.values():
-		_set_action_glow(offer, can_act and not offer.disabled, purchase_glow_color)
+		_set_action_glow(offer, can_act and not offer.disabled, purchase_glow_color, 5)
 	for witness in %MarketInvestigator.get_children():
 		_set_action_glow(witness.card_button, can_act and not witness.card_button.disabled, defeat_glow_color)
 	for button: Button in %InvestigationPanel.get_slot_buttons():
 		_set_action_glow(button, can_act and button.visible and not button.disabled, defeat_glow_color)
 
 
-func _set_action_glow(button: Button, enabled: bool, color: Color) -> void:
+func _set_action_glow(button: Button, enabled: bool, color: Color, border_width: int = 3) -> void:
 	var glow := button.get_node_or_null("ActionGlow") as Panel
 	if glow == null:
 		if not enabled or color.a <= 0.0:
@@ -891,7 +956,7 @@ func _set_action_glow(button: Button, enabled: bool, color: Color) -> void:
 		glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var style := StyleBoxFlat.new()
 		style.draw_center = false
-		style.set_border_width_all(3)
+		style.set_border_width_all(border_width)
 		style.border_color = color
 		style.border_blend = true
 		style.set_corner_radius_all(6)
@@ -1021,6 +1086,7 @@ func _on_restart_requested() -> void:
 
 func _restart_game(tutorial: bool) -> void:
 	_close_options()
+	_clear_resource_pulses()
 	_cancel_investigation_reveal()
 	_investigation_presented_turn = 0
 	_pending_draws.clear()

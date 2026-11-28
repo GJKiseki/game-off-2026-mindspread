@@ -11,21 +11,6 @@
 [ext_resource type="FontFile" uid="uid://ctvo3mlh0f77x" path="res://assets/font/GeourceSansCHS-Medium.ttf" id="8_ylkcc"]
 [ext_resource type="Texture2D" uid="uid://dfjim5nkfqfik" path="res://assets/art/card/icon/investigation.png" id="investigation_icon"]
 
-[sub_resource type="Shader" id="PortraitMask"]
-code = "shader_type canvas_item;
-
-void fragment() {
-	float rim = 1.0 - smoothstep(0.493, 0.500, length(UV - vec2(0.5)));
-	float lower = 1.0 - smoothstep(0.803, 0.824, UV.y);
-	float tab = step(0.28, UV.x) * step(UV.x, 0.72) * step(0.733, UV.y);
-	vec4 art = texture(TEXTURE, vec2(UV.x * 0.77 + 0.115, UV.y));
-	COLOR = vec4(art.rgb, art.a * rim * lower * (1.0 - tab));
-}
-"
-
-[sub_resource type="ShaderMaterial" id="PortraitMaterial"]
-shader = SubResource("PortraitMask")
-
 [sub_resource type="FontVariation" id="FontVariation_ey6s4"]
 base_font = ExtResource("8_ylkcc")
 spacing_glyph = 12
@@ -86,15 +71,14 @@ texture = ExtResource("4_ch6j8")
 expand_mode = 1
 
 [node name="InvestigatorPortrait" type="TextureRect" parent="Design" unique_id=1904317047]
-visible = false
-material = SubResource("PortraitMaterial")
 layout_mode = 0
-offset_left = 97.0
+offset_left = 130.0
 offset_top = 168.0
-offset_right = 703.0
-offset_bottom = 772.0
+offset_right = 686.0
+offset_bottom = 722.0
 mouse_filter = 2
 expand_mode = 1
+stretch_mode = 5
 
 [node name="CostIcon" type="TextureRect" parent="Design" unique_id=934118512]
 layout_mode = 0

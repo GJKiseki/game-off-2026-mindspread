@@ -10,6 +10,7 @@ signal card_played(card: PlayerCardInstance)
 signal market_card_bought(index: int, card: PlayerCardInstance)
 signal purchase_ritual_gained(card: PlayerCardInstance)
 signal play_resources_gained(card: PlayerCardInstance, wisdom: bool, strength: bool)
+signal player_resource_gained(resource: EffectData.EffectType)
 signal tutorial_completed
 
 # 指定此场景使用的静态规则与初始牌组 Resource。
@@ -38,6 +39,7 @@ func start_game(tutorial: bool = false) -> void:
 	_game_state.card_sacrificed.connect(card_sacrificed.emit)
 	_game_state.market_card_bought.connect(market_card_bought.emit)
 	_game_state.purchase_ritual_gained.connect(purchase_ritual_gained.emit)
+	_game_state.player_resource_gained.connect(player_resource_gained.emit)
 	_game_state.debug_log_enabled = log_gameplay and OS.is_debug_build()
 	_game_state.begin(game_rules_data, _tutorial_run)
 	_game_state.log_event("开始新局。初始智慧 %d，力量 %d，玩家牌库 %d 张，行动牌库 %d 张，调查员牌库 %d 张。" % [

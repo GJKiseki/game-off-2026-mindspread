@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="AssistantData" format=3 uid="uid://cr72o7bf8wylk"]
 
+[ext_resource type="Texture2D" uid="uid://cqac04yk1fmo8" path="res://assets/art/card/player_illustration/警长.jpg" id="Art"]
 [ext_resource type="Script" uid="uid://bsd5hv6sb1r02" path="res://scripts/data/assistant_data.gd" id="Card"]
 [ext_resource type="Script" uid="uid://j3d65yo68bsc" path="res://scripts/data/effect_data.gd" id="Effect"]
 [ext_resource type="Resource" uid="uid://cceiy1lolngv" path="res://data/cards/exposed_trail.tres" id="ExposedTrail"]
-[ext_resource type="Texture2D" uid="uid://cqac04yk1fmo8" path="res://assets/art/card/player_illustration/警长.jpg" id="Art"]
 
 [sub_resource type="Resource" id="Reward"]
 script = ExtResource("Effect")

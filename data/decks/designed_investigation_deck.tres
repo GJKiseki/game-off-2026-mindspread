@@ -1,8 +1,8 @@
 [gd_resource type="Resource" script_class="InvestigationDeckData" format=3 uid="uid://bpmtgssweshox"]
 
+[ext_resource type="Resource" uid="uid://gamavjprkvtm" path="res://data/cards/curfew.tres" id="curfew"]
 [ext_resource type="Script" uid="uid://cgy5rgdpmw3kj" path="res://scripts/data/investigation_deck_data.gd" id="Deck"]
 [ext_resource type="Script" uid="uid://7rpfs5h5df75" path="res://scripts/data/investigation_deck_entry_data.gd" id="Entry"]
-[ext_resource type="Resource" uid="uid://gamavjprkvtm" path="res://data/cards/curfew.tres" id="curfew"]
 [ext_resource type="Resource" uid="uid://dbr4xtri6acns" path="res://data/cards/investigator_rally.tres" id="investigator_rally"]
 [ext_resource type="Resource" uid="uid://de5qbdu3jio1o" path="res://data/cards/on_site_investigation.tres" id="on_site_investigation"]
 [ext_resource type="Resource" uid="uid://b3o005ainra7x" path="res://data/cards/raid.tres" id="raid"]

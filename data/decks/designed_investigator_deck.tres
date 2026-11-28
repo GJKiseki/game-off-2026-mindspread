@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="InvestigationDeckData" format=3]
+[gd_resource type="Resource" script_class="InvestigationDeckData" format=3 uid="uid://nw6qn6m2w5px"]
 
+[ext_resource type="Resource" uid="uid://dqpd7q2dnyjl4" path="res://data/cards/agent_squad.tres" id="agent_squad"]
 [ext_resource type="Script" uid="uid://cgy5rgdpmw3kj" path="res://scripts/data/investigation_deck_data.gd" id="Deck"]
 [ext_resource type="Script" uid="uid://7rpfs5h5df75" path="res://scripts/data/investigation_deck_entry_data.gd" id="Entry"]
-[ext_resource type="Resource" uid="uid://dqpd7q2dnyjl4" path="res://data/cards/agent_squad.tres" id="agent_squad"]
 [ext_resource type="Resource" uid="uid://cjfqp6uh0y6lv" path="res://data/cards/patrol_officer.tres" id="patrol_officer"]
 [ext_resource type="Resource" uid="uid://scyafdip32hh" path="res://data/cards/patrol_squad.tres" id="patrol_squad"]
 [ext_resource type="Resource" uid="uid://cr72o7bf8wylk" path="res://data/cards/police_chief.tres" id="police_chief"]
