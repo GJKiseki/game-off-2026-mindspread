@@ -64,7 +64,7 @@ CARD_TEST_NAME,Test Card,测试卡
 CARD_TEST_DESC,"Placeholder for testing drawing, playing, discarding, and reshuffling cards.",用于演练抽牌、打出、弃牌与洗牌的临时占位卡。
 CARD_DEVOTEE_NAME,Devotee,虔诚教徒
 CARD_DEVOTEE_DESC,Gain 1 Wisdom.,获得1点智慧。
-CARD_GHOUL_NAME,Chuchu,丘丘人
+CARD_GHOUL_NAME,Tcho-Tcho,丘丘人
 CARD_GHOUL_DESC,Gain 1 Strength.,获得1点力量。
 
 UI_ACTION_CARD,Action Card,行动卡
@@ -131,8 +131,8 @@ UI_MARKET_SOURCE_SEPARATOR," / ",、
 CARD_FORBIDDEN_TOME_NAME,Consult the Forbidden Tome,翻阅禁卷
 CARD_FOLLOW_CLUES_NAME,Follow the Clues,追查线索
 UI_SWITCH_LANGUAGE,简体中文,English
-UI_INVESTIGATION_PROGRESS,Investigation Progress,调查进度
-UI_RITUAL_PROGRESS,Ritual Progress,仪式进度
+UI_INVESTIGATION_PROGRESS,Investigation,调查进度
+UI_RITUAL_PROGRESS,Ritual,仪式进度
 UI_MARKET_SUPPLY,Market (%d remaining),市场（剩余供应：%d）
 UI_ACTION_REVEAL,This Turn's Action Card,本回合行动卡
 UI_TUTORIAL_CONFIRM,Confirm,确认
@@ -260,13 +260,13 @@ CARD_PATROL_OFFICER_DESCRIPTION,The card in the center market slot costs 1 more 
 CARD_REPORTER_NAME,Reporter,记者
 CARD_REPORTER_DESCRIPTION,Investigate: +2 Investigation progress.,调查：+2调查进度
 CARD_PROFESSOR_NAME,Professor,教授
-CARD_PROFESSOR_DESCRIPTION,"Investigate: +2 Investigation progress, The player discards 1 Knowledge card.",调查：+1调查进度，玩家丢弃1张知识。
+CARD_PROFESSOR_DESCRIPTION,"Investigate: +1 Investigation progress, The player discards 1 Knowledge card from play.",调查：+1调查进度，玩家从场上丢弃1张知识。
 CARD_PATROL_SQUAD_NAME,Patrol Squad,巡逻小队
 CARD_PATROL_SQUAD_DESCRIPTION,Cards in adjacent market slots cost 1 more Wisdom.,相邻的卡牌获得费用+1
 CARD_AGENT_SQUAD_NAME,Agent Squad,特工小队
-CARD_AGENT_SQUAD_DESCRIPTION,Investigate: Put 1 Exposed Trail into the player's discard pile.,调查：将1张“暴露行踪”加入到玩家的弃牌区中
+CARD_AGENT_SQUAD_DESCRIPTION,Investigate: Put 1 Exposed Trail into the player's discard pile.,调查：将1张“暴露行踪”加入到玩家的弃牌堆中
 CARD_POLICE_CHIEF_NAME,Police Chief,警长
-CARD_POLICE_CHIEF_DESCRIPTION,Investigate: +1 Investigation progress. Put 1 Exposed Trail into the player's deck.,调查：+1调查进度。将1张“暴露行踪”加入到玩家的卡组中。
+CARD_POLICE_CHIEF_DESCRIPTION,Investigate: +1 Investigation progress. Put 1 Exposed Trail into the player's draw pile.,调查：+1调查进度。将1张“暴露行踪”加入到玩家的抽牌堆中。
 CARD_ON_SITE_INVESTIGATION_NAME,On-Site Investigation,现场调查
 CARD_ON_SITE_INVESTIGATION_DESCRIPTION,+1 Investigation progress. +1 Investigation progress for each investigator in play.,+1调查进度。场上每有1张调查员，+1调查进度
 CARD_TRACK_ANOMALY_NAME,Track the Anomaly,追踪异变
