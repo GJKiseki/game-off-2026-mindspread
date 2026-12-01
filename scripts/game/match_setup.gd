@@ -16,6 +16,8 @@ func _ready() -> void:
 	get_node("/root/UIClickAudio").bind_menu_buttons(self)
 	%Back.pressed.connect(cancelled.emit)
 	%Confirm.pressed.connect(_confirm)
+	get_viewport().size_changed.connect(_layout_viewport)
+	$Panel.minimum_size_changed.connect(_layout_viewport)
 
 
 func open(goal: int = 40, investigation_offset: int = 0) -> void:
@@ -23,8 +25,20 @@ func open(goal: int = 40, investigation_offset: int = 0) -> void:
 	var difficulty_button: Button = _difficulty_buttons.get(investigation_offset, _difficulty_buttons[0])
 	goal_button.button_pressed = true
 	difficulty_button.button_pressed = true
+	_layout_viewport()
 	show()
 	goal_button.grab_focus()
+
+
+func _layout_viewport() -> void:
+	# Web 导出时，隐藏实例的 Control 尺寸可能为零。以游戏视口为基准排版。
+	var viewport_rect := get_viewport_rect()
+	global_position = viewport_rect.position
+	size = viewport_rect.size
+	$Shade.size = size
+	var panel: PanelContainer = $Panel
+	panel.size = panel.get_combined_minimum_size()
+	panel.position = ((size - panel.size) * 0.5).round()
 
 
 func _add_choices(row: HBoxContainer, labels: Dictionary, buttons: Dictionary[int, Button]) -> void:

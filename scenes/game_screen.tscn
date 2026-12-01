@@ -8,33 +8,23 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/card_selection_panel.tscn" id="6_selection"]
 [ext_resource type="Script" uid="uid://cfcahkraar7ep" path="res://scripts/game/card_row_scroll.gd" id="card_row_scroll"]
 [ext_resource type="AudioStream" uid="uid://cwm8ngsd6jf7c" path="res://assets/sfx/card_draw.wav" id="draw_sound"]
-[ext_resource type="AudioStream" path="res://assets/sfx/gain_ritual1.wav" id="ritual_gain_1"]
-[ext_resource type="AudioStream" path="res://assets/sfx/gain_invest.wav" id="investigation_gain"]
-[ext_resource type="AudioStream" path="res://assets/sfx/kill1.wav" id="investigator_defeat_1"]
-[ext_resource type="AudioStream" path="res://assets/sfx/kill2.ogg" id="investigator_defeat_2"]
-[ext_resource type="AudioStream" path="res://assets/sfx/gain_ritual2.wav" id="ritual_gain_2"]
 [ext_resource type="Script" uid="uid://bo6ny05ebwl7d" path="res://scripts/game/hand_fan.gd" id="hand_fan"]
 [ext_resource type="Texture2D" uid="uid://dfjim5nkfqfik" path="res://assets/art/card/icon/investigation.png" id="investigation"]
 [ext_resource type="Texture2D" uid="uid://4vn4hqvq7jch" path="res://assets/art/card/background/investigator_card_back.png" id="investigation_back"]
 [ext_resource type="PackedScene" uid="uid://cfnfooar2ymxa" path="res://scenes/ui/art_card_face.tscn" id="investigation_face"]
+[ext_resource type="AudioStream" uid="uid://bejmwiu1g4dh8" path="res://assets/sfx/gain_invest.wav" id="investigation_gain"]
+[ext_resource type="AudioStream" uid="uid://dce4hkfrrhh7j" path="res://assets/sfx/kill1.wav" id="investigator_defeat_1"]
+[ext_resource type="AudioStream" uid="uid://ba6d83b3j2h20" path="res://assets/sfx/kill2.ogg" id="investigator_defeat_2"]
 [ext_resource type="PackedScene" path="res://scenes/ui/language_button.tscn" id="language"]
-[ext_resource type="Theme" path="res://scenes/ui/board_menu_theme.tres" id="menu_theme"]
 [ext_resource type="PackedScene" path="res://scenes/ui/match_setup.tscn" id="match_setup"]
+[ext_resource type="Theme" uid="uid://dbycxgdsboff8" path="res://scenes/ui/board_menu_theme.tres" id="menu_theme"]
 [ext_resource type="Texture2D" uid="uid://cswpaknforhn3" path="res://assets/art/card/background/player_card_back.png" id="player_back"]
 [ext_resource type="AudioStream" uid="uid://bxfowopyly8t4" path="res://assets/sfx/card_play.wav" id="play_sound"]
 [ext_resource type="Texture2D" uid="uid://06s2gmlucsmm" path="res://assets/art/card/icon/ritual.png" id="ritual"]
+[ext_resource type="AudioStream" uid="uid://c848powjq1s5v" path="res://assets/sfx/gain_ritual1.wav" id="ritual_gain_1"]
+[ext_resource type="AudioStream" uid="uid://cqau2a3kfhbhl" path="res://assets/sfx/gain_ritual2.wav" id="ritual_gain_2"]
 [ext_resource type="Texture2D" uid="uid://dfl5arnev7g42" path="res://assets/art/card/icon/strength.png" id="strength"]
 [ext_resource type="Texture2D" uid="uid://dawpcqhdw0lsn" path="res://assets/art/card/icon/wisdom.png" id="wisdom"]
-
-[sub_resource type="AudioStreamRandomizer" id="RitualGainVariants"]
-streams_count = 2
-stream_0/stream = ExtResource("ritual_gain_1")
-stream_1/stream = ExtResource("ritual_gain_2")
-
-[sub_resource type="AudioStreamRandomizer" id="InvestigatorDefeatVariants"]
-streams_count = 2
-stream_0/stream = ExtResource("investigator_defeat_1")
-stream_1/stream = ExtResource("investigator_defeat_2")
 
 [sub_resource type="StyleBoxFlat" id="Zone"]
 bg_color = Color(0.16, 0.15, 0.15, 1)
@@ -84,6 +74,16 @@ corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxEmpty" id="InvestigationCardButton"]
+
+[sub_resource type="AudioStreamRandomizer" id="RitualGainVariants"]
+streams_count = 2
+stream_0/stream = ExtResource("ritual_gain_1")
+stream_1/stream = ExtResource("ritual_gain_2")
+
+[sub_resource type="AudioStreamRandomizer" id="InvestigatorDefeatVariants"]
+streams_count = 2
+stream_0/stream = ExtResource("investigator_defeat_1")
+stream_1/stream = ExtResource("investigator_defeat_2")
 
 [sub_resource type="StyleBoxFlat" id="HoverBackdrop"]
 bg_color = Color(0.115, 0.1, 0.12, 1)
@@ -148,15 +148,13 @@ layout_mode = 2
 [node name="MarketBackdrop" type="Panel" parent="MarginContainer/GameLayout" unique_id=1826631786]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 15
+anchors_preset = 10
 anchor_right = 1.0
-anchor_bottom = 1.0
 offset_left = 174.0
 offset_top = 302.0
 offset_right = -268.0
-offset_bottom = -423.0
+offset_bottom = 625.0
 grow_horizontal = 2
-grow_vertical = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("Zone")
 
@@ -993,15 +991,13 @@ horizontal_alignment = 1
 
 [node name="MarketSection" type="Control" parent="MarginContainer/GameLayout" unique_id=1309373930]
 layout_mode = 1
-anchors_preset = 15
+anchors_preset = 10
 anchor_right = 1.0
-anchor_bottom = 1.0
 offset_left = 186.0
 offset_top = 302.0
 offset_right = -256.0
-offset_bottom = -423.0
+offset_bottom = 625.0
 grow_horizontal = 2
-grow_vertical = 2
 
 [node name="MarketScroll" type="ScrollContainer" parent="MarginContainer/GameLayout/MarketSection" unique_id=1965968887]
 layout_mode = 1
@@ -1181,18 +1177,17 @@ unique_name_in_owner = true
 stream = ExtResource("play_sound")
 max_polyphony = 4
 
-[node name="RitualGainSound" type="AudioStreamPlayer" parent="."]
+[node name="RitualGainSound" type="AudioStreamPlayer" parent="." unique_id=1719238176]
 unique_name_in_owner = true
 stream = SubResource("RitualGainVariants")
 volume_db = -12.0
-max_polyphony = 1
 
-[node name="InvestigationGainSound" type="AudioStreamPlayer" parent="."]
+[node name="InvestigationGainSound" type="AudioStreamPlayer" parent="." unique_id=2119142667]
 unique_name_in_owner = true
 stream = ExtResource("investigation_gain")
 volume_db = -12.0
 
-[node name="InvestigatorDefeatSound" type="AudioStreamPlayer" parent="."]
+[node name="InvestigatorDefeatSound" type="AudioStreamPlayer" parent="." unique_id=1343490291]
 unique_name_in_owner = true
 stream = SubResource("InvestigatorDefeatVariants")
 volume_db = -12.0
@@ -1429,8 +1424,9 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme = ExtResource("menu_theme")
 
-[node name="MatchSetup" parent="OptionsCanvas/OptionsMenu" instance=ExtResource("match_setup")]
+[node name="MatchSetup" parent="OptionsCanvas/OptionsMenu" unique_id=1614238027 instance=ExtResource("match_setup")]
 unique_name_in_owner = true
+anchors_preset = 0
 
 [node name="ResultLayer" type="CanvasLayer" parent="." unique_id=479203215]
 layer = 10

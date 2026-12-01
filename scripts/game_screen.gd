@@ -67,6 +67,12 @@ enum ResourceFeedback { PULSE, FLIGHT }
 @export_range(0.08, 0.60, 0.01) var play_flight_duration: float = 0.20
 ## 卡牌落位音效的增益（分贝），数值越低越轻。
 @export_range(-40.0, 0.0, 1.0) var play_sound_volume_db: float = -14.0
+## 成功击败调查员或目击者时的音量（dB），数值越低越轻。
+@export_range(-40.0, 0.0, 1.0) var investigator_defeat_sound_volume_db: float = -12.0:
+	set(value):
+		investigator_defeat_sound_volume_db = value
+		if is_node_ready():
+			%InvestigatorDefeatSound.volume_db = value
 
 @export_group("购牌动画")
 ## 购入卡牌从市场飞到弃牌堆所用的秒数，数值越小越快。
@@ -192,6 +198,7 @@ var _options_confirmation_action: Callable
 
 var _match_goal := 0
 var _match_investigation_offset := 0
+var _match_setup_source: Button
 
 
 func configure_match(goal: int, investigation_offset: int) -> void:
@@ -219,6 +226,7 @@ func _ready() -> void:
 	game_controller.investigator_cards_added.connect(_on_investigator_cards_added)
 	draw_sound.volume_db = draw_sound_volume_db
 	play_sound.volume_db = play_sound_volume_db
+	%InvestigatorDefeatSound.volume_db = investigator_defeat_sound_volume_db
 	play_all_button.pressed.connect(_on_play_all_button_pressed)
 	advance_button.pressed.connect(_on_advance_button_pressed)
 	# 回合结束确认也借用此菜单，按弹窗来源决定是否播放点击音效。
@@ -975,6 +983,7 @@ func _close_options() -> void:
 		return
 	_reset_options_confirmation()
 	%MatchSetup.hide()
+	_match_setup_source = null
 	%OptionsMenu.hide()
 	get_tree().paused = false
 	if %TutorialPrompt.visible:
@@ -990,7 +999,10 @@ func _request_tutorial_confirmation() -> void:
 
 
 func _switch_tutorial(entering: bool) -> void:
-	_restart_game(entering)
+	if entering:
+		_restart_game(true)
+	else:
+		_open_match_setup(%ToggleTutorialButton, _match_goal, _match_investigation_offset)
 
 
 func _show_options_confirmation(key: String, source: Button, action: Callable) -> void:
@@ -1185,15 +1197,22 @@ func _on_options_restart_pressed() -> void:
 	if snapshot["tutorial_run"]:
 		_restart_game(true)
 		return
-	%OptionsList.hide()
 	var goal: int = snapshot["ritual_victory_target"]
-	%MatchSetup.open(goal, snapshot["investigation_limit"] - goal)
+	_open_match_setup(%OptionsRestartButton, goal, snapshot["investigation_limit"] - goal)
+
+
+func _open_match_setup(source: Button, goal: int, investigation_offset: int) -> void:
+	_reset_options_confirmation()
+	%OptionsList.hide()
+	_match_setup_source = source
+	%MatchSetup.open(goal, investigation_offset)
 
 
 func _cancel_match_setup() -> void:
 	%MatchSetup.hide()
 	%OptionsList.show()
-	%OptionsRestartButton.grab_focus()
+	_match_setup_source.grab_focus()
+	_match_setup_source = null
 
 
 func _restart_configured_match(goal: int, investigation_offset: int) -> void:
