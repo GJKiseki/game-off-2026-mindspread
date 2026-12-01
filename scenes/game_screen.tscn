@@ -18,6 +18,7 @@
 [ext_resource type="Texture2D" uid="uid://06s2gmlucsmm" path="res://assets/art/card/icon/ritual.png" id="ritual"]
 [ext_resource type="Texture2D" uid="uid://dfl5arnev7g42" path="res://assets/art/card/icon/strength.png" id="strength"]
 [ext_resource type="Texture2D" uid="uid://dawpcqhdw0lsn" path="res://assets/art/card/icon/wisdom.png" id="wisdom"]
+[ext_resource type="Theme" path="res://scenes/ui/board_menu_theme.tres" id="menu_theme"]
 
 [sub_resource type="StyleBoxFlat" id="Zone"]
 bg_color = Color(0.16, 0.15, 0.15, 1)
@@ -67,61 +68,6 @@ corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxEmpty" id="InvestigationCardButton"]
-
-[sub_resource type="StyleBoxFlat" id="EndTurnButton"]
-bg_color = Color(0.27, 0.21, 0.17, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.55, 0.43, 0.3, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="EndTurnPressed"]
-bg_color = Color(0.22, 0.17, 0.14, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.55, 0.43, 0.3, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="EndTurnHover"]
-bg_color = Color(0.38, 0.29, 0.21, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.55, 0.43, 0.3, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="RemovedPilePopup"]
-content_margin_left = 18.0
-content_margin_top = 14.0
-content_margin_right = 18.0
-content_margin_bottom = 14.0
-bg_color = Color(0.115, 0.1, 0.12, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.53, 0.43, 0.31, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="Theme" id="RemovedPileViewerTheme"]
-PopupPanel/styles/panel = SubResource("RemovedPilePopup")
 
 [sub_resource type="StyleBoxFlat" id="HoverBackdrop"]
 bg_color = Color(0.115, 0.1, 0.12, 1)
@@ -1124,9 +1070,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(200, 48)
 layout_mode = 2
 size_flags_horizontal = 8
-theme_override_styles/normal = SubResource("EndTurnButton")
-theme_override_styles/pressed = SubResource("EndTurnPressed")
-theme_override_styles/hover = SubResource("EndTurnHover")
+theme = ExtResource("menu_theme")
 disabled = true
 
 [node name="AdvanceButton" type="Button" parent="MarginContainer/GameLayout/Footer" unique_id=267027321]
@@ -1134,14 +1078,12 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(200, 55)
 layout_mode = 2
 size_flags_horizontal = 8
-theme_override_styles/normal = SubResource("EndTurnButton")
-theme_override_styles/pressed = SubResource("EndTurnPressed")
-theme_override_styles/hover = SubResource("EndTurnHover")
+theme = ExtResource("menu_theme")
 
 [node name="PileViewer" type="PopupPanel" parent="." unique_id=1027565192]
 unique_name_in_owner = true
 size = Vector2i(780, 500)
-theme = SubResource("RemovedPileViewerTheme")
+theme = ExtResource("menu_theme")
 
 [node name="Layout" type="Control" parent="PileViewer" unique_id=1309077268]
 layout_mode = 3
@@ -1196,6 +1138,7 @@ size_flags_horizontal = 4
 columns = 5
 
 [node name="Close" type="Button" parent="PileViewer/Layout/Body" unique_id=312906208]
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 text = "UI_REMOVED_DECK_CLOSE"
 
@@ -1233,6 +1176,7 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="HoverCanvas" type="CanvasLayer" parent="." unique_id=1765221251]
+unique_name_in_owner = true
 layer = 8
 
 [node name="HoverLayer" type="Control" parent="HoverCanvas" unique_id=1378700273]
@@ -1310,7 +1254,7 @@ mouse_filter = 2
 [node name="Panel" type="PanelContainer" parent="TutorialCanvas/TutorialPrompt/Center" unique_id=64425543]
 custom_minimum_size = Vector2(820, 0)
 layout_mode = 2
-theme_override_styles/panel = SubResource("RemovedPilePopup")
+theme = ExtResource("menu_theme")
 
 [node name="Content" type="VBoxContainer" parent="TutorialCanvas/TutorialPrompt/Center/Panel" unique_id=1594293767]
 layout_mode = 2
@@ -1328,9 +1272,7 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(150, 48)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_styles/normal = SubResource("EndTurnButton")
-theme_override_styles/pressed = SubResource("EndTurnPressed")
-theme_override_styles/hover = SubResource("EndTurnHover")
+theme = ExtResource("menu_theme")
 
 [node name="OptionsCanvas" type="CanvasLayer" parent="." unique_id=1335034538]
 process_mode = 3
@@ -1349,9 +1291,7 @@ offset_right = -20.0
 offset_bottom = -17.0
 grow_horizontal = 0
 grow_vertical = 0
-theme_override_styles/normal = SubResource("EndTurnButton")
-theme_override_styles/pressed = SubResource("EndTurnPressed")
-theme_override_styles/hover = SubResource("EndTurnHover")
+theme = ExtResource("menu_theme")
 
 [node name="OptionsMenu" type="ColorRect" parent="OptionsCanvas" unique_id=340443073]
 unique_name_in_owner = true
@@ -1374,7 +1314,7 @@ mouse_filter = 2
 [node name="Panel" type="PanelContainer" parent="OptionsCanvas/OptionsMenu/OptionsList" unique_id=2101673505]
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
-theme_override_styles/panel = SubResource("RemovedPilePopup")
+theme = ExtResource("menu_theme")
 
 [node name="Buttons" type="VBoxContainer" parent="OptionsCanvas/OptionsMenu/OptionsList/Panel" unique_id=199524555]
 layout_mode = 2
@@ -1384,40 +1324,30 @@ theme_override_constants/separation = 12
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-theme_override_styles/normal = SubResource("EndTurnButton")
-theme_override_styles/pressed = SubResource("EndTurnPressed")
-theme_override_styles/hover = SubResource("EndTurnHover")
+theme = ExtResource("menu_theme")
 
 [node name="ToggleTutorialButton" type="Button" parent="OptionsCanvas/OptionsMenu/OptionsList/Panel/Buttons" unique_id=390219807]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-theme_override_styles/normal = SubResource("EndTurnButton")
-theme_override_styles/pressed = SubResource("EndTurnPressed")
-theme_override_styles/hover = SubResource("EndTurnHover")
+theme = ExtResource("menu_theme")
 
 [node name="OptionsLanguageButton" parent="OptionsCanvas/OptionsMenu/OptionsList/Panel/Buttons" unique_id=614377318 instance=ExtResource("language")]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-theme_override_styles/normal = SubResource("EndTurnButton")
-theme_override_styles/pressed = SubResource("EndTurnPressed")
-theme_override_styles/hover = SubResource("EndTurnHover")
+theme = ExtResource("menu_theme")
 
 [node name="OptionsRestartButton" type="Button" parent="OptionsCanvas/OptionsMenu/OptionsList/Panel/Buttons" unique_id=205477323]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-theme_override_styles/normal = SubResource("EndTurnButton")
-theme_override_styles/pressed = SubResource("EndTurnPressed")
-theme_override_styles/hover = SubResource("EndTurnHover")
+theme = ExtResource("menu_theme")
 
 [node name="BackToMenuButton" type="Button" parent="OptionsCanvas/OptionsMenu/OptionsList/Panel/Buttons" unique_id=622624466]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-theme_override_styles/normal = SubResource("EndTurnButton")
-theme_override_styles/pressed = SubResource("EndTurnPressed")
-theme_override_styles/hover = SubResource("EndTurnHover")
+theme = ExtResource("menu_theme")
 
 [node name="OptionsConfirmation" type="CenterContainer" parent="OptionsCanvas/OptionsMenu" unique_id=1614762655]
 unique_name_in_owner = true
@@ -1433,7 +1363,7 @@ mouse_filter = 2
 [node name="Panel" type="PanelContainer" parent="OptionsCanvas/OptionsMenu/OptionsConfirmation" unique_id=1395782766]
 custom_minimum_size = Vector2(420, 0)
 layout_mode = 2
-theme_override_styles/panel = SubResource("RemovedPilePopup")
+theme = ExtResource("menu_theme")
 
 [node name="Content" type="VBoxContainer" parent="OptionsCanvas/OptionsMenu/OptionsConfirmation/Panel" unique_id=2069091665]
 layout_mode = 2
@@ -1455,18 +1385,14 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/normal = SubResource("EndTurnButton")
-theme_override_styles/pressed = SubResource("EndTurnPressed")
-theme_override_styles/hover = SubResource("EndTurnHover")
+theme = ExtResource("menu_theme")
 
 [node name="OptionsReturnButton" type="Button" parent="OptionsCanvas/OptionsMenu/OptionsConfirmation/Panel/Content/Actions" unique_id=1105717165]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/normal = SubResource("EndTurnButton")
-theme_override_styles/pressed = SubResource("EndTurnPressed")
-theme_override_styles/hover = SubResource("EndTurnHover")
+theme = ExtResource("menu_theme")
 
 [node name="ResultLayer" type="CanvasLayer" parent="." unique_id=479203215]
 layer = 10

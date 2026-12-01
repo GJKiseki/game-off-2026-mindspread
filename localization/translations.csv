@@ -263,7 +263,7 @@ CARD_TRACK_ANOMALY_DESCRIPTION,"+2 Investigation progress. If Ritual progress ex
 CARD_RAID_NAME,Raid,突袭
 CARD_RAID_DESCRIPTION,Discard 1 card for each investigator in play.,场上每有1张调查员，弃1张牌。
 CARD_INVESTIGATOR_RALLY_NAME,Investigator Rally,调查员集结
-CARD_INVESTIGATOR_RALLY_DESCRIPTION,"Put 1 investigator into play. If all investigator slots are full, +5 Investigation progress instead.",将1张调查员放入场中。如果场上调查员已满，则改为+5调查进度。
+CARD_INVESTIGATOR_RALLY_DESCRIPTION,"Put 1 investigator into play. If all investigator slots are full, +2 Investigation progress instead.",将1张调查员放入场中。如果场上调查员已满，则改为+2调查进度。
 CARD_CURFEW_NAME,Curfew,宵禁
 CARD_CURFEW_DESCRIPTION,All market cards cost 1 more Wisdom this turn.,本回合内，所有卡牌的获得费用+1。
 CARD_EXPOSED_TRAIL_NAME,Exposed Trail,暴露行踪

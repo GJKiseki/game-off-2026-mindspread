@@ -7,7 +7,7 @@
 script = ExtResource("Effect")
 effect_type = 21
 amount = 1
-full_slots_investigation_progress = 5
+full_slots_investigation_progress = 2
 
 [resource]
 script = ExtResource("Card")

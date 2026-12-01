@@ -1,8 +1,7 @@
 [gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/card_selection_panel.gd" id="1"]
-
-[ext_resource type="PackedScene" path="res://scenes/ui/language_button.tscn" id="language"]
+[ext_resource type="Theme" path="res://scenes/ui/board_menu_theme.tres" id="menu_theme"]
 
 [node name="CardSelectionPanel" type="Control"]
 visible = false
@@ -10,6 +9,7 @@ layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+theme = ExtResource("menu_theme")
 script = ExtResource("1")
 
 [node name="Shade" type="ColorRect" parent="."]
@@ -17,7 +17,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0, 0, 0, 0.78)
+color = Color(0, 0, 0, 0.6)
 
 [node name="Center" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -26,7 +26,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 
 [node name="Panel" type="PanelContainer" parent="Center"]
-custom_minimum_size = Vector2(780, 0)
+custom_minimum_size = Vector2(820, 0)
 layout_mode = 2
 
 [node name="Margin" type="MarginContainer" parent="Center/Panel"]
@@ -48,17 +48,15 @@ autowrap_mode = 2
 
 [node name="CandidateScroll" type="ScrollContainer" parent="Center/Panel/Margin/Content"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 178)
+custom_minimum_size = Vector2(0, 408)
 layout_mode = 2
-horizontal_scroll_mode = 1
-vertical_scroll_mode = 0
+horizontal_scroll_mode = 0
 
-[node name="Candidates" type="HBoxContainer" parent="Center/Panel/Margin/Content/CandidateScroll"]
+[node name="Candidates" type="VBoxContainer" parent="Center/Panel/Margin/Content/CandidateScroll"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-alignment = 1
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 
 [node name="Count" type="Label" parent="Center/Panel/Margin/Content"]
 unique_name_in_owner = true
@@ -67,8 +65,5 @@ horizontal_alignment = 1
 
 [node name="Confirm" type="Button" parent="Center/Panel/Margin/Content"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 42)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-[node name="LanguageButton" parent="Center/Panel/Margin/Content" instance=ExtResource("language")]
-layout_mode = 2
-size_flags_horizontal = 4

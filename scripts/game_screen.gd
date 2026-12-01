@@ -45,6 +45,8 @@ enum ResourceFeedback { PULSE, FLIGHT }
 @export_range(1.0, 3.0, 0.05) var investigator_hover_zoom: float = 1.65
 ## 调查行动卡的悬停尺寸倍率，建议 1.35–1.75。
 @export_range(1.0, 3.0, 0.05) var action_hover_zoom: float = 1.6
+## 抽牌堆、弃牌堆和永久删除牌堆的悬停放大倍率，1 表示关闭放大。
+@export_range(1.0, 3.0, 0.05) var pile_hover_zoom: float = 2.0
 ## 右侧无限供应卡的静止高度（布局像素），宽度按 8:11 计算。
 @export_range(96.0, 162.0, 1.0) var neutral_card_height: float = 154.0
 
@@ -217,6 +219,9 @@ func _ready() -> void:
 	%DrawPileInspect.pressed.connect(_show_player_draw_pile)
 	%DiscardPileInspect.pressed.connect(_show_player_discard_pile)
 	%Body.get_node("Close").pressed.connect(%PileViewer.hide)
+	%PileViewer.visibility_changed.connect(_on_pile_viewer_visibility_changed)
+	var pile_scroll: ScrollContainer = %Body.get_node("Scroll")
+	pile_scroll.get_v_scroll_bar().value_changed.connect(func(_value: float): _clear_card_hover())
 	_bind_pile_label(%CultistDeck, %CultistDeck.get_node("Count"))
 	_bind_pile_label(%RemovedPile.get_node("Inspect"), %RemovedPile.get_node("Count"))
 	for pile_name in ["Draw", "Discard", "InvestigatorDraw", "InvestigatorDiscard"]:
@@ -840,7 +845,7 @@ func _show_pile(cards: Array[PlayerCardInstance], title_key: String, player_pile
 		var card_height := 160.0
 		scroll.custom_minimum_size.y = 2.5 * card_height + 2 * grid.get_theme_constant("v_separation")
 		scroll.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-		popup_size = Vector2i(820, 550 if show_order_hint else 520)
+		popup_size = Vector2i(820, 580 if show_order_hint else 550)
 	for child in grid.get_children():
 		grid.remove_child(child)
 		child.queue_free()
@@ -848,8 +853,16 @@ func _show_pile(cards: Array[PlayerCardInstance], title_key: String, player_pile
 		var view := PLAYER_CARD_VIEW_SCENE.instantiate() as PlayerCardView
 		grid.add_child(view)
 		view.setup(card, false)
+		_bind_card_hover(view, view.make_card_preview, pile_hover_zoom)
 	%PileViewer.popup_centered(popup_size)
 	scroll.scroll_vertical = 0
+
+
+func _on_pile_viewer_visibility_changed() -> void:
+	_clear_card_hover()
+	# PopupPanel 有自己的视口，悬停图层随窗口移动，避免被牌列滚动区裁切。
+	var parent: Node = %PileViewer if %PileViewer.visible else self
+	%HoverCanvas.reparent(parent, false)
 
 
 func _bind_pile_label(source: Control, label: Label) -> void:
@@ -1242,7 +1255,7 @@ func _process(_delta: float) -> void:
 
 
 func _position_card_hover() -> void:
-	var bounds := get_viewport_rect().grow(-12.0)
+	var bounds := _hover_source.get_viewport_rect().grow(-12.0)
 	var keyword_help: VBoxContainer = %HoverKeywordHelp
 	var offer := _hover_source as PlayerCardView
 	var help_on_left := offer != null and offer._card_instance.card_data.card_id in [&"PRIEST", &"GANGSTER"]
@@ -1268,13 +1281,14 @@ func _position_card_hover() -> void:
 	var left_gap := Vector2(gap, 0) if help_on_left else Vector2.ZERO
 	var right_gap := Vector2.ZERO if help_on_left else Vector2(gap, 0)
 	origin = origin.clamp(bounds.position + left_gap, bounds.end - preview_size - right_gap)
+	var to_layer: Transform2D = %HoverLayer.get_global_transform_with_canvas().affine_inverse()
 	_hover_face.size = preview_size
-	_hover_face.position = origin
+	_hover_face.position = to_layer * origin
 	%HoverBackdrop.position = _hover_face.position + Vector2(3, 3)
 	%HoverBackdrop.size = preview_size - Vector2(6, 6)
 	if keyword_help.visible:
 		var help_x := origin.x - gap if help_on_left else origin.x + preview_size.x + HOVER_KEYWORD_GAP
-		keyword_help.position = Vector2(help_x, clampf(origin.y, bounds.position.y, bounds.end.y - keyword_help.size.y))
+		keyword_help.position = to_layer * Vector2(help_x, clampf(origin.y, bounds.position.y, bounds.end.y - keyword_help.size.y))
 
 
 func _hide_card_hover(source: Control) -> void:

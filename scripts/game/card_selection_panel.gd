@@ -20,6 +20,7 @@ var _required: int = 0
 var _minimum: int = 0
 var _selected_options: Array[int] = []
 var _selected: Array[PlayerCardInstance] = []
+var _option_buttons: Array[Button] = []
 
 
 func _ready() -> void:
@@ -38,34 +39,46 @@ func refresh(request: Dictionary) -> void:
 		_request_id = request["id"]
 		_required = request["required"]
 		_minimum = request["minimum"]
-		%CandidateScroll.scroll_horizontal = 0
+		%CandidateScroll.scroll_vertical = 0
+		%CandidateScroll.custom_minimum_size.y = 408 if not request["candidates"].is_empty() else 134
 		var show_sources: bool = request["source"] == EffectData.SelectionSource.HAND_AND_DISCARD
 		var previous_source: StringName = &""
+		var grid: GridContainer
 		for card in request["candidates"]:
-			if show_sources:
-				var group := &"UI_SELECT_SOURCE_DISCARD" if request["discard_candidates"].has(card) else &"UI_SELECT_SOURCE_HAND"
-				if group != previous_source:
+			var group := &"UI_SELECT_SOURCE_DISCARD" if request["discard_candidates"].has(card) else &"UI_SELECT_SOURCE_HAND"
+			if grid == null or (show_sources and group != previous_source):
+				if show_sources:
 					var heading := Label.new()
 					heading.text = group
-					heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+					heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 					%Candidates.add_child(heading)
-					previous_source = group
+				grid = GridContainer.new()
+				grid.columns = 6
+				grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+				%Candidates.add_child(grid)
+				previous_source = group
 			var view := PLAYER_CARD_VIEW.instantiate() as PlayerCardView
-			%Candidates.add_child(view)
+			grid.add_child(view)
 			view.setup(card, true)
 			view.toggle_mode = true
 			view.toggled.connect(_on_card_toggled.bind(card, view))
-		for index in range(request["options"].size()):
-			var button := Button.new()
-			button.custom_minimum_size = Vector2(162, 116)
-			button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			button.add_theme_color_override(&"font_pressed_color", Color(1.0, 0.79, 0.48))
-			button.toggle_mode = true
-			button.toggled.connect(_on_option_toggled.bind(index, button))
-			%Candidates.add_child(button)
+		if not request["options"].is_empty():
+			var options := GridContainer.new()
+			options.columns = 4
+			options.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			%Candidates.add_child(options)
+			for index in range(request["options"].size()):
+				var button := Button.new()
+				button.custom_minimum_size = Vector2(162, 116)
+				button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				button.add_theme_color_override(&"font_pressed_color", Color(1.0, 0.79, 0.48))
+				button.toggle_mode = true
+				button.toggled.connect(_on_option_toggled.bind(index, button))
+				options.add_child(button)
+				_option_buttons.append(button)
 	for index in range(request["options"].size()):
 		var effect: EffectData = request["options"][index]
-		%Candidates.get_child(index).text = " ".join(CARD_TEXT.effect_lines(&"", [effect], tr))
+		_option_buttons[index].text = " ".join(CARD_TEXT.effect_lines(&"", [effect], tr))
 	var prompt_key: StringName = PROMPT_KEYS[request["kind"]]
 	if request["kind"] == EffectData.EffectType.SACRIFICE_HAND and _minimum == 0:
 		prompt_key = &"UI_SELECT_OPTIONAL_SACRIFICE"
@@ -76,6 +89,7 @@ func refresh(request: Dictionary) -> void:
 func _clear_cards() -> void:
 	_selected.clear()
 	_selected_options.clear()
+	_option_buttons.clear()
 	for child in %Candidates.get_children():
 		%Candidates.remove_child(child)
 		child.queue_free()
