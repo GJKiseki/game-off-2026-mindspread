@@ -115,6 +115,12 @@ enum ResourceFeedback { PULSE, FLIGHT }
 @export_range(0.10, 1.50, 0.01) var investigation_feedback_duration: float = 0.52
 ## 回合末，每个调查进度来源的图标飞行所用的秒数。
 @export_range(0.10, 1.50, 0.01) var round_end_investigation_feedback_duration: float = 0.28
+## 回合末调查结算完成后到下一回合抽牌前的停顿（秒），0 表示立即开始。
+@export_range(0.0, 3.0, 0.01) var round_transition_delay: float = 0.55:
+	set(value):
+		round_transition_delay = value
+		if is_node_ready():
+			game_controller.round_transition_delay = value
 ## 调查员加入玩家牌堆时，每张调查卡背的飞行时长（秒）。
 @export_range(0.10, 1.50, 0.01) var investigator_added_card_flight_duration: float = 0.36
 ## 飞行图标与调查卡背的尺寸上限，单位为布局像素。
@@ -184,7 +190,17 @@ var _options_confirmation_action: Callable
 @onready var _board_hover_layer: int = %HoverCanvas.layer
 @onready var game_controller: GameController = %GameController
 
+var _match_goal := 0
+var _match_investigation_offset := 0
+
+
+func configure_match(goal: int, investigation_offset: int) -> void:
+	_match_goal = goal
+	_match_investigation_offset = investigation_offset
+
+
 func _ready() -> void:
+	get_node("/root/BackgroundMusic").set_menu_mode(false)
 	set_process(false)
 	_refresh_resource_display()
 	_refresh_static_text()
@@ -205,15 +221,18 @@ func _ready() -> void:
 	play_all_button.pressed.connect(_on_play_all_button_pressed)
 	advance_button.pressed.connect(_on_advance_button_pressed)
 	# 回合结束确认也借用此菜单，按弹窗来源决定是否播放点击音效。
-	get_node("/root/UIClickAudio").bind_menu_buttons($OptionsCanvas, func() -> bool:
+	var click_audio := get_node("/root/UIClickAudio")
+	options_button.pressed.connect(click_audio.play)
+	click_audio.bind_menu_buttons(%OptionsList)
+	click_audio.bind_menu_buttons(%OptionsConfirmation, func() -> bool:
 		return _options_confirmation_source != advance_button
 	)
 	options_button.pressed.connect(_open_options)
 	%ResumeButton.pressed.connect(_close_options)
 	%ToggleTutorialButton.pressed.connect(_request_tutorial_confirmation)
-	%OptionsRestartButton.pressed.connect(_show_options_confirmation.bind(
-		"UI_CONFIRM_RESTART_GAME", %OptionsRestartButton, _on_restart_requested
-	))
+	%OptionsRestartButton.pressed.connect(_on_options_restart_pressed)
+	%MatchSetup.confirmed.connect(_restart_configured_match)
+	%MatchSetup.cancelled.connect(_cancel_match_setup)
 	%BackToMenuButton.pressed.connect(_show_options_confirmation.bind(
 		"UI_CONFIRM_BACK_TO_MENU", %BackToMenuButton, _on_back_button_pressed
 	))
@@ -248,7 +267,8 @@ func _ready() -> void:
 	played_scroll.drag_started.connect(_clear_card_hover)
 	knowledge_scroll.drag_started.connect(_clear_card_hover)
 	game_controller.animate_investigation_progress = true
-	game_controller.start_game(start_with_tutorial)
+	game_controller.round_transition_delay = round_transition_delay
+	game_controller.start_game(start_with_tutorial, _match_goal, _match_investigation_offset)
 
 
 func _notification(what: int) -> void:
@@ -953,6 +973,7 @@ func _close_options() -> void:
 	if not %OptionsMenu.visible:
 		return
 	_reset_options_confirmation()
+	%MatchSetup.hide()
 	%OptionsMenu.hide()
 	get_tree().paused = false
 	if %TutorialPrompt.visible:
@@ -1158,6 +1179,27 @@ func _on_restart_requested() -> void:
 	_restart_game(game_controller.get_snapshot().get("tutorial_run", false))
 
 
+func _on_options_restart_pressed() -> void:
+	var snapshot := game_controller.get_snapshot()
+	if snapshot["tutorial_run"]:
+		_restart_game(true)
+		return
+	%OptionsList.hide()
+	var goal: int = snapshot["ritual_victory_target"]
+	%MatchSetup.open(goal, snapshot["investigation_limit"] - goal)
+
+
+func _cancel_match_setup() -> void:
+	%MatchSetup.hide()
+	%OptionsList.show()
+	%OptionsRestartButton.grab_focus()
+
+
+func _restart_configured_match(goal: int, investigation_offset: int) -> void:
+	configure_match(goal, investigation_offset)
+	_restart_game(false)
+
+
 func _restart_game(tutorial: bool) -> void:
 	_close_options()
 	%RitualGainSound.stop()
@@ -1191,7 +1233,7 @@ func _restart_game(tutorial: bool) -> void:
 	for face in play_flight_layer.get_children():
 		face.queue_free()
 	play_sound.stop()
-	game_controller.start_game(tutorial)
+	game_controller.start_game(tutorial, _match_goal, _match_investigation_offset)
 
 
 func _on_card_selection_confirmed(request_id: int, cards: Array[PlayerCardInstance], options: Array[int]) -> void:
@@ -1209,7 +1251,13 @@ func _update_progress(bar: ProgressBar, label: Label, amount: int, target: int) 
 
 
 func _on_selection_card_added(view: PlayerCardView) -> void:
-	_bind_card_hover(view, view.make_card_preview, selection_hover_zoom)
+	_bind_card_hover(view, func() -> Control:
+		var preview := view.make_card_preview()
+		var outline := view.get_node_or_null("SelectedCardOutline") as Panel
+		if preview != null and outline != null:
+			preview.add_child(outline.duplicate())
+		return preview
+	, selection_hover_zoom)
 
 
 func _bind_card_hover(source: Control, make_preview: Callable, zoom: float, bottom_aligned: bool = false, illustration: TextureRect = null) -> void:
@@ -1308,6 +1356,9 @@ func _position_card_hover() -> void:
 	origin = origin.clamp(bounds.position + left_gap, bounds.end - preview_size - right_gap)
 	var to_layer: Transform2D = %HoverLayer.get_global_transform_with_canvas().affine_inverse()
 	_hover_face.size = preview_size
+	var selected_outline := _hover_face.get_node_or_null("SelectedCardOutline") as Panel
+	if selected_outline != null:
+		selected_outline.visible = _hover_source.get_node("SelectedCardOutline").visible
 	_hover_face.position = to_layer * origin
 	%HoverBackdrop.position = _hover_face.position + Vector2(3, 3)
 	%HoverBackdrop.size = preview_size - Vector2(6, 6)

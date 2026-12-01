@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" uid="uid://cfnfooar2ymxa" path="res://scenes/ui/art_card_face.tscn" id="investigation_face"]
 [ext_resource type="PackedScene" path="res://scenes/ui/language_button.tscn" id="language"]
 [ext_resource type="Theme" path="res://scenes/ui/board_menu_theme.tres" id="menu_theme"]
+[ext_resource type="PackedScene" path="res://scenes/ui/match_setup.tscn" id="match_setup"]
 [ext_resource type="Texture2D" uid="uid://cswpaknforhn3" path="res://assets/art/card/background/player_card_back.png" id="player_back"]
 [ext_resource type="AudioStream" uid="uid://bxfowopyly8t4" path="res://assets/sfx/card_play.wav" id="play_sound"]
 [ext_resource type="Texture2D" uid="uid://06s2gmlucsmm" path="res://assets/art/card/icon/ritual.png" id="ritual"]
@@ -1415,6 +1416,9 @@ custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
 theme = ExtResource("menu_theme")
+
+[node name="MatchSetup" parent="OptionsCanvas/OptionsMenu" instance=ExtResource("match_setup")]
+unique_name_in_owner = true
 
 [node name="ResultLayer" type="CanvasLayer" parent="." unique_id=479203215]
 layer = 10

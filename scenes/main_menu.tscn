@@ -1,7 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_script"]
 [ext_resource type="Theme" path="res://scenes/ui/board_menu_theme.tres" id="menu_theme"]
+[ext_resource type="PackedScene" path="res://scenes/ui/match_setup.tscn" id="match_setup"]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/language_button.tscn" id="language"]
 
@@ -66,7 +67,57 @@ layout_mode = 2
 custom_minimum_size = Vector2(260, 56)
 layout_mode = 2
 
+[node name="CreditsButton" type="Button" parent="MarginContainer/CenterContainer/MenuPanel/MenuContent"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(260, 56)
+layout_mode = 2
+text = "UI_CREDITS"
+
 [node name="QuitButton" type="Button" parent="MarginContainer/CenterContainer/MenuPanel/MenuContent"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(260, 56)
 layout_mode = 2
+
+[node name="MatchSetup" parent="." instance=ExtResource("match_setup")]
+
+[node name="Credits" type="CenterContainer" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Credits"]
+custom_minimum_size = Vector2(850, 0)
+layout_mode = 2
+
+[node name="Content" type="VBoxContainer" parent="Credits/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="Credits/Panel/Content"]
+layout_mode = 2
+text = "UI_CREDITS"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 28
+
+[node name="Scroll" type="ScrollContainer" parent="Credits/Panel/Content"]
+custom_minimum_size = Vector2(0, 440)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="CreditsText" type="Label" parent="Credits/Panel/Content/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+auto_translate_mode = 2
+theme_override_font_sizes/font_size = 22
+autowrap_mode = 3
+
+[node name="CreditsBack" type="Button" parent="Credits/Panel/Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "UI_OPTIONS_RETURN"

@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://xxnjpig1ybm4"]
+
+[ext_resource type="Script" uid="uid://38ljbf3qev0a" path="res://scripts/game/background_music.gd" id="1"]
+[ext_resource type="AudioStream" uid="uid://drelwugetidaq" path="res://assets/music/Tenebrous Brothers Carnival - Prelude.mp3" id="2"]
+
+[node name="BackgroundMusic" type="AudioStreamPlayer" unique_id=316912654]
+process_mode = 3
+stream = ExtResource("2")
+script = ExtResource("1")

@@ -23,6 +23,8 @@ signal tutorial_completed
 
 # 由对局画面开启。无画面的调用者仍在同一帧内完成结算。
 var animate_investigation_progress := false
+# 由对局场景设置回合间隔。未启用间隔时立即进入下一回合。
+var round_transition_delay := 0.0
 
 var _game_state: GameState
 var _turn_manager := TurnManager.new()
@@ -32,9 +34,13 @@ var _playing_all_cards: bool = false
 var _tutorial_run := false
 var _tutorial_page: StringName = &""
 var _pending_play_effect_card: PlayerCardInstance
+var _round_transition: Tween
 
 
-func start_game(tutorial: bool = false) -> void:
+func start_game(tutorial: bool = false, goal: int = 0, investigation_offset: int = 0) -> void:
+	if _round_transition != null:
+		_round_transition.kill()
+		_round_transition = null
 	_finish_notified = false
 	_playing_all_cards = false
 	_pending_play_effect_card = null
@@ -51,7 +57,13 @@ func start_game(tutorial: bool = false) -> void:
 	_game_state.player_resource_gained.connect(player_resource_gained.emit)
 	_game_state.investigator_cards_added.connect(investigator_cards_added.emit)
 	_game_state.debug_log_enabled = log_gameplay and OS.is_debug_build()
-	_game_state.begin(game_rules_data, _tutorial_run)
+	var rules := game_rules_data
+	if not tutorial and goal > 0 and rules != null:
+		# 每局单独应用胜负阈值，保留正式规则资源及教程配置。
+		rules = rules.duplicate() as GameRulesData
+		rules.ritual_victory_target = goal
+		rules.investigation_limit = maxi(1, goal + investigation_offset)
+	_game_state.begin(rules, _tutorial_run)
 	_game_state.log_event("开始新局。初始智慧 %d，力量 %d，玩家牌库 %d 张，行动牌库 %d 张，调查员牌库 %d 张。" % [
 		_game_state.wisdom, _game_state.strength, _game_state.draw_pile.size(),
 		_game_state.investigation.draw_pile.size(), _game_state.investigation.investigator_draw_pile.size()
@@ -72,9 +84,23 @@ func advance_phase() -> bool:
 	_game_state.clear_turn_resources()
 	_game_state.record_round_end_pressure()
 	_game_state.after_selection(_game_state.investigation.resolve_round_end.bind(_effect_resolver))
-	_game_state.after_selection(_start_next_turn)
+	_game_state.after_selection(_schedule_next_turn)
 	_emit_state()
 	return true
+
+
+func _schedule_next_turn(state: GameState) -> void:
+	if round_transition_delay <= 0.0:
+		_start_next_turn(state)
+		return
+	_round_transition = create_tween()
+	_round_transition.tween_interval(round_transition_delay)
+	_round_transition.tween_callback(func() -> void:
+		_round_transition = null
+		if not state.is_finished():
+			_start_next_turn(state)
+			_emit_state()
+	)
 
 
 func _start_next_turn(state: GameState) -> void:

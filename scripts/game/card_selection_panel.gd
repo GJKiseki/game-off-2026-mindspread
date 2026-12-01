@@ -15,6 +15,7 @@ const PROMPT_KEYS := {
 	EffectData.EffectType.DESTROY_KNOWLEDGE: &"UI_SELECT_DESTROY",
 }
 const PLAYER_CARD_VIEW = preload("res://scenes/ui/player_card_view.tscn")
+const SELECTED_CARD_OUTLINE = preload("res://scenes/ui/selected_card_outline.tscn")
 
 var _request_id: int = -1
 var _required: int = 0
@@ -69,6 +70,8 @@ func refresh(request: Dictionary) -> void:
 			grid.add_child(view)
 			view.setup(card, true)
 			view.toggle_mode = true
+			if _replace_when_full:
+				view.add_child(SELECTED_CARD_OUTLINE.instantiate())
 			_candidate_views[card] = view
 			view.toggled.connect(_on_card_toggled.bind(card, view))
 			candidate_card_added.emit(view)
@@ -136,7 +139,10 @@ func _leftmost_selected_card() -> PlayerCardInstance:
 
 func _set_candidate_selected(view: PlayerCardView, selected: bool) -> void:
 	view.set_pressed_no_signal(selected)
-	view.modulate = Color(0.75, 0.9, 1.0) if selected else Color.WHITE
+	if _replace_when_full:
+		view.get_node("SelectedCardOutline").visible = selected
+	else:
+		view.modulate = Color(0.75, 0.9, 1.0) if selected else Color.WHITE
 
 
 func _on_option_toggled(pressed: bool, index: int, button: Button) -> void:

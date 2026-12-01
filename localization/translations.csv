@@ -2,6 +2,15 @@ keys,en,zh_CN
 UI_TITLE,MindSpread,禁忌构筑
 UI_SUBTITLE,You win!,一款密教主题的卡组构筑游戏
 UI_START_GAME,Start Game,开始游戏
+UI_MATCH_SETUP,Game Setup,对局设置
+UI_MATCH_GOAL,Goal,目标
+UI_MATCH_DIFFICULTY,Difficulty,难度
+UI_MATCH_GOAL_SHORT,30 (Short),30（短局）
+UI_MATCH_GOAL_NORMAL,40 (Normal),40（正常）
+UI_MATCH_GOAL_LONG,60 (Long),60（长局）
+UI_MATCH_EASY,Easy,简单
+UI_MATCH_NORMAL,Normal,正常
+UI_MATCH_HARD,Hard,困难
 UI_TUTORIAL,Tutorial,教程
 UI_GAME_PLACEHOLDER_TITLE,Investigation Begins,调查开始
 UI_GAME_PLACEHOLDER_DESC,The game board will take shape here.,游戏主菜单。
@@ -11,6 +20,8 @@ UI_RESUME_GAME,Resume Game,继续游戏
 UI_ENTER_TUTORIAL,Enter Tutorial,进入教程
 UI_EXIT_TUTORIAL,Exit Tutorial,退出教程
 UI_LEAVE_GAME,Leave Game,离开游戏
+UI_CREDITS,Credits,致谢
+UI_CREDITS_INSPIRATION,This game was inspired by games such as Ascension and Arkham Horror: The Card Game.,本游戏受《创升纪元》（Ascension）和《诡镇奇谈：卡牌版》（Arkham Horror: The Card Game）等游戏的启发。
 UI_CONFIRM_ENTER_TUTORIAL,Are you sure you want to enter the tutorial?,确定要进入教程吗？
 UI_CONFIRM_EXIT_TUTORIAL,Are you sure you want to exit the tutorial?,确定要退出教程吗？
 UI_CONFIRM_RESTART_GAME,Are you sure you want to restart the game?,确定要重新开始游戏吗？
@@ -270,5 +281,5 @@ CARD_EXPOSED_TRAIL_NAME,Exposed Trail,暴露行踪
 CARD_EXPOSED_TRAIL_DESCRIPTION,+1 Investigation progress. Sacrifice this card after playing it.,+1调查进度。打出后献祭本卡。
 CARD_EFFECT_TOPDECK_DISCARDED_CARD,Put {amount} card(s) from your discard pile on top of your deck.,将弃牌堆的{amount}张卡牌放到牌库顶。
 UI_SELECT_TOPDECK_DISCARDED_CARD,Choose %d card(s) from your discard pile to put on top of your deck.,选择%d张弃牌堆中的卡牌放到牌库顶。
-CARD_MARKET_WITNESS_DESCRIPTION,None,无
+CARD_MARKET_WITNESS_DESCRIPTION, , 
 UI_KNOWLEDGE_ZONE,Knowledge,知识区
