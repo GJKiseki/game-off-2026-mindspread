@@ -19,3 +19,8 @@
 
 # 忽略插件
 addons/
+
+# 仅保留在本地的游戏资源、项目文档和测试
+/assets/
+/Documents/
+/tests/
