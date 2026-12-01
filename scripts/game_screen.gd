@@ -47,6 +47,8 @@ enum ResourceFeedback { PULSE, FLIGHT }
 @export_range(1.0, 3.0, 0.05) var action_hover_zoom: float = 1.6
 ## 抽牌堆、弃牌堆和永久删除牌堆的悬停放大倍率，1 表示关闭放大。
 @export_range(1.0, 3.0, 0.05) var pile_hover_zoom: float = 2.0
+## 牺牲、弃牌等选牌窗口中，候选卡牌的悬停放大倍率。范围 1 至 3，1 关闭放大。
+@export_range(1.0, 3.0, 0.05) var selection_hover_zoom: float = 2.0
 ## 右侧无限供应卡的静止高度（布局像素），宽度按 8:11 计算。
 @export_range(96.0, 162.0, 1.0) var neutral_card_height: float = 154.0
 
@@ -179,6 +181,7 @@ var _options_confirmation_action: Callable
 @onready var play_all_button: Button = %PlayAllButton
 @onready var advance_button: Button = %AdvanceButton
 @onready var options_button: Button = %OptionsButton
+@onready var _board_hover_layer: int = %HoverCanvas.layer
 @onready var game_controller: GameController = %GameController
 
 func _ready() -> void:
@@ -192,6 +195,8 @@ func _ready() -> void:
 	game_controller.card_played.connect(_on_card_played)
 	game_controller.market_card_bought.connect(_on_market_card_bought)
 	game_controller.purchase_ritual_gained.connect(_on_purchase_ritual_gained)
+	game_controller.ritual_progress_gained.connect(%RitualGainSound.play)
+	game_controller.investigation_progress_gained.connect(%InvestigationGainSound.play)
 	game_controller.play_resources_gained.connect(_on_play_resources_gained)
 	game_controller.player_resource_gained.connect(_on_player_resource_gained)
 	game_controller.investigator_cards_added.connect(_on_investigator_cards_added)
@@ -199,6 +204,10 @@ func _ready() -> void:
 	play_sound.volume_db = play_sound_volume_db
 	play_all_button.pressed.connect(_on_play_all_button_pressed)
 	advance_button.pressed.connect(_on_advance_button_pressed)
+	# 回合结束确认也借用此菜单，按弹窗来源决定是否播放点击音效。
+	get_node("/root/UIClickAudio").bind_menu_buttons($OptionsCanvas, func() -> bool:
+		return _options_confirmation_source != advance_button
+	)
 	options_button.pressed.connect(_open_options)
 	%ResumeButton.pressed.connect(_close_options)
 	%ToggleTutorialButton.pressed.connect(_request_tutorial_confirmation)
@@ -214,6 +223,12 @@ func _ready() -> void:
 	%ResultPanel.restart_requested.connect(_on_restart_requested)
 	%ResultPanel.menu_requested.connect(_on_back_button_pressed)
 	%CardSelectionPanel.confirmed.connect(_on_card_selection_confirmed)
+	%CardSelectionPanel.candidate_card_added.connect(_on_selection_card_added)
+	var candidate_scroll: ScrollContainer = %CardSelectionPanel.get_node("%CandidateScroll")
+	candidate_scroll.get_v_scroll_bar().value_changed.connect(func(_value: float):
+		if is_instance_valid(_hover_source) and %CardSelectionPanel.is_ancestor_of(_hover_source):
+			_clear_card_hover()
+	)
 	%TutorialConfirm.pressed.connect(game_controller.confirm_tutorial_page)
 	%RemovedPile.get_node("Inspect").pressed.connect(_show_removed_pile)
 	%DrawPileInspect.pressed.connect(_show_player_draw_pile)
@@ -837,6 +852,8 @@ func _show_pile(cards: Array[PlayerCardInstance], title_key: String, player_pile
 	var grid: GridContainer = %PileCards
 	grid.columns = 6 if player_pile else 5
 	var scroll: ScrollContainer = body.get_node("Scroll")
+	# 空牌堆用提示占据内容区，避免为不可见的牌列预留两行半高度。
+	scroll.visible = not cards.is_empty()
 	var popup_size := Vector2i(780, 500)
 	scroll.custom_minimum_size.y = 0.0
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1143,6 +1160,8 @@ func _on_restart_requested() -> void:
 
 func _restart_game(tutorial: bool) -> void:
 	_close_options()
+	%RitualGainSound.stop()
+	%InvestigationGainSound.stop()
 	_clear_resource_pulses()
 	_cancel_investigation_reveal()
 	_investigation_presented_turn = 0
@@ -1189,6 +1208,10 @@ func _update_progress(bar: ProgressBar, label: Label, amount: int, target: int) 
 	label.text = "%d / %d" % [amount, target] if target > 0 else str(amount)
 
 
+func _on_selection_card_added(view: PlayerCardView) -> void:
+	_bind_card_hover(view, view.make_card_preview, selection_hover_zoom)
+
+
 func _bind_card_hover(source: Control, make_preview: Callable, zoom: float, bottom_aligned: bool = false, illustration: TextureRect = null) -> void:
 	source.tooltip_text = ""
 	source.mouse_entered.connect(_show_card_hover.bind(source, make_preview, zoom, bottom_aligned, illustration))
@@ -1208,6 +1231,8 @@ func _show_card_hover(source: Control, make_preview: Callable, zoom: float, bott
 	_hover_face = preview
 	_hover_zoom = zoom
 	_hover_bottom_aligned = bottom_aligned
+	if %CardSelectionPanel.is_ancestor_of(source):
+		%HoverCanvas.layer = $SelectionLayer.layer + 1
 	preview.custom_minimum_size = Vector2.ZERO
 	%HoverLayer.add_child(preview)
 	%HoverBackdrop.show()
@@ -1301,6 +1326,7 @@ func _clear_card_hover() -> void:
 		_hover_transition.kill()
 		_hover_transition = null
 	%HoverBackdrop.hide()
+	%HoverCanvas.layer = _board_hover_layer
 	%HoverKeywordHelp.hide()
 	%HoverBackdrop.modulate.a = 1.0
 	if is_instance_valid(_hover_face):

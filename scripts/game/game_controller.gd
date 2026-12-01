@@ -9,6 +9,8 @@ signal card_sacrificed(card: PlayerCardInstance, from_discard: bool)
 signal card_played(card: PlayerCardInstance)
 signal market_card_bought(index: int, card: PlayerCardInstance)
 signal purchase_ritual_gained(card: PlayerCardInstance)
+signal ritual_progress_gained
+signal investigation_progress_gained
 signal play_resources_gained(card: PlayerCardInstance, wisdom: bool, strength: bool)
 signal player_resource_gained(resource: EffectData.EffectType)
 signal investigator_cards_added(slot: int, amount: int, into_deck: bool)
@@ -44,6 +46,8 @@ func start_game(tutorial: bool = false) -> void:
 	_game_state.card_sacrificed.connect(card_sacrificed.emit)
 	_game_state.market_card_bought.connect(market_card_bought.emit)
 	_game_state.purchase_ritual_gained.connect(purchase_ritual_gained.emit)
+	_game_state.ritual_progress_gained.connect(ritual_progress_gained.emit)
+	_game_state.investigation_progress_gained.connect(investigation_progress_gained.emit)
 	_game_state.player_resource_gained.connect(player_resource_gained.emit)
 	_game_state.investigator_cards_added.connect(investigator_cards_added.emit)
 	_game_state.debug_log_enabled = log_gameplay and OS.is_debug_build()

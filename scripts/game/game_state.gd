@@ -6,6 +6,8 @@ signal cards_drawn(cards: Array[PlayerCardInstance])
 signal card_sacrificed(card: PlayerCardInstance, from_discard: bool)
 signal market_card_bought(index: int, card: PlayerCardInstance)
 signal purchase_ritual_gained(card: PlayerCardInstance)
+signal ritual_progress_gained
+signal investigation_progress_gained
 signal player_resource_gained(resource: EffectData.EffectType)
 signal investigator_cards_added(slot: int, amount: int, into_deck: bool)
 
@@ -318,8 +320,10 @@ func add_ritual_progress(amount: int) -> bool:
 	var before := ritual_progress
 	ritual_progress += amount
 	log_resource_change("仪式进度", before, ritual_progress)
-	if amount > 0 and _purchase_card_in_resolution != null:
-		purchase_ritual_gained.emit(_purchase_card_in_resolution)
+	if ritual_progress > before:
+		ritual_progress_gained.emit()
+		if _purchase_card_in_resolution != null:
+			purchase_ritual_gained.emit(_purchase_card_in_resolution)
 	if rules_data != null and rules_data.ritual_victory_target > 0 and ritual_progress >= rules_data.ritual_victory_target:
 		finish(Result.VICTORY)
 	return true
@@ -518,6 +522,8 @@ func _apply_investigation_progress(amount: int) -> void:
 	var before := investigation_progress
 	investigation_progress = maxi(investigation_progress + amount, 0)
 	log_resource_change("调查进度", before, investigation_progress)
+	if investigation_progress > before:
+		investigation_progress_gained.emit()
 	if amount != 0 and before == investigation_progress:
 		log_event("调查进度已达下限，保持 %d。" % investigation_progress)
 	if rules_data != null and rules_data.investigation_limit > 0 and investigation_progress >= rules_data.investigation_limit:

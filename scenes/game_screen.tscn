@@ -8,17 +8,25 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/card_selection_panel.tscn" id="6_selection"]
 [ext_resource type="Script" uid="uid://cfcahkraar7ep" path="res://scripts/game/card_row_scroll.gd" id="card_row_scroll"]
 [ext_resource type="AudioStream" uid="uid://cwm8ngsd6jf7c" path="res://assets/sfx/card_draw.wav" id="draw_sound"]
+[ext_resource type="AudioStream" path="res://assets/sfx/gain_ritual1.wav" id="ritual_gain_1"]
+[ext_resource type="AudioStream" path="res://assets/sfx/gain_invest.wav" id="investigation_gain"]
+[ext_resource type="AudioStream" path="res://assets/sfx/gain_ritual2.wav" id="ritual_gain_2"]
 [ext_resource type="Script" uid="uid://bo6ny05ebwl7d" path="res://scripts/game/hand_fan.gd" id="hand_fan"]
 [ext_resource type="Texture2D" uid="uid://dfjim5nkfqfik" path="res://assets/art/card/icon/investigation.png" id="investigation"]
 [ext_resource type="Texture2D" uid="uid://4vn4hqvq7jch" path="res://assets/art/card/background/investigator_card_back.png" id="investigation_back"]
 [ext_resource type="PackedScene" uid="uid://cfnfooar2ymxa" path="res://scenes/ui/art_card_face.tscn" id="investigation_face"]
 [ext_resource type="PackedScene" path="res://scenes/ui/language_button.tscn" id="language"]
+[ext_resource type="Theme" path="res://scenes/ui/board_menu_theme.tres" id="menu_theme"]
 [ext_resource type="Texture2D" uid="uid://cswpaknforhn3" path="res://assets/art/card/background/player_card_back.png" id="player_back"]
 [ext_resource type="AudioStream" uid="uid://bxfowopyly8t4" path="res://assets/sfx/card_play.wav" id="play_sound"]
 [ext_resource type="Texture2D" uid="uid://06s2gmlucsmm" path="res://assets/art/card/icon/ritual.png" id="ritual"]
 [ext_resource type="Texture2D" uid="uid://dfl5arnev7g42" path="res://assets/art/card/icon/strength.png" id="strength"]
 [ext_resource type="Texture2D" uid="uid://dawpcqhdw0lsn" path="res://assets/art/card/icon/wisdom.png" id="wisdom"]
-[ext_resource type="Theme" path="res://scenes/ui/board_menu_theme.tres" id="menu_theme"]
+
+[sub_resource type="AudioStreamRandomizer" id="RitualGainVariants"]
+streams_count = 2
+stream_0/stream = ExtResource("ritual_gain_1")
+stream_1/stream = ExtResource("ritual_gain_2")
 
 [sub_resource type="StyleBoxFlat" id="Zone"]
 bg_color = Color(0.16, 0.15, 0.15, 1)
@@ -95,6 +103,7 @@ purchase_flight_duration = 0.6
 investigation_reveal_hold = 0.8
 investigation_feedback_duration = 0.5
 round_end_investigation_feedback_duration = 0.5
+investigator_added_card_flight_duration = 0.7999999999999999
 draw_pile_card_order = Array[StringName]([&"DEVOTEE", &"GHOUL", &"PRIEST", &"GANGSTER", &"OCEAN_DRAW", &"OCEAN_FILTER", &"DEEP_ONE_FISHER", &"LIGHTHOUSE_KEEPER", &"CAPTAIN", &"OCEAN_DEEP_DRAW", &"OCEAN_ECHO_KNOWLEDGE", &"OCEAN_TIDAL_KNOWLEDGE", &"EARTH_SUPPLY", &"SURGEON", &"FLESH_GHOUL", &"NIGHTGAUNT", &"MI_GO", &"GOAT_TENTACLE", &"BRAIN_IN_JAR", &"EARTH_SACRIFICE_KNOWLEDGE", &"SKY_OMEN", &"SKY_RECALL", &"SKY_COPY", &"SKY_WISDOM", &"NECRONOMICON"])
 
 [node name="GameController" type="Node" parent="." unique_id=1359032567]
@@ -1123,8 +1132,10 @@ horizontal_alignment = 1
 [node name="Empty" type="Label" parent="PileViewer/Layout/Body" unique_id=172781783]
 visible = false
 layout_mode = 2
+size_flags_vertical = 3
 text = "UI_PLAYER_PILE_EMPTY"
 horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Scroll" type="ScrollContainer" parent="PileViewer/Layout/Body" unique_id=79515307]
 layout_mode = 2
@@ -1161,6 +1172,17 @@ mouse_filter = 2
 unique_name_in_owner = true
 stream = ExtResource("play_sound")
 max_polyphony = 4
+
+[node name="RitualGainSound" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = SubResource("RitualGainVariants")
+volume_db = -12.0
+max_polyphony = 1
+
+[node name="InvestigationGainSound" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = ExtResource("investigation_gain")
+volume_db = -12.0
 
 [node name="IconFeedbackCanvas" type="CanvasLayer" parent="." unique_id=1372573199]
 layer = 11

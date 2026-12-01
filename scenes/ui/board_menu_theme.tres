@@ -1,7 +1,19 @@
-[gd_resource type="Theme" format=3]
+[gd_resource type="Theme" format=3 uid="uid://dbycxgdsboff8"]
 
-[sub_resource type="StyleBoxFlat" id="EndTurnButton"]
-bg_color = Color(0.27, 0.21, 0.17, 1)
+[sub_resource type="StyleBoxFlat" id="MenuDisabled"]
+bg_color = Color(0.15, 0.12, 0.11, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.3, 0.24, 0.19, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="EndTurnHover"]
+bg_color = Color(0.38, 0.29, 0.21, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
@@ -24,8 +36,8 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="EndTurnHover"]
-bg_color = Color(0.38, 0.29, 0.21, 1)
+[sub_resource type="StyleBoxFlat" id="EndTurnButton"]
+bg_color = Color(0.27, 0.21, 0.17, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
@@ -52,23 +64,11 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="MenuDisabled"]
-bg_color = Color(0.15, 0.12, 0.11, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.30, 0.24, 0.19, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
 [resource]
-Button/styles/normal = SubResource("EndTurnButton")
-Button/styles/pressed = SubResource("EndTurnPressed")
+Button/styles/disabled = SubResource("MenuDisabled")
 Button/styles/hover = SubResource("EndTurnHover")
 Button/styles/hover_pressed = SubResource("EndTurnPressed")
-Button/styles/disabled = SubResource("MenuDisabled")
+Button/styles/normal = SubResource("EndTurnButton")
+Button/styles/pressed = SubResource("EndTurnPressed")
 PanelContainer/styles/panel = SubResource("RemovedPilePopup")
 PopupPanel/styles/panel = SubResource("RemovedPilePopup")

@@ -1,6 +1,7 @@
 extends Control
 
 signal confirmed(request_id: int, cards: Array[PlayerCardInstance], options: Array[int])
+signal candidate_card_added(view: PlayerCardView)
 
 const CARD_TEXT = preload("res://scripts/game/player_card_text.gd")
 const PROMPT_KEYS := {
@@ -20,6 +21,8 @@ var _required: int = 0
 var _minimum: int = 0
 var _selected_options: Array[int] = []
 var _selected: Array[PlayerCardInstance] = []
+var _candidate_views: Dictionary[PlayerCardInstance, PlayerCardView] = {}
+var _replace_when_full := false
 var _option_buttons: Array[Button] = []
 
 
@@ -39,6 +42,11 @@ func refresh(request: Dictionary) -> void:
 		_request_id = request["id"]
 		_required = request["required"]
 		_minimum = request["minimum"]
+		_replace_when_full = request["kind"] in [
+			EffectData.EffectType.SACRIFICE_HAND,
+			EffectData.EffectType.FORCE_DISCARD_HAND,
+			EffectData.EffectType.FORCE_REMOVE_FROM_DISCARD,
+		]
 		%CandidateScroll.scroll_vertical = 0
 		%CandidateScroll.custom_minimum_size.y = 408 if not request["candidates"].is_empty() else 134
 		var show_sources: bool = request["source"] == EffectData.SelectionSource.HAND_AND_DISCARD
@@ -61,7 +69,9 @@ func refresh(request: Dictionary) -> void:
 			grid.add_child(view)
 			view.setup(card, true)
 			view.toggle_mode = true
+			_candidate_views[card] = view
 			view.toggled.connect(_on_card_toggled.bind(card, view))
+			candidate_card_added.emit(view)
 		if not request["options"].is_empty():
 			var options := GridContainer.new()
 			options.columns = 4
@@ -88,6 +98,7 @@ func refresh(request: Dictionary) -> void:
 
 func _clear_cards() -> void:
 	_selected.clear()
+	_candidate_views.clear()
 	_selected_options.clear()
 	_option_buttons.clear()
 	for child in %Candidates.get_children():
@@ -97,14 +108,35 @@ func _clear_cards() -> void:
 
 func _on_card_toggled(pressed: bool, card: PlayerCardInstance, view: PlayerCardView) -> void:
 	if pressed and _selected.size() >= _required:
-		view.set_pressed_no_signal(false)
-		return
+		if not _replace_when_full or _selected.is_empty():
+			view.set_pressed_no_signal(false)
+			return
+		var replaced := _leftmost_selected_card()
+		_selected.erase(replaced)
+		_set_candidate_selected(_candidate_views[replaced], false)
 	if pressed:
 		_selected.append(card)
 	else:
 		_selected.erase(card)
-	view.modulate = Color(0.75, 0.9, 1.0) if pressed else Color.WHITE
+	_set_candidate_selected(view, pressed)
 	_update_count()
+
+
+func _leftmost_selected_card() -> PlayerCardInstance:
+	var leftmost := _selected[0]
+	var leftmost_position := _candidate_views[leftmost].get_global_rect().position
+	# 按窗口实际位置比较。同一列有多张已选牌时，优先替换上方的一张。
+	for card in _selected:
+		var position := _candidate_views[card].get_global_rect().position
+		if position.x < leftmost_position.x or (is_equal_approx(position.x, leftmost_position.x) and position.y < leftmost_position.y):
+			leftmost = card
+			leftmost_position = position
+	return leftmost
+
+
+func _set_candidate_selected(view: PlayerCardView, selected: bool) -> void:
+	view.set_pressed_no_signal(selected)
+	view.modulate = Color(0.75, 0.9, 1.0) if selected else Color.WHITE
 
 
 func _on_option_toggled(pressed: bool, index: int, button: Button) -> void:

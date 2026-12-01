@@ -1,6 +1,6 @@
 keys,en,zh_CN
-UI_TITLE,DBG Demo,DBG原型
-UI_SUBTITLE,You win!,游戏胜利！
+UI_TITLE,MindSpread,禁忌构筑
+UI_SUBTITLE,You win!,一款密教主题的卡组构筑游戏
 UI_START_GAME,Start Game,开始游戏
 UI_TUTORIAL,Tutorial,教程
 UI_GAME_PLACEHOLDER_TITLE,Investigation Begins,调查开始
@@ -75,8 +75,8 @@ MILESTONE_TEST_NAME,First Sign,初现征兆
 MILESTONE_TEST_DESC,Gain 1 Wisdom.,获得1点智慧。
 UI_RESTART_GAME,Restart Game,重新开始游戏
 UI_RESULT_COMBAT,The investigators have been defeated.,调查员已被击败。
-UI_RESULT_RITUAL,The last candle goes out. The rite is complete.,最后一支蜡烛熄灭，仪式已经完成。
-UI_RESULT_INVESTIGATION,The investigators reach your door before the rite is complete.,仪式尚未完成，调查员已找上门来。
+UI_RESULT_RITUAL,The last candle goes out. The rite is complete.,仪式已经完成，古神已降临。
+UI_RESULT_INVESTIGATION,The investigators reach your door before the rite is complete.,调查员中断了仪式的最后一步。
 UI_RESULT_TURN,Ended on turn %d,结束于第%d回合
 UI_RESULT_PROGRESS,Ritual: %d/%d | Investigation: %d/%d,仪式：%d/%d｜调查：%d/%d
 UI_PURCHASE_RECEIPT,Last purchase %s: Wisdom %d - cost %d = %d.,上次购买%s：智慧%d − 费用%d = %d。
@@ -127,7 +127,7 @@ UI_ACTION_REVEAL,Revealed Action,本回合行动卡
 UI_TUTORIAL_CONFIRM,Confirm,确认
 UI_TUTORIAL_INTRO,"High Priest, time is running out. After the recent disturbance, the police and investigators have begun to notice our cult's activities. Send us to recruit followers and study forbidden knowledge. We must complete the ritual before they uncover us!\n\nFill the Ritual track before the Investigation track fills to win.",教主，时间不多了，由于前段时间的骚动，警方和调查员已经开始注意到了我们密教的行动。现在请你指派我们召集教徒、研究知识，赶在他们调查到我们之前举行仪式吧！\n\n在调查进度被填满之前填满仪式进度即可获得胜利。
 UI_TUTORIAL_PLAY,"Click cards in your hand to play them and gain resources. Spend resources to acquire stronger cultists. Acquired cards go into your discard pile.\n\nWhen you acquire a card, you gain the Ritual progress shown in its bottom-right corner.\n\nClick End Turn to start the next turn.",点击手牌即可打出获得资源，消耗资源可以获得更强力的教徒，它们会放入你的弃牌堆。\n\n获得卡牌时你会获得卡牌右下角的仪式进度。\n\n点击回合结束可以进入下一回合。
-UI_TUTORIAL_MARKET,More powerful cultists and Knowledge cards are now available in the center of the board. Their supply is limited.\n\nInvestigation progress increases at the end of each turn.\n\nSpend Strength to defeat investigators. Try defeating the Witness to reduce Investigation progress.,在场地中央有更加强大的教徒和知识供你获取，它们的数量都是有限的。\n\n调查进度每回合结束时都会增长。\n\n力量资源可以用来击败调查员，你可以尝试击败“目击者”来减少调查进度。
+UI_TUTORIAL_MARKET,More powerful cultists and Knowledge cards are now available in the center of the board. Their supply is limited.\n\nInvestigation progress increases at the end of each turn.\n\nSpend Strength to defeat investigators. Try defeating the Witness to reduce Investigation progress.,在场地中央有更加强大的教徒和知识供你获取，它们的数量都是有限的。\n\n调查进度在每回合结束时都会增长1点。\n\n力量资源可以用来击败调查员，你可以尝试击败“目击者”来减少调查进度。
 UI_TUTORIAL_INVESTIGATORS,"At the start of each turn, the investigators reveal an action card to interfere with your plans.\n\nInvestigators in play keep disrupting your plans. Defeat them as soon as you can.",每回合开始，调查员们都会翻出一张行动卡对你进行干扰。\n\n如果调查员留在场上，他们的效果会持续干扰你，尽快解决他们。
 UI_CULTIST_DECK_COUNT,Cultist deck: %d,教徒牌库：%d 张
 UI_REMOVED_DECK_COUNT,Removed cards: %d,永久删除：%d 张

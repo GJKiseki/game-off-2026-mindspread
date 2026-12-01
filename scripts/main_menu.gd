@@ -6,6 +6,7 @@ extends Control
 
 
 func _ready() -> void:
+	get_node("/root/UIClickAudio").bind_menu_buttons(start_button.get_parent())
 	%TutorialButton.pressed.connect(_on_tutorial_button_pressed)
 	start_button.pressed.connect(_on_start_button_pressed)
 	%QuitButton.pressed.connect(get_tree().quit)
