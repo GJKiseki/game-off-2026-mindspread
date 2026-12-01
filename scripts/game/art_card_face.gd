@@ -28,6 +28,7 @@ const ICON_TEMPLATES := {
 }
 const DESIGN_SIZE := Vector2(800, 1100)
 const TITLE_FONT_OVERRIDE := &"_card_title_spacing_override"
+const CHINESE_TITLE_SIZE := &"_card_chinese_title_size"
 
 # 编辑器预览所用的卡牌定义；仅影响场景预览，游戏内由 setup 传入真实卡牌。
 @export var preview_card: PlayerCardData:
@@ -52,18 +53,52 @@ const TITLE_FONT_OVERRIDE := &"_card_title_spacing_override"
 @export_enum("zh_CN", "en") var preview_language: String = "zh_CN"
 
 @export_group("标题字间距")
-## 玩家卡牌标题的额外字间距（卡面设计像素）。0 沿用原字体，正值加宽，负值收紧。
+## 中文玩家卡牌标题的额外字间距（卡面设计像素）。0 沿用原字体，正值加宽，负值收紧。
 @export_range(-16, 32, 1) var player_title_glyph_spacing: int = 0:
 	set(value):
 		player_title_glyph_spacing = value
 		if is_node_ready():
 			_refresh_title_spacing()
-## 调查员、行动卡和暴露行踪的标题字间距（卡面设计像素）。0 沿用原字体，正值加宽，负值收紧。
+## 中文调查员、行动卡和暴露行踪标题的额外字间距（卡面设计像素）。0 沿用原字体，正值加宽，负值收紧。
 @export_range(-16, 32, 1) var investigation_title_glyph_spacing: int = 0:
 	set(value):
 		investigation_title_glyph_spacing = value
 		if is_node_ready():
 			_refresh_title_spacing()
+## 英文玩家卡牌标题的额外字间距（卡面设计像素）。范围 −16 至 32，0 沿用原字体。
+@export_range(-16, 32, 1) var english_player_title_glyph_spacing: int = 0:
+	set(value):
+		english_player_title_glyph_spacing = value
+		if is_node_ready():
+			_refresh_title_spacing()
+## 英文调查员、行动卡和暴露行踪标题的额外字间距（卡面设计像素）。范围 −16 至 32，0 沿用原字体。
+@export_range(-16, 32, 1) var english_investigation_title_glyph_spacing: int = 0:
+	set(value):
+		english_investigation_title_glyph_spacing = value
+		if is_node_ready():
+			_refresh_title_spacing()
+
+@export_group("英文字号")
+## 英文玩家卡标题的字号（卡面设计像素），范围 1 至 110。增大数值会放大标题。
+@export_range(1, 110, 1) var english_player_title_font_size: int = 60:
+	set(value):
+		english_player_title_font_size = value
+		_refresh_english_typography()
+## 英文玩家卡效果文字的字号（卡面设计像素），范围 1 至 110。
+@export_range(1, 110, 1) var english_player_effect_font_size: int = 55:
+	set(value):
+		english_player_effect_font_size = value
+		_refresh_english_typography()
+## 英文调查员、行动卡和暴露行踪标题的字号（卡面设计像素），范围 1 至 110。
+@export_range(1, 110, 1) var english_investigation_title_font_size: int = 60:
+	set(value):
+		english_investigation_title_font_size = value
+		_refresh_english_typography()
+## 英文调查员、行动卡和暴露行踪效果文字的字号（卡面设计像素），范围 1 至 110。
+@export_range(1, 110, 1) var english_investigation_effect_font_size: int = 50:
+	set(value):
+		english_investigation_effect_font_size = value
+		_refresh_english_typography()
 
 var _translation: Translation
 var _translation_language: String = ""
@@ -81,18 +116,53 @@ func _ready() -> void:
 	_layout_face()
 	set_process(Engine.is_editor_hint())
 
+func _uses_english_typography() -> bool:
+	var locale := preview_language if Engine.is_editor_hint() else TranslationServer.get_locale()
+	return locale.get_slice("_", 0) == "en"
+
+
 func _refresh_title_spacing() -> void:
-	var player_spacing := player_title_glyph_spacing
-	var investigation_spacing := investigation_title_glyph_spacing
-	if _player_definition != null and _player_definition.title_glyph_spacing >= -16:
-		if _player_definition.card_type == PlayerCardData.CardType.INVESTIGATOR:
-			investigation_spacing = _player_definition.title_glyph_spacing
-		else:
-			player_spacing = _player_definition.title_glyph_spacing
-	elif _investigation_definition != null and _investigation_definition.title_glyph_spacing >= -16:
-		investigation_spacing = _investigation_definition.title_glyph_spacing
+	var english := _uses_english_typography()
+	var player_spacing := english_player_title_glyph_spacing if english else player_title_glyph_spacing
+	var investigation_spacing := english_investigation_title_glyph_spacing if english else investigation_title_glyph_spacing
+	var definition: Variant = _player_definition if _player_definition != null else _investigation_definition
+	if definition != null:
+		var spacing: int = definition.english_title_glyph_spacing if english else definition.title_glyph_spacing
+		if spacing >= -16:
+			if _investigation_definition != null or _player_definition.card_type == PlayerCardData.CardType.INVESTIGATOR:
+				investigation_spacing = spacing
+			else:
+				player_spacing = spacing
 	_apply_title_spacing($Design/Name, player_spacing)
 	_apply_title_spacing($Design/InvestigationName, investigation_spacing)
+
+
+func _refresh_english_typography() -> void:
+	if not is_node_ready() or not _uses_english_typography():
+		return
+	if _player_definition != null:
+		_render_player()
+	elif _investigation_definition != null:
+		_render_investigation()
+
+
+func _apply_title_size(label: Label, english_size: int) -> void:
+	if english_size > 0:
+		if not label.has_meta(CHINESE_TITLE_SIZE):
+			var original := label.get_theme_font_size(&"font_size") if label.has_theme_font_size_override(&"font_size") else 0
+			label.set_meta(CHINESE_TITLE_SIZE, original)
+		label.add_theme_font_size_override(&"font_size", english_size)
+	elif label.has_meta(CHINESE_TITLE_SIZE):
+		var original: int = label.get_meta(CHINESE_TITLE_SIZE)
+		if original > 0:
+			label.add_theme_font_size_override(&"font_size", original)
+		else:
+			label.remove_theme_font_size_override(&"font_size")
+		label.remove_meta(CHINESE_TITLE_SIZE)
+
+
+func _english_size_override(override_size: int, fallback: int) -> int:
+	return override_size if override_size > 0 else fallback
 
 
 func _apply_title_spacing(label: Label, spacing: int) -> void:
@@ -134,6 +204,7 @@ func _refresh_preview() -> void:
 		var signature: Array = [
 			definition, definition.art, definition.name_key, definition.description_key,
 			definition.face_effect_font_size, definition.title_glyph_spacing, definition.defeat_strength_cost, preview_language,
+			definition.english_title_glyph_spacing, definition.english_title_font_size, definition.english_effect_font_size,
 			definition.investigation_pressure_per_round, definition.market_surcharge_slot, definition.market_surcharge,
 			definition.defeat_effects.map(func(effect): return [effect.effect_type, effect.amount] if effect != null else []),
 			$Design/InvestigatorEffectBody.offset_right - $Design/InvestigatorEffectBody.offset_left,
@@ -148,6 +219,7 @@ func _refresh_preview() -> void:
 		preview_card.art, preview_card.frame_texture, preview_card.name_key, preview_card.wisdom_cost,
 		preview_card.ritual_progress_on_purchase, preview_card.show_purchase_cost, preview_card.faction,
 		preview_card.card_type, preview_card.face_effect_font_size, preview_card.title_glyph_spacing, _player_description(preview_card), preview_language,
+		preview_card.english_title_glyph_spacing, preview_card.english_title_font_size, preview_card.english_effect_font_size,
 	]
 	if signature == _preview_signature:
 		return
@@ -161,6 +233,7 @@ func _notification(what: int) -> void:
 		_render_player()
 	elif _investigation_definition != null:
 		_render_investigation()
+	_refresh_title_spacing()
 
 
 func setup(definition: PlayerCardData, market_quote: Dictionary = {}) -> void:
@@ -191,7 +264,7 @@ func _render_player() -> void:
 	$Design/Kind.add_theme_color_override(&"font_color", Color(0.96, 0.92, 0.79) if investigator else Color(0.19, 0.15, 0.13))
 	$Design/Kind.remove_theme_color_override(&"font_shadow_color")
 	$Design/Frame.flip_h = false
-	_render_effect_body(description, investigator, definition.face_effect_font_size, uses_investigator_back)
+	_render_typography(description, investigator, investigator, definition, uses_investigator_back)
 	$Design/Cost.modulate = Color(1.0, 0.8, 0.45) if _market_quote.get("surcharge", 0) > 0 else Color.WHITE
 	$Design/CostIcon.visible = definition.show_purchase_cost
 	$Design/PurchaseRitual.text = str(definition.ritual_progress_on_purchase)
@@ -250,7 +323,7 @@ func _render_investigation() -> void:
 	$Design/Kind.add_theme_color_override(&"font_color", Color(0.96, 0.92, 0.79))
 	$Design/Frame.flip_h = false
 	var description := _text(definition.description_key).replace("\\n", "\n") if definition.description_key != &"" else "\n".join(lines)
-	_render_effect_body(description, not is_action, definition.face_effect_font_size)
+	_render_typography(description, true, not is_action, definition)
 	$Design/CostIcon.hide()
 	$Design/PurchaseRitual.hide()
 	$Design/RitualIcon.hide()
@@ -267,7 +340,17 @@ func _render_investigation() -> void:
 		$Design/Frame.material = $Design/Frame.get_meta("investigator_window_material")
 
 
-func _render_effect_body(description: String, investigator: bool, font_size: Variant, dark_background: bool = false) -> void:
+func _render_typography(description: String, investigation_card: bool, investigator: bool, definition: Variant, dark_background: bool = false) -> void:
+	var english := _uses_english_typography()
+	var title_size := 0
+	var font_size: int = definition.face_effect_font_size
+	if english:
+		var title_default := english_investigation_title_font_size if investigation_card else english_player_title_font_size
+		var effect_default := english_investigation_effect_font_size if investigation_card else english_player_effect_font_size
+		title_size = _english_size_override(definition.english_title_font_size, title_default)
+		font_size = _english_size_override(definition.english_effect_font_size, effect_default)
+	_apply_title_size($Design/Name, 0 if investigation_card else title_size)
+	_apply_title_size($Design/InvestigationName, title_size if investigation_card else 0)
 	$Design/EffectBody.visible = not investigator
 	$Design/InvestigatorEffectBody.visible = investigator
 	var body = $Design/InvestigatorEffectBody if investigator else $Design/EffectBody

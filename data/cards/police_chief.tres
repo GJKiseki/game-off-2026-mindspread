@@ -13,7 +13,7 @@ amount = -5
 [sub_resource type="Resource" id="Effect1"]
 script = ExtResource("Effect")
 effect_type = 6
-amount = 3
+amount = 1
 
 [sub_resource type="Resource" id="Effect2"]
 script = ExtResource("Effect")
