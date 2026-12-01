@@ -213,6 +213,7 @@ func _ready() -> void:
 	game_controller.purchase_ritual_gained.connect(_on_purchase_ritual_gained)
 	game_controller.ritual_progress_gained.connect(%RitualGainSound.play)
 	game_controller.investigation_progress_gained.connect(%InvestigationGainSound.play)
+	game_controller.investigator_defeated.connect(%InvestigatorDefeatSound.play)
 	game_controller.play_resources_gained.connect(_on_play_resources_gained)
 	game_controller.player_resource_gained.connect(_on_player_resource_gained)
 	game_controller.investigator_cards_added.connect(_on_investigator_cards_added)
@@ -1204,6 +1205,7 @@ func _restart_game(tutorial: bool) -> void:
 	_close_options()
 	%RitualGainSound.stop()
 	%InvestigationGainSound.stop()
+	%InvestigatorDefeatSound.stop()
 	_clear_resource_pulses()
 	_cancel_investigation_reveal()
 	_investigation_presented_turn = 0

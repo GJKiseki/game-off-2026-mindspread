@@ -11,6 +11,7 @@ signal market_card_bought(index: int, card: PlayerCardInstance)
 signal purchase_ritual_gained(card: PlayerCardInstance)
 signal ritual_progress_gained
 signal investigation_progress_gained
+signal investigator_defeated
 signal play_resources_gained(card: PlayerCardInstance, wisdom: bool, strength: bool)
 signal player_resource_gained(resource: EffectData.EffectType)
 signal investigator_cards_added(slot: int, amount: int, into_deck: bool)
@@ -232,6 +233,7 @@ func finish_game(result: GameState.Result) -> bool:
 func defeat_investigator(target: AssistantInstance) -> bool:
 	if _tutorial_page != &"" or _game_state == null or not _game_state.defeat_investigator(target):
 		return false
+	investigator_defeated.emit()
 	_effect_resolver.resolve_effects(target.card_data.defeat_effects, _game_state)
 	_game_state.after_selection(_effect_resolver.resolve_knowledge_event.bind(KnowledgeTriggerData.Event.FIRST_DEFEAT))
 	_emit_state()

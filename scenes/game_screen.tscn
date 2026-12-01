@@ -10,6 +10,8 @@
 [ext_resource type="AudioStream" uid="uid://cwm8ngsd6jf7c" path="res://assets/sfx/card_draw.wav" id="draw_sound"]
 [ext_resource type="AudioStream" path="res://assets/sfx/gain_ritual1.wav" id="ritual_gain_1"]
 [ext_resource type="AudioStream" path="res://assets/sfx/gain_invest.wav" id="investigation_gain"]
+[ext_resource type="AudioStream" path="res://assets/sfx/kill1.wav" id="investigator_defeat_1"]
+[ext_resource type="AudioStream" path="res://assets/sfx/kill2.ogg" id="investigator_defeat_2"]
 [ext_resource type="AudioStream" path="res://assets/sfx/gain_ritual2.wav" id="ritual_gain_2"]
 [ext_resource type="Script" uid="uid://bo6ny05ebwl7d" path="res://scripts/game/hand_fan.gd" id="hand_fan"]
 [ext_resource type="Texture2D" uid="uid://dfjim5nkfqfik" path="res://assets/art/card/icon/investigation.png" id="investigation"]
@@ -28,6 +30,11 @@
 streams_count = 2
 stream_0/stream = ExtResource("ritual_gain_1")
 stream_1/stream = ExtResource("ritual_gain_2")
+
+[sub_resource type="AudioStreamRandomizer" id="InvestigatorDefeatVariants"]
+streams_count = 2
+stream_0/stream = ExtResource("investigator_defeat_1")
+stream_1/stream = ExtResource("investigator_defeat_2")
 
 [sub_resource type="StyleBoxFlat" id="Zone"]
 bg_color = Color(0.16, 0.15, 0.15, 1)
@@ -1183,6 +1190,11 @@ max_polyphony = 1
 [node name="InvestigationGainSound" type="AudioStreamPlayer" parent="."]
 unique_name_in_owner = true
 stream = ExtResource("investigation_gain")
+volume_db = -12.0
+
+[node name="InvestigatorDefeatSound" type="AudioStreamPlayer" parent="."]
+unique_name_in_owner = true
+stream = SubResource("InvestigatorDefeatVariants")
 volume_db = -12.0
 
 [node name="IconFeedbackCanvas" type="CanvasLayer" parent="." unique_id=1372573199]
