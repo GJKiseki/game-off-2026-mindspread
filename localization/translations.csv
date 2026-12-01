@@ -1,6 +1,6 @@
 keys,en,zh_CN
 UI_TITLE,MindSpread,禁忌构筑
-UI_SUBTITLE,You win!,一款密教主题的卡组构筑游戏
+UI_SUBTITLE,A cult-themed deckbuilding game,一款密教主题的卡组构筑游戏
 UI_START_GAME,Start Game,开始游戏
 UI_MATCH_SETUP,Game Setup,对局设置
 UI_MATCH_GOAL,Goal,目标
@@ -13,55 +13,55 @@ UI_MATCH_NORMAL,Normal,正常
 UI_MATCH_HARD,Hard,困难
 UI_TUTORIAL,Tutorial,教程
 UI_GAME_PLACEHOLDER_TITLE,Investigation Begins,调查开始
-UI_GAME_PLACEHOLDER_DESC,The game board will take shape here.,游戏主菜单。
-UI_BACK_TO_MENU,Back to Menu,返回主菜单
+UI_GAME_PLACEHOLDER_DESC,Main menu.,游戏主菜单。
+UI_BACK_TO_MENU,Back to Main Menu,返回主菜单
 UI_OPTIONS,Options,选项
 UI_RESUME_GAME,Resume Game,继续游戏
 UI_ENTER_TUTORIAL,Enter Tutorial,进入教程
 UI_EXIT_TUTORIAL,Exit Tutorial,退出教程
-UI_LEAVE_GAME,Leave Game,离开游戏
+UI_LEAVE_GAME,Quit Game,离开游戏
 UI_CREDITS,Credits,致谢
-UI_CREDITS_INSPIRATION,This game was inspired by games such as Ascension and Arkham Horror: The Card Game.,本游戏受《创升纪元》（Ascension）和《诡镇奇谈：卡牌版》（Arkham Horror: The Card Game）等游戏的启发。
-UI_CONFIRM_ENTER_TUTORIAL,Are you sure you want to enter the tutorial?,确定要进入教程吗？
-UI_CONFIRM_EXIT_TUTORIAL,Are you sure you want to exit the tutorial?,确定要退出教程吗？
-UI_CONFIRM_RESTART_GAME,Are you sure you want to restart the game?,确定要重新开始游戏吗？
-UI_CONFIRM_BACK_TO_MENU,Are you sure you want to return to the main menu?,确定要返回主菜单吗？
+UI_CREDITS_INSPIRATION,"This game draws inspiration from Ascension, Arkham Horror: The Card Game, and other games.",本游戏受《创升纪元》（Ascension）和《诡镇奇谈：卡牌版》（Arkham Horror: The Card Game）等游戏的启发。
+UI_CONFIRM_ENTER_TUTORIAL,Start the tutorial?,确定要进入教程吗？
+UI_CONFIRM_EXIT_TUTORIAL,Exit the tutorial?,确定要退出教程吗？
+UI_CONFIRM_RESTART_GAME,Restart the game?,确定要重新开始游戏吗？
+UI_CONFIRM_BACK_TO_MENU,Return to the main menu?,确定要返回主菜单吗？
 UI_OPTIONS_CONFIRM,Confirm,确定
 UI_OPTIONS_RETURN,Back,返回
-UI_CONFIRM_END_TURN,You can still take actions. Are you sure you want to end your turn?,你还有可以做的行动，确定要结束回合吗？
+UI_CONFIRM_END_TURN,You still have actions available. End your turn?,你还有可以做的行动，确定要结束回合吗？
 UI_TURN_PHASE_STATUS,Turn %d: %s,第 %d 回合：%s
-UI_PHASE_DRAW,Draw,抽牌阶段
-UI_PHASE_INVESTIGATOR_ACTION,Investigator Action,调查员行动阶段
-UI_PHASE_PLAYER_ACTION,Player Action,玩家行动阶段
-UI_PHASE_DISCARD,Discard,弃牌阶段
+UI_PHASE_DRAW,Draw Phase,抽牌阶段
+UI_PHASE_INVESTIGATOR_ACTION,Investigator Phase,调查员行动阶段
+UI_PHASE_PLAYER_ACTION,Player Phase,玩家行动阶段
+UI_PHASE_DISCARD,Discard Phase,弃牌阶段
 UI_PHASE_UNKNOWN,Unknown Phase,未知阶段
-UI_ADVANCE_PHASE,Advance Phase,推进阶段
+UI_ADVANCE_PHASE,Next Phase,推进阶段
 UI_END_TURN,End Turn,回合结束
 UI_PLAY_ALL_CARDS,Play All,全部打出
 UI_WISDOM_COUNT,Wisdom: %d,智慧：%d
 UI_STRENGTH_COUNT,Strength: %d,力量：%d
 UI_DECK_SCREEN_TITLE,Deck Cycle Test,卡组循环测试
 UI_GAME_SCREEN_TITLE,Test Scene,测试场景
-UI_CARD_BACK,Back,牌背
-UI_DRAW_PILE_COUNT,Draw pile: %d,抽牌堆：%d张
-UI_DISCARD_PILE_COUNT,Discard pile: %d,弃牌堆：%d张
+UI_CARD_BACK,Card Back,牌背
+UI_DRAW_PILE_COUNT,Draw Pile: %d,抽牌堆：%d张
+UI_DISCARD_PILE_COUNT,Discard Pile: %d,弃牌堆：%d张
 UI_PLAYER_DRAW_PILE_TITLE,Draw Pile,抽牌堆
 UI_PLAYER_DISCARD_PILE_TITLE,Discard Pile,弃牌堆
-UI_PLAYER_DRAW_PILE_ORDER,"Sorted by card category, not actual draw order.",按卡牌分类排序，并非实际卡牌顺序
-UI_PLAYER_PILE_EMPTY,This pile is empty.,牌堆为空
+UI_PLAYER_DRAW_PILE_ORDER,"Sorted by card type, not by draw order.",按卡牌分类排序，并非实际卡牌顺序
+UI_PLAYER_PILE_EMPTY,Empty pile,牌堆为空
 UI_PLAYED_CARDS,Played Cards,打出区域
 UI_HAND_HEADER,Hand: %d,手牌：%d张
-UI_HAND_HEADER_ACTION,Hand: %d (click to play),手牌：%d张（点击卡牌打出）
+UI_HAND_HEADER_ACTION,Hand: %d (click a card to play it),手牌：%d张（点击卡牌打出）
 UI_INVESTIGATOR_A,Investigator A,调查员 A
 UI_INVESTIGATOR_B,Investigator B,调查员 B
-UI_NO_INVESTIGATION_CARD,No card,无牌可翻
+UI_NO_INVESTIGATION_CARD,No card to reveal,无牌可翻
 UI_INVESTIGATOR_REVEAL,%s reveals: %s    %s reveals: %s,%s 翻开：%s    %s 翻开：%s
 CARD_INVESTIGATOR_A_TEST_NAME,Field Notes,现场记录
-CARD_INVESTIGATOR_A_TEST_DESC,Temporary placeholder card for the investigator deck flow.,用于调查员牌组流程演练的临时占位卡。
+CARD_INVESTIGATOR_A_TEST_DESC,Placeholder for testing the investigator deck.,用于调查员牌组流程演练的临时占位卡。
 CARD_INVESTIGATOR_B_TEST_NAME,Strange Clue,诡异线索
-CARD_INVESTIGATOR_B_TEST_DESC,Temporary placeholder card for the investigator deck flow.,用于调查员牌组流程演练的临时占位卡。
+CARD_INVESTIGATOR_B_TEST_DESC,Placeholder for testing the investigator deck.,用于调查员牌组流程演练的临时占位卡。
 CARD_TEST_NAME,Test Card,测试卡
-CARD_TEST_DESC,"Temporary placeholder card for checking draw, play, discard, and reshuffle.",用于演练抽牌、打出、弃牌与洗牌的临时占位卡。
+CARD_TEST_DESC,"Placeholder for testing drawing, playing, discarding, and reshuffling cards.",用于演练抽牌、打出、弃牌与洗牌的临时占位卡。
 CARD_DEVOTEE_NAME,Devotee,虔诚教徒
 CARD_DEVOTEE_DESC,Gain 1 Wisdom.,获得1点智慧。
 CARD_GHOUL_NAME,Chuchu,丘丘人
@@ -69,43 +69,43 @@ CARD_GHOUL_DESC,Gain 1 Strength.,获得1点力量。
 
 UI_ACTION_CARD,Action Card,行动卡
 UI_ASSISTANT_CARD,Assistant Card,助手卡
-UI_REVEALED_CARD,Revealed Card,本回合翻牌
+UI_REVEALED_CARD,This Turn's Reveal,本回合翻牌
 UI_ASSISTANTS_IN_PLAY,Assistants in Play,场上助手
 UI_DEFEAT_ASSISTANT_COST,Defeat (%d Strength),击败（%d力量）
-UI_MARKET_HEADER,Market (supply: %d) | Ritual: %d,市场（剩余供应：%d）｜仪式进度：%d
+UI_MARKET_HEADER,Market (%d remaining) | Ritual Progress: %d,市场（剩余供应：%d）｜仪式进度：%d
 UI_MARKET_CARD_COST,Wisdom: %d,智慧：%d
-UI_MARKET_EMPTY,Empty,空位
-UI_INVESTIGATOR_ATTACK,%s | Shared HP: %d/%d (click to attack),%s｜共用生命：%d/%d（点击攻击）
+UI_MARKET_EMPTY,Empty Slot,空位
+UI_INVESTIGATOR_ATTACK,%s | Shared Health: %d/%d (click to attack),%s｜共用生命：%d/%d（点击攻击）
 UI_INVESTIGATOR_ATTACK_PREVIEW,Spend all %d Strength to deal %d damage.,消耗全部%d点力量，造成%d点伤害。
 UI_VICTORY,Victory,胜利
 UI_DEFEAT,Defeat,失败
-UI_PROGRESS_MARKET_HEADER,Market (supply: %d) | Ritual: %d/%d | Investigation: %d/%d,市场（剩余供应：%d）｜仪式：%d/%d｜调查：%d/%d
-CARD_TEST_RITE_NAME,Test Rite,仪式练习
+UI_PROGRESS_MARKET_HEADER,Market (%d remaining) | Ritual: %d/%d | Investigation: %d/%d,市场（剩余供应：%d）｜仪式：%d/%d｜调查：%d/%d
+CARD_TEST_RITE_NAME,Practice Rite,仪式练习
 CARD_TEST_RITE_DESC,Gain 1 Ritual progress.,增加1点仪式进度。
 MILESTONE_TEST_NAME,First Sign,初现征兆
 MILESTONE_TEST_DESC,Gain 1 Wisdom.,获得1点智慧。
 UI_RESTART_GAME,Restart Game,重新开始游戏
 UI_RESULT_COMBAT,The investigators have been defeated.,调查员已被击败。
-UI_RESULT_RITUAL,The last candle goes out. The rite is complete.,仪式终于完成了，你……将有幸见证一切。
-UI_RESULT_INVESTIGATION,The investigators reach your door before the rite is complete.,他们什么都懂了，已经没有什么能阻拦他们了。\n你精心布置的一切，全完了。
-UI_RESULT_TURN,Ended on turn %d,结束于第%d回合
+UI_RESULT_RITUAL,"At last, the ritual is complete. And you… will have the privilege of witnessing it all.",仪式终于完成了，你……将有幸见证一切。
+UI_RESULT_INVESTIGATION,They know everything. Nothing can stop them now.\nEverything you worked so carefully to prepare is lost.,他们什么都懂了，已经没有什么能阻拦他们了。\n你精心布置的一切，全完了。
+UI_RESULT_TURN,Game ended on turn %d,结束于第%d回合
 UI_RESULT_PROGRESS,Ritual: %d/%d | Investigation: %d/%d,仪式：%d/%d｜调查：%d/%d
-UI_PURCHASE_RECEIPT,Last purchase %s: Wisdom %d - cost %d = %d.,上次购买%s：智慧%d − 费用%d = %d。
+UI_PURCHASE_RECEIPT,Last purchase: %s. Wisdom: %d − %d (cost) = %d.,上次购买%s：智慧%d − 费用%d = %d。
 UI_LIST_SEPARATOR,; ,；
 UI_PLAYER_CARD,Player Card,玩家卡
 CARD_ART_NIGHTGAUNT_NAME,Nightgaunt,夜魇
-CARD_ART_NIGHTGAUNT_DESC,Art layout preview.,美术排版预览。
+CARD_ART_NIGHTGAUNT_DESC,Card art and layout preview.,美术排版预览。
 UI_INVESTIGATION_DECK,Investigation Deck,调查卡组
-UI_INVESTIGATION_REVEAL,Investigation reveal: %s,调查翻牌：%s
+UI_INVESTIGATION_REVEAL,Investigation card revealed: %s,调查翻牌：%s
 UI_INVESTIGATORS_IN_PLAY,Investigators in Play,场上调查员
 UI_INVESTIGATOR_CARD,Investigator,调查员
 CARD_WITNESS_NAME,Witness,目击者
 UI_ROUND_PRESSURE,Investigation +%d,调查 +%d
-UI_ROUND_PRESSURE_TOOLTIP,Adds %d Investigation at the end of each round while in play.,留场时每回合末额外增加%d点调查。
+UI_ROUND_PRESSURE_TOOLTIP,"While in play, adds %d Investigation progress at the end of each turn.",留场时每回合末额外增加%d点调查。
 UI_INVESTIGATION_BASE,Base +%d,基础 +%d
 UI_INVESTIGATION_SOURCE,%s +%d,%s +%d
-UI_REVEAL_AND_PRESSURE,%s | Last round: Investigation +%d (%s),%s｜最近回合末：调查 +%d（%s）
-UI_DEFEAT_REDUCES_INVESTIGATION,Defeating this card reduces Investigation by %d.,击败后减少%d点调查。
+UI_REVEAL_AND_PRESSURE,%s | End of last turn: Investigation +%d (%s),%s｜最近回合末：调查 +%d（%s）
+UI_DEFEAT_REDUCES_INVESTIGATION,Defeating this card reduces Investigation progress by %d.,击败后减少%d点调查。
 CARD_EFFECT_GAIN_WISDOM,Gain {amount} Wisdom.,获得{amount}点智慧。
 CARD_EFFECT_GAIN_STRENGTH,Gain {amount} Strength.,获得{amount}点力量。
 CARD_EFFECT_DRAW,Draw {amount} card(s).,抽取{amount}张牌。
@@ -113,44 +113,44 @@ CARD_EFFECT_ADD_RITUAL,Gain {amount} Ritual progress.,增加{amount}点仪式进
 CARD_EFFECT_ADD_INVESTIGATION,Gain {amount} Investigation progress.,增加{amount}点调查进度。
 CARD_EFFECT_REDUCE_INVESTIGATION,Reduce Investigation progress by {amount}.,减少{amount}点调查进度。
 UI_EFFECT_TEXT_UNAVAILABLE,Effect text unavailable.,效果说明暂不可用。
-UI_CARD_DEFEAT_REWARD,On defeat: %s,击败后：%s
+UI_CARD_DEFEAT_REWARD,When defeated: %s,击败后：%s
 UI_CARD_NO_EFFECT,No effect.,无效果。
-UI_CARD_ROUND_PRESSURE,Round end: +%d Investigation.,回合末：调查 +%d。
-CARD_EFFECT_FORCE_DISCARD_HAND,Discard {amount} from your hand.,从手牌弃置{amount}张牌。
-CARD_EFFECT_FORCE_REMOVE_FROM_DISCARD,Remove {amount} from your discard pile permanently.,从弃牌堆选{amount}张牌移出本局。
-UI_SELECT_DISCARD_HAND,Choose %d card(s) to discard from your hand.,请选择%d张手牌弃置。
-UI_SELECT_REMOVE_DISCARD,Choose %d card(s) from your discard pile to remove for this game.,请从弃牌堆选%d张牌移出本局。
+UI_CARD_ROUND_PRESSURE,End of turn: +%d Investigation progress.,回合末：调查 +%d。
+CARD_EFFECT_FORCE_DISCARD_HAND,Discard {amount} card(s) from your hand.,从手牌弃置{amount}张牌。
+CARD_EFFECT_FORCE_REMOVE_FROM_DISCARD,Remove {amount} card(s) in your discard pile from the game.,从弃牌堆选{amount}张牌移出本局。
+UI_SELECT_DISCARD_HAND,Select %d card(s) in your hand to discard.,请选择%d张手牌弃置。
+UI_SELECT_REMOVE_DISCARD,Select %d card(s) in your discard pile to remove from the game.,请从弃牌堆选%d张牌移出本局。
 UI_CONFIRM_CARD_SELECTION,Confirm Selection,确认选择
 UI_SELECTED_CARD_COUNT,Selected %d/%d,已选%d/%d张
 CARD_MARKET_WATCH_NAME,Market Watch,市场监视者
-UI_CARD_MARKET_SURCHARGE,While in play: slot %d costs +%d Wisdom.,留场：市场第%d槽的商品贵%d点智慧。
+UI_CARD_MARKET_SURCHARGE,"While in play, the card in market slot %d costs %d more Wisdom.",留场：市场第%d槽的商品贵%d点智慧。
 UI_MARKET_SURCHARGE_SLOT, | Slot %d: %s (+%d Wisdom),｜第%d槽：%s（+%d智慧）
-UI_MARKET_PRICE_NOTE,"Affected by %s. Requires %d extra Wisdom.",该卡牌被%s影响，额外需要%d智力
+UI_MARKET_PRICE_NOTE,"Because of %s, this card costs %d more Wisdom.",该卡牌被%s影响，额外需要%d智力
 UI_MARKET_OTHER_EFFECTS,other effects,其他效果
 UI_MARKET_SOURCE_SEPARATOR," / ",、
-CARD_FORBIDDEN_TOME_NAME,Forbidden Tome,翻阅禁卷
+CARD_FORBIDDEN_TOME_NAME,Consult the Forbidden Tome,翻阅禁卷
 CARD_FOLLOW_CLUES_NAME,Follow the Clues,追查线索
 UI_SWITCH_LANGUAGE,简体中文,English
-UI_INVESTIGATION_PROGRESS,Investigation,调查进度
-UI_RITUAL_PROGRESS,Ritual,仪式进度
-UI_MARKET_SUPPLY,Market (supply: %d),市场（剩余供应：%d）
-UI_ACTION_REVEAL,Revealed Action,本回合行动卡
+UI_INVESTIGATION_PROGRESS,Investigation Progress,调查进度
+UI_RITUAL_PROGRESS,Ritual Progress,仪式进度
+UI_MARKET_SUPPLY,Market (%d remaining),市场（剩余供应：%d）
+UI_ACTION_REVEAL,This Turn's Action Card,本回合行动卡
 UI_TUTORIAL_CONFIRM,Confirm,确认
-UI_TUTORIAL_INTRO,"High Priest, time is running out. After the recent disturbance, the police and investigators have begun to notice our cult's activities. Send us to recruit followers and study forbidden knowledge. We must complete the ritual before they uncover us!\n\nFill the Ritual track before the Investigation track fills to win.",教主，时间不多了，前阵子的骚动惊动了警方和那群爱管闲事的调查员，他们已经盯上我们了！现在，请你指派我们召集教徒、研究知识，赶在他们动手之前，把仪式完成吧！\n\n左侧的进度条分别是调查进度和仪式进度。\n\n抢在调查进度填满前填满仪式进度，胜利就是我们的。
-UI_TUTORIAL_PLAY,"Click cards in your hand to play them and gain resources. Spend resources to acquire stronger cultists. Acquired cards go into your discard pile.\n\nWhen you acquire a card, you gain the Ritual progress shown in its bottom-right corner.\n\nClick End Turn to start the next turn.",点击手牌将其打出，就能获得牌面上的资源。\n\n消耗智力资源可以招募更强力的教徒和获取禁忌知识——获得的新卡牌会进入你的弃牌堆。\n\n获得新卡牌时会增加卡牌右下角标明的仪式进度。\n\n点击“回合结束”进入下一回合。
-UI_TUTORIAL_MARKET,More powerful cultists and Knowledge cards are now available in the center of the board. Their supply is limited.\n\nInvestigation progress increases at the end of each turn.\n\nSpend Strength to defeat investigators. Try defeating the Witness to reduce Investigation progress.,场地中央有更强力的教徒和知识可供招募、研究，但数量有限。\n\n每个回合结束时，调查进度都会+1。\n\n力量资源可以用来击败调查员。试着击败“目击者”来削减卡牌右下角标明的调查进度。
-UI_TUTORIAL_INVESTIGATORS,"At the start of each turn, the investigators reveal an action card to interfere with your plans.\n\nInvestigators in play keep disrupting your plans. Defeat them as soon as you can.",调查员们正在行动。\n\n每回合开始时，调查员会翻出一张行动卡来干扰你。\n\n要他们还停留在场上，干扰就会一直持续——最好尽快解决掉他们。
-UI_CULTIST_DECK_COUNT,Cultist deck: %d,教徒牌库：%d 张
-UI_REMOVED_DECK_COUNT,Removed cards: %d,永久删除：%d 张
-UI_REMOVED_DECK_TITLE,Permanently removed cards,永久删除的卡牌
+UI_TUTORIAL_INTRO,"High Priest, we're running out of time. That commotion alerted the police and those meddling investigators. They're onto us! Send us to recruit cultists and study forbidden knowledge. We must complete the ritual before they make their move!\n\nThe two tracks on the left show Investigation and Ritual progress.\n\nFill the Ritual track before the Investigation track fills up, and victory is ours.",教主，时间不多了，前阵子的骚动惊动了警方和那群爱管闲事的调查员，他们已经盯上我们了！现在，请你指派我们召集教徒、研究知识，赶在他们动手之前，把仪式完成吧！\n\n左侧的进度条分别是调查进度和仪式进度。\n\n抢在调查进度填满前填满仪式进度，胜利就是我们的。
+UI_TUTORIAL_PLAY,"Click a card in your hand to play it and gain the resources shown on it.\n\nSpend Wisdom to recruit stronger cultists or acquire forbidden knowledge. Newly acquired cards go into your discard pile.\n\nWhen you acquire a card, gain the Ritual progress shown in its bottom-right corner.\n\nClick End Turn to start the next turn.",点击手牌将其打出，就能获得牌面上的资源。\n\n消耗智力资源可以招募更强力的教徒和获取禁忌知识——获得的新卡牌会进入你的弃牌堆。\n\n获得新卡牌时会增加卡牌右下角标明的仪式进度。\n\n点击“回合结束”进入下一回合。
+UI_TUTORIAL_MARKET,"You can recruit stronger cultists and acquire knowledge from the market at the center of the board. Supplies are limited.\n\nAt the end of each turn, Investigation progress increases by 1.\n\nSpend Strength to defeat investigators. Try defeating the Witness to reduce Investigation progress by the amount shown in the card's bottom-right corner.",场地中央有更强力的教徒和知识可供招募、研究，但数量有限。\n\n每个回合结束时，调查进度都会+1。\n\n力量资源可以用来击败调查员。试着击败“目击者”来削减卡牌右下角标明的调查进度。
+UI_TUTORIAL_INVESTIGATORS,"The investigators are on the move.\n\nAt the start of each turn, they reveal an Action Card to interfere with your plans.\n\nThey'll keep causing trouble as long as they stay in play. Deal with them quickly.",调查员们正在行动。\n\n每回合开始时，调查员会翻出一张行动卡来干扰你。\n\n要他们还停留在场上，干扰就会一直持续——最好尽快解决掉他们。
+UI_CULTIST_DECK_COUNT,Cultist Deck: %d,教徒牌库：%d 张
+UI_REMOVED_DECK_COUNT,Removed from Game: %d,永久删除：%d 张
+UI_REMOVED_DECK_TITLE,Cards Removed from the Game,永久删除的卡牌
 UI_REMOVED_DECK_CLOSE,Close,关闭
-UI_CARD_KEYWORD_ECHO,"Echo: When you play two or more Deep Ones in the same turn, trigger Echo effects.",回声：当你在同一回合打出两张及以上深潜者时，触发回声效果。
-UI_CARD_KEYWORD_SACRIFICE,Sacrifice: You can permanently remove cards from your hand or discard pile.,牺牲：你可以从手牌或弃牌堆中永久删除卡牌。
-UI_NO_ACTION_REVEAL,No action revealed,本回合无行动卡
-UI_INVESTIGATION_DRAW_COUNT,Actions: %d,行动牌库：%d 张
-UI_INVESTIGATION_DISCARD_COUNT,Action discard: %d,行动弃牌：%d 张
-UI_INVESTIGATOR_DRAW_COUNT,Investigators: %d,调查员牌库：%d 张
-UI_INVESTIGATOR_DISCARD_COUNT,Invest. discard: %d,调查员弃牌：%d 张
+UI_CARD_KEYWORD_ECHO,Echo: Play two or more Deep Ones in the same turn to trigger Echo effects.,回声：当你在同一回合打出两张及以上深潜者时，触发回声效果。
+UI_CARD_KEYWORD_SACRIFICE,Sacrifice: Permanently remove cards from your hand or discard pile.,牺牲：你可以从手牌或弃牌堆中永久删除卡牌。
+UI_NO_ACTION_REVEAL,No Action Card this turn,本回合无行动卡
+UI_INVESTIGATION_DRAW_COUNT,Action Deck: %d,行动牌库：%d 张
+UI_INVESTIGATION_DISCARD_COUNT,Action Discard Pile: %d,行动弃牌：%d 张
+UI_INVESTIGATOR_DRAW_COUNT,Investigator Deck: %d,调查员牌库：%d 张
+UI_INVESTIGATOR_DISCARD_COUNT,Investigator Discard Pile: %d,调查员弃牌：%d 张
 CARD_PRIEST_NAME,Priest,祭司
 CARD_GANGSTER_NAME,Gangster,黑帮
 CARD_OCEAN_DRAW_NAME,Star-Spawn Hatchling,眷族幼崽
@@ -165,41 +165,41 @@ CARD_EARTH_SUPPLY_NAME,Gravedigger,掘墓人
 CARD_SURGEON_NAME,Surgeon,外科医生
 CARD_FLESH_GHOUL_NAME,Ghoul,食尸鬼
 CARD_MI_GO_NAME,Mi-Go,米戈
-CARD_GOAT_TENTACLE_NAME,Black Goat Tentacle,黑山羊触手
-CARD_BRAIN_IN_JAR_NAME,Brain in a Jar,缸中之脑
+CARD_GOAT_TENTACLE_NAME,Black Goat’s Tentacle,黑山羊触手
+CARD_BRAIN_IN_JAR_NAME,Brain in a Vat,缸中之脑
 CARD_EARTH_SACRIFICE_KNOWLEDGE_NAME,Cultes des Goules,尸食教典仪
 CARD_SKY_OMEN_NAME,Recluse,潜修者
 CARD_SKY_RECALL_NAME,Musician,音乐家
-CARD_SKY_COPY_NAME,Dimensional Devourer,空间食魔
+CARD_SKY_COPY_NAME,Space-Eaters,空间食魔
 CARD_SKY_WISDOM_NAME,Painter,画家
 CARD_NECRONOMICON_NAME,Necronomicon,死灵之书
-CARD_EFFECT_SACRIFICE,Sacrifice {amount} from your hand or discard pile.,从手牌或弃牌堆献祭{amount}张。
-CARD_EFFECT_OPTIONAL_SACRIFICE,You may sacrifice {amount} from your hand or discard pile.,可从手牌或弃牌堆献祭{amount}张。
-CARD_EFFECT_TOPDECK,Put {amount} discarded Knowledge on top of your deck.,将弃牌堆的{amount}张知识放到牌库顶。
-CARD_EFFECT_COPY,Copy the effects of {amount} card(s) in play.,复制出牌区{amount}张卡的效果。
-CARD_EFFECT_CHOOSE,Choose {amount}: {options},任选{amount}项：{options}
-CARD_EFFECT_DRAW_IF_KNOWLEDGE,"With at least {threshold} Knowledge in play, draw {amount}.",若留场知识至少{threshold}张，抽{amount}张。
-CARD_EFFECT_RITUAL_PER_KNOWLEDGE,Gain {amount} Ritual per Knowledge in play.,每有1张留场知识，增加{amount}点仪式。
-CARD_EFFECT_DESTROY_KNOWLEDGE,Discard {amount} Knowledge from play.,破坏{amount}张留场知识，使其进入弃牌堆。
+CARD_EFFECT_SACRIFICE,Sacrifice {amount} card(s) from your hand or discard pile.,从手牌或弃牌堆献祭{amount}张。
+CARD_EFFECT_OPTIONAL_SACRIFICE,You may sacrifice {amount} card(s) from your hand or discard pile.,可从手牌或弃牌堆献祭{amount}张。
+CARD_EFFECT_TOPDECK,Put {amount} Knowledge card(s) from your discard pile on top of your deck.,将弃牌堆的{amount}张知识放到牌库顶。
+CARD_EFFECT_COPY,Copy the effects of {amount} card(s) in your play area.,复制出牌区{amount}张卡的效果。
+CARD_EFFECT_CHOOSE,Choose any {amount}: {options},任选{amount}项：{options}
+CARD_EFFECT_DRAW_IF_KNOWLEDGE,"If you have {threshold} or more Knowledge cards in play, draw {amount} card(s).",若留场知识至少{threshold}张，抽{amount}张。
+CARD_EFFECT_RITUAL_PER_KNOWLEDGE,Gain {amount} Ritual progress for each Knowledge card in play.,每有1张留场知识，增加{amount}点仪式。
+CARD_EFFECT_DESTROY_KNOWLEDGE,Destroy {amount} Knowledge card(s) in play and put them in the discard pile.,破坏{amount}张留场知识，使其进入弃牌堆。
 CARD_TIMING_ECHO,Echo: %s,回声：%s
-CARD_TIMING_PURCHASE,On purchase: %s,获得时：%s
+CARD_TIMING_PURCHASE,When acquired: %s,获得时：%s
 CARD_TIMING_TURN_START,Each turn: %s,每回合：%s
-CARD_TIMING_MANUAL,Once per turn: %s,每回合可主动发动一次：%s
+CARD_TIMING_MANUAL,Activate once per turn: %s,每回合可主动发动一次：%s
 CARD_TIMING_FIRST_ECHO,First Echo each turn: %s,每回合首次回声：%s
-CARD_TIMING_FIRST_PURCHASE,First purchase each turn: %s,每回合首次获得卡牌：%s
+CARD_TIMING_FIRST_PURCHASE,First card acquired each turn: %s,每回合首次获得卡牌：%s
 CARD_TIMING_FIRST_KNOWLEDGE,First Knowledge played each turn: %s,每回合首次打出知识：%s
 CARD_TIMING_FIRST_DEFEAT,First investigator defeated each turn: %s,每回合首次击败调查员：%s
 CARD_TIMING_FIRST_SACRIFICE,First sacrifice each turn: %s,每回合首次献祭：%s
 UI_KNOWLEDGE_CARD,Knowledge,知识
 UI_NEUTRAL_SUPPLY,Always Available,无限供应
-UI_SELECT_SACRIFICE,Choose %d card(s) from your hand or discard pile to sacrifice.,从手牌或弃牌堆选择%d张牌献祭并永久移出对局。
-UI_SELECT_OPTIONAL_SACRIFICE,You may sacrifice up to %d card(s) from your hand or discard pile.,可从手牌或弃牌堆献祭至多%d张牌，也可跳过。
+UI_SELECT_SACRIFICE,Select %d card(s) from your hand or discard pile to sacrifice and permanently remove from the game.,从手牌或弃牌堆选择%d张牌献祭并永久移出对局。
+UI_SELECT_OPTIONAL_SACRIFICE,"Select up to %d card(s) from your hand or discard pile to sacrifice, or skip.",可从手牌或弃牌堆献祭至多%d张牌，也可跳过。
 UI_SELECT_SOURCE_HAND,Hand,手牌
-UI_SELECT_SOURCE_DISCARD,Discard pile,弃牌堆
-UI_SELECT_TOPDECK,Choose %d Knowledge card(s) to put on top of your deck.,选择%d张弃牌堆中的知识放到牌库顶。
-UI_SELECT_COPY,Choose %d card(s) in play to copy.,选择出牌区的%d张卡牌复制其效果。
+UI_SELECT_SOURCE_DISCARD,Discard Pile,弃牌堆
+UI_SELECT_TOPDECK,Select %d Knowledge card(s) from your discard pile to put on top of your deck.,选择%d张弃牌堆中的知识放到牌库顶。
+UI_SELECT_COPY,Select %d card(s) in your play area to copy their effects.,选择出牌区的%d张卡牌复制其效果。
 UI_SELECT_OPTIONS,Choose %d different effects.,选择%d种不同的效果。
-UI_SELECT_DESTROY,Choose %d Knowledge card(s) in play to discard.,选择%d张留场知识破坏并置入弃牌堆。
+UI_SELECT_DESTROY,Select %d Knowledge card(s) in play to destroy and put in the discard pile.,选择%d张留场知识破坏并置入弃牌堆。
 UI_SKIP_SELECTION,Skip,跳过
 CARD_FACTION_NEUTRAL,Neutral,中立
 CARD_FACTION_OCEAN,Ocean,海洋
@@ -213,73 +213,73 @@ FACE_CARD_EFFECT_DRAW,Draw {amount},抽{amount}张
 FACE_CARD_EFFECT_FORCE_DISCARD_HAND,Discard {amount},弃{amount}张
 FACE_CARD_EFFECT_SACRIFICE,Sacrifice {amount},献祭{amount}张
 FACE_CARD_EFFECT_OPTIONAL_SACRIFICE,May sacrifice {amount},可献祭{amount}张
-FACE_CARD_EFFECT_TOPDECK,Topdeck {amount} Knowledge,回收{amount}张知识至牌库顶
-FACE_CARD_EFFECT_COPY,Copy {amount} played card,复制{amount}张已打出的牌
+FACE_CARD_EFFECT_TOPDECK,Return {amount} Knowledge to the top of your deck,回收{amount}张知识至牌库顶
+FACE_CARD_EFFECT_COPY,Copy {amount} played card(s),复制{amount}张已打出的牌
 FACE_CARD_EFFECT_CHOOSE,{options}\nChoose {amount},{options}\n选{amount}项
 FACE_CARD_EFFECT_DRAW_IF_KNOWLEDGE,{threshold}+ Knowledge: Draw {amount},知识≥{threshold}：抽{amount}张
-FACE_CARD_EFFECT_RITUAL_PER_KNOWLEDGE,«ritual:+{amount}» per Knowledge,知识×«ritual:+{amount}»
+FACE_CARD_EFFECT_RITUAL_PER_KNOWLEDGE,Per Knowledge: «ritual:+{amount}»,知识×«ritual:+{amount}»
 FACE_CARD_TIMING_ECHO,Echo: %s,回声：%s
 FACE_CARD_TIMING_TURN_START,Each turn: %s,每回合：%s
-FACE_CARD_TIMING_MANUAL,Once per turn: %s,每回合可主动发动一次：%s
+FACE_CARD_TIMING_MANUAL,Activate once per turn: %s,每回合可主动发动一次：%s
 FACE_CARD_TIMING_FIRST_ECHO,1st Echo: %s,首次回声：%s
-FACE_CARD_TIMING_FIRST_PURCHASE,1st buy: %s,首次购买：%s
-FACE_CARD_TIMING_FIRST_KNOWLEDGE,1st Knowledge:\n%s,首次打出知识：%s
-FACE_CARD_TIMING_FIRST_DEFEAT,1st defeat: %s,首次击败：%s
-FACE_CARD_TIMING_FIRST_SACRIFICE,1st sacrifice: %s,首次献祭：%s
-FACE_UI_CARD_ROUND_PRESSURE,Turn end: «investigation:+%d»,回合末 «investigation:+%d»
-FACE_UI_CARD_MARKET_SURCHARGE,Slot %d costs «wisdom:+%d»,第%d槽加价 «wisdom:+%d»
-FACE_UI_CARD_DEFEAT_REWARD,Defeat: %s,击败：%s
+FACE_CARD_TIMING_FIRST_PURCHASE,First purchase: %s,首次购买：%s
+FACE_CARD_TIMING_FIRST_KNOWLEDGE,First Knowledge played: %s,首次打出知识：%s
+FACE_CARD_TIMING_FIRST_DEFEAT,First defeat: %s,首次击败：%s
+FACE_CARD_TIMING_FIRST_SACRIFICE,First sacrifice: %s,首次献祭：%s
+FACE_UI_CARD_ROUND_PRESSURE,End of turn: «investigation:+%d»,回合末 «investigation:+%d»
+FACE_UI_CARD_MARKET_SURCHARGE,Slot %d costs «wisdom:+%d» more,第%d槽加价 «wisdom:+%d»
+FACE_UI_CARD_DEFEAT_REWARD,When defeated: %s,击败：%s
 CARD_FACE_DEVOTEE,+1 Wisdom,+1智慧
 CARD_FACE_GHOUL,+1 Strength,+1力量
 CARD_FACE_PRIEST,+2 Wisdom,+2智慧
 CARD_FACE_GANGSTER,+2 Strength,+2力量
 CARD_FACE_OCEAN_DRAW,Draw 1 card.,抽1张牌。
-CARD_FACE_OCEAN_FILTER,"Draw 2 cards, then discard 1.",抽2张牌，\n弃1张牌。
-CARD_FACE_DEEP_ONE_FISHER,+2 Strength. Echo: +1 Wisdom.,+2力量\n回声：+1智力
+CARD_FACE_OCEAN_FILTER,Draw 2 cards.\nDiscard 1 card.,抽2张牌，\n弃1张牌。
+CARD_FACE_DEEP_ONE_FISHER,+2 Strength\nEcho: +1 Wisdom,+2力量\n回声：+1智力
 CARD_FACE_LIGHTHOUSE_KEEPER,+2 Wisdom.\nEcho: +2 Strength.,+2智慧\n回声：+2力量
-CARD_FACE_CAPTAIN,"Draw 2 cards. Echo: Draw 1 card, then discard 1.",抽2张牌。\n回声：抽1张牌，弃1张牌。
-CARD_FACE_OCEAN_DEEP_DRAW,"Draw 3 cards. Echo: Draw 1 card, then discard 1.",抽3张牌。\n回声：抽1张牌，弃1张牌。
-CARD_FACE_OCEAN_ECHO_KNOWLEDGE,"On your first Echo each turn, +2 Ritual progress.",每回合第1次\n触发回声时，+2仪式进度
-CARD_FACE_OCEAN_TIDAL_KNOWLEDGE,"Draw 1 card each turn.\nOn your first Echo each turn, +2 Ritual progress.",每回合抽1张牌。\n每回合第1次\n触发回声时，+2仪式进度
-CARD_FACE_EARTH_SUPPLY,+1 Wisdom. +1 Strength.,+1智慧\n+1力量
-CARD_FACE_SURGEON,"+1 Wisdom, sacrifice 1 card.",+1智慧\n献祭1张牌。
-CARD_FACE_FLESH_GHOUL,"+2 Strength, sacrifice 1 card.",+2力量\n献祭1张牌。
-CARD_FACE_NIGHTGAUNT,+3 Strength.,+3力量
-CARD_FACE_MI_GO,+2 Strength. Draw 1 card. Sacrifice 1 card,+2力量\n抽1张牌。\n献祭1张牌。
-CARD_FACE_GOAT_TENTACLE,+4 Strength.,+4力量
-CARD_FACE_BRAIN_IN_JAR,"The first time you defeat\nan investigator each turn,\n+2 Ritual progress.",每回合第1次\n击败调查员时，+2仪式进度
-CARD_FACE_EARTH_SACRIFICE_KNOWLEDGE,"Sacrifice 1 card each turn.\nOn your first sacrifice each turn, +2 Ritual progress.",每回合献祭1张牌。\n每回合第1次\n献祭时，+2仪式进度
-CARD_FACE_SKY_OMEN,+1 Wisdom. +1 progress.,+1智慧\n+1进度
-CARD_FACE_SKY_RECALL,+2 Wisdom.\nPut 1 card from your discard pile on top of your deck.,+2智慧。\n将1张卡牌从弃牌区放到卡组顶。
-CARD_FACE_SKY_COPY,Copy the effects of 1 card in play.,复制出牌区的1张卡牌的效果。
-CARD_FACE_SKY_WISDOM,+3 Wisdom.,+3智慧
-CARD_FACE_NECRONOMICON,"Once per turn, activate for +2 Wisdom or +3 Ritual progress.",每回合可主动发动一次，+2智慧或+3仪式进度。
-CARD_FACE_MARKET_WITNESS,-1 Investigation progress.,-1调查进度
+CARD_FACE_CAPTAIN,"Draw 2 cards.\nEcho: Draw 1 card, then discard 1.",抽2张牌。\n回声：抽1张牌，弃1张牌。
+CARD_FACE_OCEAN_DEEP_DRAW,"Draw 3 cards.\nEcho: Draw 1 card, then discard 1.",抽3张牌。\n回声：抽1张牌，弃1张牌。
+CARD_FACE_OCEAN_ECHO_KNOWLEDGE,First Echo each turn:\n+2 Ritual progress.,每回合第1次\n触发回声时，+2仪式进度
+CARD_FACE_OCEAN_TIDAL_KNOWLEDGE,Draw 1 card each turn.\nFirst Echo each turn:\n+2 Ritual progress.,每回合抽1张牌。\n每回合第1次\n触发回声时，+2仪式进度
+CARD_FACE_EARTH_SUPPLY,+1 Wisdom\n+1 Strength,+1智慧\n+1力量
+CARD_FACE_SURGEON,+1 Wisdom\nSacrifice 1 card.,+1智慧\n献祭1张牌。
+CARD_FACE_FLESH_GHOUL,+2 Strength\nSacrifice 1 card.,+2力量\n献祭1张牌。
+CARD_FACE_NIGHTGAUNT,+3 Strength,+3力量
+CARD_FACE_MI_GO,+2 Strength\nDraw 1 card.\nSacrifice 1 card.,+2力量\n抽1张牌。\n献祭1张牌。
+CARD_FACE_GOAT_TENTACLE,+4 Strength,+4力量
+CARD_FACE_BRAIN_IN_JAR,First investigator defeated each turn:\n+2 Ritual progress.,每回合第1次\n击败调查员时，+2仪式进度
+CARD_FACE_EARTH_SACRIFICE_KNOWLEDGE,Sacrifice 1 card each turn.\nFirst sacrifice each turn:\n+2 Ritual progress.,每回合献祭1张牌。\n每回合第1次\n献祭时，+2仪式进度
+CARD_FACE_SKY_OMEN,+1 Wisdom\n+1 Ritual progress,+1智慧\n+1进度
+CARD_FACE_SKY_RECALL,+2 Wisdom\nPut 1 card from your discard pile on top of your deck.,+2智慧。\n将1张卡牌从弃牌区放到卡组顶。
+CARD_FACE_SKY_COPY,Copy the effects of 1 card in your play area.,复制出牌区的1张卡牌的效果。
+CARD_FACE_SKY_WISDOM,+3 Wisdom,+3智慧
+CARD_FACE_NECRONOMICON,Activate once per turn: +2 Wisdom or +3 Ritual progress.,每回合可主动发动一次，+2智慧或+3仪式进度。
+CARD_FACE_MARKET_WITNESS,−1 Investigation progress,-1调查进度
 CARD_PATROL_OFFICER_NAME,Patrol Officer,巡警
-CARD_PATROL_OFFICER_DESCRIPTION,The center market card costs 1 more Wisdom.,中央的卡牌获得费用+1
+CARD_PATROL_OFFICER_DESCRIPTION,The card in the center market slot costs 1 more Wisdom.,中央的卡牌获得费用+1
 CARD_REPORTER_NAME,Reporter,记者
-CARD_REPORTER_DESCRIPTION,Investigate: +3 Investigation progress.,调查：+3调查进度
+CARD_REPORTER_DESCRIPTION,Investigate: +2 Investigation progress.,调查：+2调查进度
 CARD_PROFESSOR_NAME,Professor,教授
-CARD_PROFESSOR_DESCRIPTION,Investigate: +2 Investigation progress. The player discards 1 Knowledge card.,调查：+2调查进度。玩家丢弃1张知识。
+CARD_PROFESSOR_DESCRIPTION,"Investigate: +2 Investigation progress, The player discards 1 Knowledge card.",调查：+1调查进度，玩家丢弃1张知识。
 CARD_PATROL_SQUAD_NAME,Patrol Squad,巡逻小队
-CARD_PATROL_SQUAD_DESCRIPTION,Adjacent market cards cost 1 more Wisdom.,相邻的卡牌获得费用+1
+CARD_PATROL_SQUAD_DESCRIPTION,Cards in adjacent market slots cost 1 more Wisdom.,相邻的卡牌获得费用+1
 CARD_AGENT_SQUAD_NAME,Agent Squad,特工小队
-CARD_AGENT_SQUAD_DESCRIPTION,Investigate: Add 1 Exposed Trail to the player's discard pile.,调查：将1张“暴露行踪”加入到玩家的弃牌区中
+CARD_AGENT_SQUAD_DESCRIPTION,Investigate: Put 1 Exposed Trail into the player's discard pile.,调查：将1张“暴露行踪”加入到玩家的弃牌区中
 CARD_POLICE_CHIEF_NAME,Police Chief,警长
-CARD_POLICE_CHIEF_DESCRIPTION,Investigate: +3 Investigation progress. Add 1 Exposed Trail to the player's deck.,调查：+3调查进度。将1张“暴露行踪”加入到玩家的卡组中。
-CARD_ON_SITE_INVESTIGATION_NAME,On-site Investigation,现场调查
-CARD_ON_SITE_INVESTIGATION_DESCRIPTION,+1 Investigation progress. +2 Investigation progress per investigator in play.,+1调查进度。场上每有1张调查员，+2调查进度
+CARD_POLICE_CHIEF_DESCRIPTION,Investigate: +1 Investigation progress. Put 1 Exposed Trail into the player's deck.,调查：+1调查进度。将1张“暴露行踪”加入到玩家的卡组中。
+CARD_ON_SITE_INVESTIGATION_NAME,On-Site Investigation,现场调查
+CARD_ON_SITE_INVESTIGATION_DESCRIPTION,+1 Investigation progress. +1 Investigation progress for each investigator in play.,+1调查进度。场上每有1张调查员，+1调查进度
 CARD_TRACK_ANOMALY_NAME,Track the Anomaly,追踪异变
-CARD_TRACK_ANOMALY_DESCRIPTION,"+2 Investigation progress. If Ritual progress exceeds Investigation progress, +2 Investigation progress.",+2调查进度。如果仪式进度高于调查进度，+2调查进度。
+CARD_TRACK_ANOMALY_DESCRIPTION,"+2 Investigation progress. If Ritual progress is higher than Investigation progress, +2 Investigation progress.",+2调查进度。如果仪式进度高于调查进度，+2调查进度。
 CARD_RAID_NAME,Raid,突袭
 CARD_RAID_DESCRIPTION,Discard 1 card for each investigator in play.,场上每有1张调查员，弃1张牌。
 CARD_INVESTIGATOR_RALLY_NAME,Investigator Rally,调查员集结
-CARD_INVESTIGATOR_RALLY_DESCRIPTION,"Put 1 investigator into play. If all investigator slots are full, +2 Investigation progress instead.",将1张调查员放入场中。如果场上调查员已满，则改为+2调查进度。
+CARD_INVESTIGATOR_RALLY_DESCRIPTION,"Put 1 investigator into play. If both investigator slots are full, gain 2 Investigation progress instead.",将1张调查员放入场中。如果场上调查员已满，则改为+2调查进度。
 CARD_CURFEW_NAME,Curfew,宵禁
-CARD_CURFEW_DESCRIPTION,All market cards cost 1 more Wisdom this turn.,本回合内，所有卡牌的获得费用+1。
+CARD_CURFEW_DESCRIPTION,All cards cost 1 more Wisdom to acquire this turn.,本回合内，所有卡牌的获得费用+1。
 CARD_EXPOSED_TRAIL_NAME,Exposed Trail,暴露行踪
-CARD_EXPOSED_TRAIL_DESCRIPTION,+1 Investigation progress. Sacrifice this card after playing it.,+1调查进度。打出后献祭本卡。
+CARD_EXPOSED_TRAIL_DESCRIPTION,"+1 Investigation progress. After playing this card, sacrifice it.",+1调查进度。打出后献祭本卡。
 CARD_EFFECT_TOPDECK_DISCARDED_CARD,Put {amount} card(s) from your discard pile on top of your deck.,将弃牌堆的{amount}张卡牌放到牌库顶。
-UI_SELECT_TOPDECK_DISCARDED_CARD,Choose %d card(s) from your discard pile to put on top of your deck.,选择%d张弃牌堆中的卡牌放到牌库顶。
+UI_SELECT_TOPDECK_DISCARDED_CARD,Select %d card(s) from your discard pile to put on top of your deck.,选择%d张弃牌堆中的卡牌放到牌库顶。
 CARD_MARKET_WITNESS_DESCRIPTION, , 
 UI_KNOWLEDGE_ZONE,Knowledge,知识区

@@ -14,7 +14,6 @@ amount = 1
 script = ExtResource("Card")
 card_type = 2
 face_description_key = &"CARD_FACE_SKY_COPY"
-english_title_font_size = 40
 english_effect_font_size = null
 faction = 3
 card_id = &"SKY_COPY"

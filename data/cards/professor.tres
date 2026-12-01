@@ -12,7 +12,7 @@ amount = -2
 [sub_resource type="Resource" id="Effect1"]
 script = ExtResource("Effect")
 effect_type = 6
-amount = 2
+amount = 1
 
 [sub_resource type="Resource" id="Effect2"]
 script = ExtResource("Effect")
@@ -27,4 +27,7 @@ end_of_turn_effects = Array[ExtResource("Effect")]([SubResource("Effect1"), SubR
 card_id = &"PROFESSOR"
 name_key = &"CARD_PROFESSOR_NAME"
 description_key = &"CARD_PROFESSOR_DESCRIPTION"
+english_title_glyph_spacing = null
+english_title_font_size = null
+english_effect_font_size = null
 art = ExtResource("Art")
